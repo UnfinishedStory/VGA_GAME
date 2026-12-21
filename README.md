@@ -57,7 +57,7 @@
 - 玩家 32×32 画布像素；每 60 Hz tick 水平移动 4 画布像素（屏幕 8 像素），限位 `x=0..368`；左右同按抵消。
 - 子弹 16×16，每 tick 上移 6 画布像素；从玩家正上方 `top=252` 出发；最多 4 发同时存在。
 - 敌人 32×32，共 8 个槽位；每 tick 下移 1 画布像素，走到底部后离场（不扣分）。
-- 新局 0.33 s 后出现第一只敌人；生成间隔从 54 tick 随分数缩短到 24 tick（约 0.9 s → 0.4 s）。
+- 新局 0.35 s（第 21 个 tick）后出现第一只敌人；相邻敌人生成间隔约 `max(25, 55 - 2×score)` tick，随分数从 55 tick 缩短到 25 tick（约 0.92 s → 0.42 s）。
 - 分数只统计被子弹击杀的敌人；同一敌人被多颗子弹同帧命中只加 1 分；游戏结束时分数保留显示在 LED[7:0]。
 
 ## 快速上手
@@ -98,17 +98,19 @@ PASS game_top          黑屏启动、真实按键、真实像素碰撞、LED、
 
 ### 4. 修改像素图并重新生成 COE/ROM
 
-编辑或替换 `assets/png/*_sheet.png`（纵向排列：上帧 `sign=0`，下帧 `sign=1`），然后：
+使用内置原创素材时运行 `python tools/build_assets.py`；**使用自己画的 PNG 时**，替换 `assets/png/*_sheet.png`（纵向排列：上帧 `sign=0`，下帧 `sign=1`），然后加 `--skip-art`：
 
 ```powershell
-python tools/build_assets.py
+python tools/build_assets.py --skip-art   # 保留你替换的 PNG，仅重建 COE/ROM/预览
 ```
 
-该脚本依次运行：
+脚本流程：
 
-1. `tools/gen_art.py`：程序化绘制原始像素 PNG 与精灵预览图（若你已手动替换 PNG，可跳过此脚本直接执行后两步命令）。
+1. `tools/gen_art.py`：程序化绘制内置原始像素 PNG 与精灵预览图（`--skip-art` 时跳过，改为从现有 PNG 刷新预览）。
 2. `tools/png_to_coe.py`：把 PNG 按 `{sign, y_offset, x_offset}` 地址顺序写成 16 位 COE。
 3. `tools/coe_to_verilog.py`：把 COE 转成自包含、可综合的 `rtl/obj_rom_*.v`；COE 仍是权威图像源。
+
+注意：不加 `--skip-art` 会用内置程序化素材覆盖同名 PNG。
 
 单独转换一个 PNG：
 

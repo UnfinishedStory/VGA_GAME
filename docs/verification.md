@@ -39,10 +39,10 @@ python tools/run_sim.py
 
 | 测试平台 | 耗时（本机） | 检查内容与实测输出 |
 |---|---:|---|
-| `tb_key_debounce` | 0.26 s | 两级同步；小于 4 个采样的抖动不产生 press；一次干净按下恰好 1 个单拍 press、1 个单拍 release；复位/重复按下正常。`press pulses=3, release pulses=2` |
-| `tb_vga_driver` | 4.03 s | 完整 **692,640** 像素时隙逐拍对照参考坐标：`ticks=692640 active=480000 hsync_high=79920 vsync_high=6240`；`field_falls=1`；行=2080 个 clk100、帧=1,385,280 个 clk100；每像素 RGB 与 2 倍放大后的画布数据一致；消隐期为 0；正极性同步。 |
-| `tb_canvas_writer` | 10.27 s | 独立黄金模型逐像素检查全部 120,000 个 RGB + mask（不是抽样）：背景覆盖/清零；8 敌人+玩家+4 子弹+3 子弹碰撞场景的 alpha/优先级/sign；重复 owner 两次命中；包围盒重叠 160 像素但 0 个不透明重合的负例不误报。**最坏密集场景 130,248 周期 < 空白预算 137,760，余量 7,512 周期（75.12 µs）**。 |
-| `tb_space_shooter_fsm` | 0.10 s | 复位/START、KEY3 开始；左右移动与 0..368 限位、双键抵消；动画面 `sign` 位；连续开火冷却（第 1 发后第 9 个逻辑拍才可发第 2 发）；4 发池满后不再新增；子弹上移/失效；敌人第 21 tick 首生、第 76 tick 第二只、逐 tick 下移、到 `top=268` 后下一 tick 离场；单杀 +1；重复 owner 两颗子弹只加 1；两个敌人 +2；玩家命中进 GAME_OVER、同时命中计分仍生效、GAME_OVER 忽略操作、START 重开清零。 |
+| `tb_key_debounce` | 0.25 s | 两级同步；小于 4 个采样的抖动不产生 press；一次干净按下恰好 1 个单拍 press、1 个单拍 release；复位/重复按下正常。`press pulses=3, release pulses=2` |
+| `tb_vga_driver` | 4.04 s | 完整 **692,640** 像素时隙逐拍对照参考坐标：`ticks=692640 active=480000 hsync_high=79920 vsync_high=6240`；`field_falls=1`；行=2080 个 clk100、帧=1,385,280 个 clk100；每像素 RGB 与 2 倍放大后的画布数据一致；消隐期为 0；正极性同步。 |
+| `tb_canvas_writer` | 10.23 s | 独立黄金模型逐像素检查全部 120,000 个 RGB + mask（不是抽样）：背景覆盖/清零；8 敌人+玩家+4 子弹+3 子弹碰撞场景的 alpha/优先级/sign；重复 owner 两次命中；包围盒重叠 160 像素但 0 个不透明重合的负例不误报。**最坏密集场景 130,248 周期 < 空白预算 137,760，余量 7,512 周期（75.12 µs）**。 |
+| `tb_space_shooter_fsm` | 0.11 s | 复位/START、KEY3 开始；左右移动与 0..368 限位、双键抵消；动画面 `sign` 位；连续开火冷却（第 1 发后第 9 个逻辑拍才可发第 2 发）；4 发池满后不再新增；子弹上移/失效；敌人第 21 tick 首生、第 76 tick 第二只、逐 tick 下移、到 `top=268` 后下一 tick 离场；单杀 +1；重复 owner 两颗子弹只加 1；两个敌人 +2；玩家命中进 GAME_OVER、同时命中计分仍生效、GAME_OVER 忽略操作、START 重开清零。 |
 | `tb_game_top` | 41.93 s | 使用**真实** VGA 时序、**真实** 400×300 画布、**真实** canonical COE ROM 和真实 writer/FSM；只把测试实例的消抖改成 8 拍、`FRAME_TICK_CYCLES` 改为 500,000（加速并故意让 `pending_ticks` 饱和）。验证：首帧未完成前 VGA 黑屏；按板级按钮（KEY3）开始；按 KEY2 发射；注入对象后由真实像素管线检测子弹—敌人碰撞，分数变 1、LED 更新、两者移除、画布核心像素=0xBFF；再由真实渲染检测玩家—敌人碰撞 → GAME_OVER/LED15；再按 KEY3 重开清空全部对象和分数。全程 `render_overrun=0`。 |
 
 `tb_game_top` 的 500,000 周期 tick 只用于缩短仿真。**真实默认参数**是 `FRAME_TICK_CYCLES=1,666,667`（100 MHz/1,666,667=59.999988 Hz），与 VGA 的 72.1876 Hz 独立；调度器按 `pending_ticks` 每场消隐最多渲染一次并提交碰撞后消费一个 tick。Icarus 全默认 60 Hz 多秒仿真没有运行（需要上亿周期，耗时不成比例）；默认参数、计数器和 60 Hz 下 `pending_ticks` 的 0/1 变化由 RTL/代码审查与加速实例的饱和压力测试覆盖，真实上板行为需按上板清单确认。

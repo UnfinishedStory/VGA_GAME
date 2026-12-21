@@ -1,0 +1,1644 @@
+Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2019.1 (win64) Build 2552052 Fri May 24 14:49:42 MDT 2019
+| Date         : Mon Dec 21 14:23:57 2026
+| Host         : <local build machine>
+| Command      : report_timing_summary -delay_type max -max_paths 10 -report_unconstrained -file <repo>/build/reports/post_synth_timing.rpt
+| Design       : game_top
+| Device       : 7a100t-csg324
+| Speed File   : -1  PRODUCTION 1.23 2018-06-13
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Timing Summary Report
+
+------------------------------------------------------------------------------------------------
+| Timer Settings
+| --------------
+------------------------------------------------------------------------------------------------
+
+  Enable Multi Corner Analysis               :  Yes
+  Enable Pessimism Removal                   :  Yes
+  Pessimism Removal Resolution               :  Nearest Common Node
+  Enable Input Delay Default Clock           :  No
+  Enable Preset / Clear Arcs                 :  No
+  Disable Flight Delays                      :  No
+  Ignore I/O Paths                           :  No
+  Timing Early Launch at Borrowing Latches   :  No
+  Borrow Time for Max Delay Exceptions       :  Yes
+
+  Corner  Analyze    Analyze    
+  Name    Max Paths  Min Paths  
+  ------  ---------  ---------  
+  Slow    Yes        Yes        
+  Fast    Yes        Yes        
+
+
+
+check_timing report
+
+Table of Contents
+-----------------
+1. checking no_clock
+2. checking constant_clock
+3. checking pulse_width_clock
+4. checking unconstrained_internal_endpoints
+5. checking no_input_delay
+6. checking no_output_delay
+7. checking multiple_clock
+8. checking generated_clocks
+9. checking loops
+10. checking partial_input_delay
+11. checking partial_output_delay
+12. checking latch_loops
+
+1. checking no_clock
+--------------------
+ There are 0 register/latch pins with no clock.
+
+
+2. checking constant_clock
+--------------------------
+ There are 0 register/latch pins with constant_clock.
+
+
+3. checking pulse_width_clock
+-----------------------------
+ There are 0 register/latch pins which need pulse_width check
+
+
+4. checking unconstrained_internal_endpoints
+--------------------------------------------
+ There are 0 pins that are not constrained for maximum delay.
+
+ There are 0 pins that are not constrained for maximum delay due to constant clock.
+
+
+5. checking no_input_delay
+--------------------------
+ There are 0 input ports with no input delay specified.
+
+ There are 5 input ports with no input delay but user has a false path constraint. (MEDIUM)
+
+
+6. checking no_output_delay
+---------------------------
+ There are 26 ports with no output delay specified. (HIGH)
+
+ There are 0 ports with no output delay but user has a false path constraint
+
+ There are 0 ports with no output delay but with a timing clock defined on it or propagating through it
+
+
+7. checking multiple_clock
+--------------------------
+ There are 0 register/latch pins with multiple clocks.
+
+
+8. checking generated_clocks
+----------------------------
+ There are 0 generated clocks that are not connected to a clock source.
+
+
+9. checking loops
+-----------------
+ There are 0 combinational loops in the design.
+
+
+10. checking partial_input_delay
+--------------------------------
+ There are 0 input ports with partial input delay specified.
+
+
+11. checking partial_output_delay
+---------------------------------
+ There are 0 ports with partial output delay specified.
+
+
+12. checking latch_loops
+------------------------
+ There are 0 combinational latch loops in the design through latch input
+
+
+
+------------------------------------------------------------------------------------------------
+| Design Timing Summary
+| ---------------------
+------------------------------------------------------------------------------------------------
+
+    WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
+    -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
+      2.091        0.000                      0                 3924        4.500        0.000                       0                   724  
+
+
+All user specified timing constraints are met.
+
+
+------------------------------------------------------------------------------------------------
+| Clock Summary
+| -------------
+------------------------------------------------------------------------------------------------
+
+Clock        Waveform(ns)       Period(ns)      Frequency(MHz)
+-----        ------------       ----------      --------------
+sys_clk_pin  {0.000 5.000}      10.000          100.000         
+
+
+------------------------------------------------------------------------------------------------
+| Intra Clock Table
+| -----------------
+------------------------------------------------------------------------------------------------
+
+Clock             WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
+-----             -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
+sys_clk_pin         2.091        0.000                      0                 3924        4.500        0.000                       0                   724  
+
+
+------------------------------------------------------------------------------------------------
+| Inter Clock Table
+| -----------------
+------------------------------------------------------------------------------------------------
+
+From Clock    To Clock          WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints  
+----------    --------          -------      -------  ---------------------  -------------------  
+
+
+------------------------------------------------------------------------------------------------
+| Other Path Groups Table
+| -----------------------
+------------------------------------------------------------------------------------------------
+
+Path Group    From Clock    To Clock          WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints  
+----------    ----------    --------          -------      -------  ---------------------  -------------------  
+
+
+------------------------------------------------------------------------------------------------
+| User Ignored Path Table
+| -----------------------
+------------------------------------------------------------------------------------------------
+
+Path Group    From Clock    To Clock    
+----------    ----------    --------    
+(none)                      sys_clk_pin   
+
+
+------------------------------------------------------------------------------------------------
+| Unconstrained Path Table
+| ------------------------
+------------------------------------------------------------------------------------------------
+
+Path Group    From Clock    To Clock    
+----------    ----------    --------    
+(none)        sys_clk_pin                 
+
+
+------------------------------------------------------------------------------------------------
+| Timing Details
+| --------------
+------------------------------------------------------------------------------------------------
+
+
+---------------------------------------------------------------------------------------------------
+From Clock:  sys_clk_pin
+  To Clock:  sys_clk_pin
+
+Setup :            0  Failing Endpoints,  Worst Slack        2.091ns,  Total Violation        0.000ns
+Hold  :           NA  Failing Endpoints,  Worst Slack           NA  ,  Total Violation           NA
+PW    :            0  Failing Endpoints,  Worst Slack        4.500ns,  Total Violation        0.000ns
+---------------------------------------------------------------------------------------------------
+
+
+Max Delay Paths
+--------------------------------------------------------------------------------------
+Slack (MET) :             2.091ns  (required time - arrival time)
+  Source:                 u_fsm/b_left_reg[3][8]/C
+                            (rising edge-triggered cell FDRE clocked by sys_clk_pin  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            enemy_mask_mem_reg_0_0/ENBWREN
+                            (rising edge-triggered cell RAMB36E1 clocked by sys_clk_pin  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             sys_clk_pin
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            10.000ns  (sys_clk_pin rise@10.000ns - sys_clk_pin rise@0.000ns)
+  Data Path Delay:        7.286ns  (logic 2.728ns (37.442%)  route 4.558ns (62.558%))
+  Logic Levels:           8  (CARRY4=3 LUT3=2 LUT4=1 LUT5=1 LUT6=1)
+  Clock Path Skew:        -0.145ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    2.704ns = ( 12.704 - 10.000 ) 
+    Source Clock Delay      (SCD):    2.965ns
+    Clock Pessimism Removal (CPR):    0.116ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock sys_clk_pin rise edge)
+                                                      0.000     0.000 r  
+    E3                                                0.000     0.000 r  clk (IN)
+                         net (fo=0)                   0.000     0.000    clk
+    E3                   IBUF (Prop_ibuf_I_O)         1.482     1.482 r  clk_IBUF_inst/O
+                         net (fo=1, unplaced)         0.803     2.285    clk_IBUF
+                         BUFG (Prop_bufg_I_O)         0.096     2.381 r  clk_IBUF_BUFG_inst/O
+                         net (fo=723, unplaced)       0.584     2.965    u_fsm/clk_IBUF_BUFG
+                         FDRE                                         r  u_fsm/b_left_reg[3][8]/C
+  -------------------------------------------------------------------    -------------------
+                         FDRE (Prop_fdre_C_Q)         0.478     3.443 r  u_fsm/b_left_reg[3][8]/Q
+                         net (fo=1, unplaced)         0.965     4.408    u_fsm/bullets_desc_live[128]
+                         LUT6 (Prop_lut6_I0_O)        0.295     4.703 r  u_fsm/pipe_waddr[10]_i_27/O
+                         net (fo=4, unplaced)         0.756     5.459    u_fsm/pipe_waddr[10]_i_27_n_0
+                         LUT4 (Prop_lut4_I0_O)        0.124     5.583 r  u_fsm/pipe_waddr[10]_i_16/O
+                         net (fo=1, unplaced)         0.474     6.057    u_fsm/pipe_waddr[10]_i_16_n_0
+                         CARRY4 (Prop_carry4_DI[2]_O[3])
+                                                      0.463     6.520 r  u_fsm/pipe_waddr_reg[10]_i_12/O[3]
+                         net (fo=4, unplaced)         0.624     7.144    u_writer/pipe_waddr_reg[10]_i_2_0[3]
+                         LUT5 (Prop_lut5_I0_O)        0.307     7.451 r  u_writer/pipe_waddr[10]_i_5/O
+                         net (fo=2, unplaced)         0.460     7.911    u_writer/pipe_waddr[10]_i_5_n_0
+                         LUT3 (Prop_lut3_I0_O)        0.124     8.035 r  u_writer/pipe_waddr[10]_i_9/O
+                         net (fo=1, unplaced)         0.000     8.035    u_writer/pipe_waddr[10]_i_9_n_0
+                         CARRY4 (Prop_carry4_S[2]_CO[3])
+                                                      0.380     8.415 r  u_writer/pipe_waddr_reg[10]_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     8.415    u_writer/pipe_waddr_reg[10]_i_2_n_0
+                         CARRY4 (Prop_carry4_CI_O[2])
+                                                      0.256     8.671 f  u_writer/pipe_waddr_reg[14]_i_2/O[2]
+                         net (fo=4, unplaced)         0.476     9.147    u_writer/pipe_waddr_reg[14]_i_2_n_5
+                         LUT3 (Prop_lut3_I0_O)        0.301     9.448 r  u_writer/enemy_mask_mem_reg_0_0_i_1/O
+                         net (fo=8, unplaced)         0.803    10.251    u_writer_n_121
+                         RAMB36E1                                     r  enemy_mask_mem_reg_0_0/ENBWREN
+  -------------------------------------------------------------------    -------------------
+
+                         (clock sys_clk_pin rise edge)
+                                                     10.000    10.000 r  
+    E3                                                0.000    10.000 r  clk (IN)
+                         net (fo=0)                   0.000    10.000    clk
+    E3                   IBUF (Prop_ibuf_I_O)         1.411    11.411 r  clk_IBUF_inst/O
+                         net (fo=1, unplaced)         0.763    12.174    clk_IBUF
+                         BUFG (Prop_bufg_I_O)         0.091    12.265 r  clk_IBUF_BUFG_inst/O
+                         net (fo=723, unplaced)       0.439    12.704    clk_IBUF_BUFG
+                         RAMB36E1                                     r  enemy_mask_mem_reg_0_0/CLKBWRCLK
+                         clock pessimism              0.116    12.820    
+                         clock uncertainty           -0.035    12.784    
+                         RAMB36E1 (Setup_ramb36e1_CLKBWRCLK_ENBWREN)
+                                                     -0.443    12.341    enemy_mask_mem_reg_0_0
+  -------------------------------------------------------------------
+                         required time                         12.341    
+                         arrival time                         -10.251    
+  -------------------------------------------------------------------
+                         slack                                  2.091    
+
+Slack (MET) :             2.091ns  (required time - arrival time)
+  Source:                 u_fsm/b_left_reg[3][8]/C
+                            (rising edge-triggered cell FDRE clocked by sys_clk_pin  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            enemy_mask_mem_reg_0_1/ENBWREN
+                            (rising edge-triggered cell RAMB36E1 clocked by sys_clk_pin  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             sys_clk_pin
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            10.000ns  (sys_clk_pin rise@10.000ns - sys_clk_pin rise@0.000ns)
+  Data Path Delay:        7.286ns  (logic 2.728ns (37.442%)  route 4.558ns (62.558%))
+  Logic Levels:           8  (CARRY4=3 LUT3=2 LUT4=1 LUT5=1 LUT6=1)
+  Clock Path Skew:        -0.145ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    2.704ns = ( 12.704 - 10.000 ) 
+    Source Clock Delay      (SCD):    2.965ns
+    Clock Pessimism Removal (CPR):    0.116ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock sys_clk_pin rise edge)
+                                                      0.000     0.000 r  
+    E3                                                0.000     0.000 r  clk (IN)
+                         net (fo=0)                   0.000     0.000    clk
+    E3                   IBUF (Prop_ibuf_I_O)         1.482     1.482 r  clk_IBUF_inst/O
+                         net (fo=1, unplaced)         0.803     2.285    clk_IBUF
+                         BUFG (Prop_bufg_I_O)         0.096     2.381 r  clk_IBUF_BUFG_inst/O
+                         net (fo=723, unplaced)       0.584     2.965    u_fsm/clk_IBUF_BUFG
+                         FDRE                                         r  u_fsm/b_left_reg[3][8]/C
+  -------------------------------------------------------------------    -------------------
+                         FDRE (Prop_fdre_C_Q)         0.478     3.443 r  u_fsm/b_left_reg[3][8]/Q
+                         net (fo=1, unplaced)         0.965     4.408    u_fsm/bullets_desc_live[128]
+                         LUT6 (Prop_lut6_I0_O)        0.295     4.703 r  u_fsm/pipe_waddr[10]_i_27/O
+                         net (fo=4, unplaced)         0.756     5.459    u_fsm/pipe_waddr[10]_i_27_n_0
+                         LUT4 (Prop_lut4_I0_O)        0.124     5.583 r  u_fsm/pipe_waddr[10]_i_16/O
+                         net (fo=1, unplaced)         0.474     6.057    u_fsm/pipe_waddr[10]_i_16_n_0
+                         CARRY4 (Prop_carry4_DI[2]_O[3])
+                                                      0.463     6.520 r  u_fsm/pipe_waddr_reg[10]_i_12/O[3]
+                         net (fo=4, unplaced)         0.624     7.144    u_writer/pipe_waddr_reg[10]_i_2_0[3]
+                         LUT5 (Prop_lut5_I0_O)        0.307     7.451 r  u_writer/pipe_waddr[10]_i_5/O
+                         net (fo=2, unplaced)         0.460     7.911    u_writer/pipe_waddr[10]_i_5_n_0
+                         LUT3 (Prop_lut3_I0_O)        0.124     8.035 r  u_writer/pipe_waddr[10]_i_9/O
+                         net (fo=1, unplaced)         0.000     8.035    u_writer/pipe_waddr[10]_i_9_n_0
+                         CARRY4 (Prop_carry4_S[2]_CO[3])
+                                                      0.380     8.415 r  u_writer/pipe_waddr_reg[10]_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     8.415    u_writer/pipe_waddr_reg[10]_i_2_n_0
+                         CARRY4 (Prop_carry4_CI_O[2])
+                                                      0.256     8.671 f  u_writer/pipe_waddr_reg[14]_i_2/O[2]
+                         net (fo=4, unplaced)         0.476     9.147    u_writer/pipe_waddr_reg[14]_i_2_n_5
+                         LUT3 (Prop_lut3_I0_O)        0.301     9.448 r  u_writer/enemy_mask_mem_reg_0_0_i_1/O
+                         net (fo=8, unplaced)         0.803    10.251    u_writer_n_121
+                         RAMB36E1                                     r  enemy_mask_mem_reg_0_1/ENBWREN
+  -------------------------------------------------------------------    -------------------
+
+                         (clock sys_clk_pin rise edge)
+                                                     10.000    10.000 r  
+    E3                                                0.000    10.000 r  clk (IN)
+                         net (fo=0)                   0.000    10.000    clk
+    E3                   IBUF (Prop_ibuf_I_O)         1.411    11.411 r  clk_IBUF_inst/O
+                         net (fo=1, unplaced)         0.763    12.174    clk_IBUF
+                         BUFG (Prop_bufg_I_O)         0.091    12.265 r  clk_IBUF_BUFG_inst/O
+                         net (fo=723, unplaced)       0.439    12.704    clk_IBUF_BUFG
+                         RAMB36E1                                     r  enemy_mask_mem_reg_0_1/CLKBWRCLK
+                         clock pessimism              0.116    12.820    
+                         clock uncertainty           -0.035    12.784    
+                         RAMB36E1 (Setup_ramb36e1_CLKBWRCLK_ENBWREN)
+                                                     -0.443    12.341    enemy_mask_mem_reg_0_1
+  -------------------------------------------------------------------
+                         required time                         12.341    
+                         arrival time                         -10.251    
+  -------------------------------------------------------------------
+                         slack                                  2.091    
+
+Slack (MET) :             2.091ns  (required time - arrival time)
+  Source:                 u_fsm/b_left_reg[3][8]/C
+                            (rising edge-triggered cell FDRE clocked by sys_clk_pin  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            enemy_mask_mem_reg_0_2/ENBWREN
+                            (rising edge-triggered cell RAMB36E1 clocked by sys_clk_pin  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             sys_clk_pin
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            10.000ns  (sys_clk_pin rise@10.000ns - sys_clk_pin rise@0.000ns)
+  Data Path Delay:        7.286ns  (logic 2.728ns (37.442%)  route 4.558ns (62.558%))
+  Logic Levels:           8  (CARRY4=3 LUT3=2 LUT4=1 LUT5=1 LUT6=1)
+  Clock Path Skew:        -0.145ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    2.704ns = ( 12.704 - 10.000 ) 
+    Source Clock Delay      (SCD):    2.965ns
+    Clock Pessimism Removal (CPR):    0.116ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock sys_clk_pin rise edge)
+                                                      0.000     0.000 r  
+    E3                                                0.000     0.000 r  clk (IN)
+                         net (fo=0)                   0.000     0.000    clk
+    E3                   IBUF (Prop_ibuf_I_O)         1.482     1.482 r  clk_IBUF_inst/O
+                         net (fo=1, unplaced)         0.803     2.285    clk_IBUF
+                         BUFG (Prop_bufg_I_O)         0.096     2.381 r  clk_IBUF_BUFG_inst/O
+                         net (fo=723, unplaced)       0.584     2.965    u_fsm/clk_IBUF_BUFG
+                         FDRE                                         r  u_fsm/b_left_reg[3][8]/C
+  -------------------------------------------------------------------    -------------------
+                         FDRE (Prop_fdre_C_Q)         0.478     3.443 r  u_fsm/b_left_reg[3][8]/Q
+                         net (fo=1, unplaced)         0.965     4.408    u_fsm/bullets_desc_live[128]
+                         LUT6 (Prop_lut6_I0_O)        0.295     4.703 r  u_fsm/pipe_waddr[10]_i_27/O
+                         net (fo=4, unplaced)         0.756     5.459    u_fsm/pipe_waddr[10]_i_27_n_0
+                         LUT4 (Prop_lut4_I0_O)        0.124     5.583 r  u_fsm/pipe_waddr[10]_i_16/O
+                         net (fo=1, unplaced)         0.474     6.057    u_fsm/pipe_waddr[10]_i_16_n_0
+                         CARRY4 (Prop_carry4_DI[2]_O[3])
+                                                      0.463     6.520 r  u_fsm/pipe_waddr_reg[10]_i_12/O[3]
+                         net (fo=4, unplaced)         0.624     7.144    u_writer/pipe_waddr_reg[10]_i_2_0[3]
+                         LUT5 (Prop_lut5_I0_O)        0.307     7.451 r  u_writer/pipe_waddr[10]_i_5/O
+                         net (fo=2, unplaced)         0.460     7.911    u_writer/pipe_waddr[10]_i_5_n_0
+                         LUT3 (Prop_lut3_I0_O)        0.124     8.035 r  u_writer/pipe_waddr[10]_i_9/O
+                         net (fo=1, unplaced)         0.000     8.035    u_writer/pipe_waddr[10]_i_9_n_0
+                         CARRY4 (Prop_carry4_S[2]_CO[3])
+                                                      0.380     8.415 r  u_writer/pipe_waddr_reg[10]_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     8.415    u_writer/pipe_waddr_reg[10]_i_2_n_0
+                         CARRY4 (Prop_carry4_CI_O[2])
+                                                      0.256     8.671 f  u_writer/pipe_waddr_reg[14]_i_2/O[2]
+                         net (fo=4, unplaced)         0.476     9.147    u_writer/pipe_waddr_reg[14]_i_2_n_5
+                         LUT3 (Prop_lut3_I0_O)        0.301     9.448 r  u_writer/enemy_mask_mem_reg_0_0_i_1/O
+                         net (fo=8, unplaced)         0.803    10.251    u_writer_n_121
+                         RAMB36E1                                     r  enemy_mask_mem_reg_0_2/ENBWREN
+  -------------------------------------------------------------------    -------------------
+
+                         (clock sys_clk_pin rise edge)
+                                                     10.000    10.000 r  
+    E3                                                0.000    10.000 r  clk (IN)
+                         net (fo=0)                   0.000    10.000    clk
+    E3                   IBUF (Prop_ibuf_I_O)         1.411    11.411 r  clk_IBUF_inst/O
+                         net (fo=1, unplaced)         0.763    12.174    clk_IBUF
+                         BUFG (Prop_bufg_I_O)         0.091    12.265 r  clk_IBUF_BUFG_inst/O
+                         net (fo=723, unplaced)       0.439    12.704    clk_IBUF_BUFG
+                         RAMB36E1                                     r  enemy_mask_mem_reg_0_2/CLKBWRCLK
+                         clock pessimism              0.116    12.820    
+                         clock uncertainty           -0.035    12.784    
+                         RAMB36E1 (Setup_ramb36e1_CLKBWRCLK_ENBWREN)
+                                                     -0.443    12.341    enemy_mask_mem_reg_0_2
+  -------------------------------------------------------------------
+                         required time                         12.341    
+                         arrival time                         -10.251    
+  -------------------------------------------------------------------
+                         slack                                  2.091    
+
+Slack (MET) :             2.091ns  (required time - arrival time)
+  Source:                 u_fsm/b_left_reg[3][8]/C
+                            (rising edge-triggered cell FDRE clocked by sys_clk_pin  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            enemy_mask_mem_reg_0_3/ENBWREN
+                            (rising edge-triggered cell RAMB36E1 clocked by sys_clk_pin  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             sys_clk_pin
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            10.000ns  (sys_clk_pin rise@10.000ns - sys_clk_pin rise@0.000ns)
+  Data Path Delay:        7.286ns  (logic 2.728ns (37.442%)  route 4.558ns (62.558%))
+  Logic Levels:           8  (CARRY4=3 LUT3=2 LUT4=1 LUT5=1 LUT6=1)
+  Clock Path Skew:        -0.145ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    2.704ns = ( 12.704 - 10.000 ) 
+    Source Clock Delay      (SCD):    2.965ns
+    Clock Pessimism Removal (CPR):    0.116ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock sys_clk_pin rise edge)
+                                                      0.000     0.000 r  
+    E3                                                0.000     0.000 r  clk (IN)
+                         net (fo=0)                   0.000     0.000    clk
+    E3                   IBUF (Prop_ibuf_I_O)         1.482     1.482 r  clk_IBUF_inst/O
+                         net (fo=1, unplaced)         0.803     2.285    clk_IBUF
+                         BUFG (Prop_bufg_I_O)         0.096     2.381 r  clk_IBUF_BUFG_inst/O
+                         net (fo=723, unplaced)       0.584     2.965    u_fsm/clk_IBUF_BUFG
+                         FDRE                                         r  u_fsm/b_left_reg[3][8]/C
+  -------------------------------------------------------------------    -------------------
+                         FDRE (Prop_fdre_C_Q)         0.478     3.443 r  u_fsm/b_left_reg[3][8]/Q
+                         net (fo=1, unplaced)         0.965     4.408    u_fsm/bullets_desc_live[128]
+                         LUT6 (Prop_lut6_I0_O)        0.295     4.703 r  u_fsm/pipe_waddr[10]_i_27/O
+                         net (fo=4, unplaced)         0.756     5.459    u_fsm/pipe_waddr[10]_i_27_n_0
+                         LUT4 (Prop_lut4_I0_O)        0.124     5.583 r  u_fsm/pipe_waddr[10]_i_16/O
+                         net (fo=1, unplaced)         0.474     6.057    u_fsm/pipe_waddr[10]_i_16_n_0
+                         CARRY4 (Prop_carry4_DI[2]_O[3])
+                                                      0.463     6.520 r  u_fsm/pipe_waddr_reg[10]_i_12/O[3]
+                         net (fo=4, unplaced)         0.624     7.144    u_writer/pipe_waddr_reg[10]_i_2_0[3]
+                         LUT5 (Prop_lut5_I0_O)        0.307     7.451 r  u_writer/pipe_waddr[10]_i_5/O
+                         net (fo=2, unplaced)         0.460     7.911    u_writer/pipe_waddr[10]_i_5_n_0
+                         LUT3 (Prop_lut3_I0_O)        0.124     8.035 r  u_writer/pipe_waddr[10]_i_9/O
+                         net (fo=1, unplaced)         0.000     8.035    u_writer/pipe_waddr[10]_i_9_n_0
+                         CARRY4 (Prop_carry4_S[2]_CO[3])
+                                                      0.380     8.415 r  u_writer/pipe_waddr_reg[10]_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     8.415    u_writer/pipe_waddr_reg[10]_i_2_n_0
+                         CARRY4 (Prop_carry4_CI_O[2])
+                                                      0.256     8.671 f  u_writer/pipe_waddr_reg[14]_i_2/O[2]
+                         net (fo=4, unplaced)         0.476     9.147    u_writer/pipe_waddr_reg[14]_i_2_n_5
+                         LUT3 (Prop_lut3_I0_O)        0.301     9.448 r  u_writer/enemy_mask_mem_reg_0_0_i_1/O
+                         net (fo=8, unplaced)         0.803    10.251    u_writer_n_121
+                         RAMB36E1                                     r  enemy_mask_mem_reg_0_3/ENBWREN
+  -------------------------------------------------------------------    -------------------
+
+                         (clock sys_clk_pin rise edge)
+                                                     10.000    10.000 r  
+    E3                                                0.000    10.000 r  clk (IN)
+                         net (fo=0)                   0.000    10.000    clk
+    E3                   IBUF (Prop_ibuf_I_O)         1.411    11.411 r  clk_IBUF_inst/O
+                         net (fo=1, unplaced)         0.763    12.174    clk_IBUF
+                         BUFG (Prop_bufg_I_O)         0.091    12.265 r  clk_IBUF_BUFG_inst/O
+                         net (fo=723, unplaced)       0.439    12.704    clk_IBUF_BUFG
+                         RAMB36E1                                     r  enemy_mask_mem_reg_0_3/CLKBWRCLK
+                         clock pessimism              0.116    12.820    
+                         clock uncertainty           -0.035    12.784    
+                         RAMB36E1 (Setup_ramb36e1_CLKBWRCLK_ENBWREN)
+                                                     -0.443    12.341    enemy_mask_mem_reg_0_3
+  -------------------------------------------------------------------
+                         required time                         12.341    
+                         arrival time                         -10.251    
+  -------------------------------------------------------------------
+                         slack                                  2.091    
+
+Slack (MET) :             2.091ns  (required time - arrival time)
+  Source:                 u_fsm/b_left_reg[3][8]/C
+                            (rising edge-triggered cell FDRE clocked by sys_clk_pin  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            enemy_mask_mem_reg_1_0/ENBWREN
+                            (rising edge-triggered cell RAMB36E1 clocked by sys_clk_pin  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             sys_clk_pin
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            10.000ns  (sys_clk_pin rise@10.000ns - sys_clk_pin rise@0.000ns)
+  Data Path Delay:        7.286ns  (logic 2.728ns (37.442%)  route 4.558ns (62.558%))
+  Logic Levels:           8  (CARRY4=3 LUT3=2 LUT4=1 LUT5=1 LUT6=1)
+  Clock Path Skew:        -0.145ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    2.704ns = ( 12.704 - 10.000 ) 
+    Source Clock Delay      (SCD):    2.965ns
+    Clock Pessimism Removal (CPR):    0.116ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock sys_clk_pin rise edge)
+                                                      0.000     0.000 r  
+    E3                                                0.000     0.000 r  clk (IN)
+                         net (fo=0)                   0.000     0.000    clk
+    E3                   IBUF (Prop_ibuf_I_O)         1.482     1.482 r  clk_IBUF_inst/O
+                         net (fo=1, unplaced)         0.803     2.285    clk_IBUF
+                         BUFG (Prop_bufg_I_O)         0.096     2.381 r  clk_IBUF_BUFG_inst/O
+                         net (fo=723, unplaced)       0.584     2.965    u_fsm/clk_IBUF_BUFG
+                         FDRE                                         r  u_fsm/b_left_reg[3][8]/C
+  -------------------------------------------------------------------    -------------------
+                         FDRE (Prop_fdre_C_Q)         0.478     3.443 r  u_fsm/b_left_reg[3][8]/Q
+                         net (fo=1, unplaced)         0.965     4.408    u_fsm/bullets_desc_live[128]
+                         LUT6 (Prop_lut6_I0_O)        0.295     4.703 r  u_fsm/pipe_waddr[10]_i_27/O
+                         net (fo=4, unplaced)         0.756     5.459    u_fsm/pipe_waddr[10]_i_27_n_0
+                         LUT4 (Prop_lut4_I0_O)        0.124     5.583 r  u_fsm/pipe_waddr[10]_i_16/O
+                         net (fo=1, unplaced)         0.474     6.057    u_fsm/pipe_waddr[10]_i_16_n_0
+                         CARRY4 (Prop_carry4_DI[2]_O[3])
+                                                      0.463     6.520 r  u_fsm/pipe_waddr_reg[10]_i_12/O[3]
+                         net (fo=4, unplaced)         0.624     7.144    u_writer/pipe_waddr_reg[10]_i_2_0[3]
+                         LUT5 (Prop_lut5_I0_O)        0.307     7.451 r  u_writer/pipe_waddr[10]_i_5/O
+                         net (fo=2, unplaced)         0.460     7.911    u_writer/pipe_waddr[10]_i_5_n_0
+                         LUT3 (Prop_lut3_I0_O)        0.124     8.035 r  u_writer/pipe_waddr[10]_i_9/O
+                         net (fo=1, unplaced)         0.000     8.035    u_writer/pipe_waddr[10]_i_9_n_0
+                         CARRY4 (Prop_carry4_S[2]_CO[3])
+                                                      0.380     8.415 r  u_writer/pipe_waddr_reg[10]_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     8.415    u_writer/pipe_waddr_reg[10]_i_2_n_0
+                         CARRY4 (Prop_carry4_CI_O[2])
+                                                      0.256     8.671 f  u_writer/pipe_waddr_reg[14]_i_2/O[2]
+                         net (fo=4, unplaced)         0.476     9.147    u_writer/pipe_waddr_reg[14]_i_2_n_5
+                         LUT3 (Prop_lut3_I0_O)        0.301     9.448 r  u_writer/enemy_mask_mem_reg_0_0_i_1/O
+                         net (fo=8, unplaced)         0.803    10.251    u_writer_n_121
+                         RAMB36E1                                     r  enemy_mask_mem_reg_1_0/ENBWREN
+  -------------------------------------------------------------------    -------------------
+
+                         (clock sys_clk_pin rise edge)
+                                                     10.000    10.000 r  
+    E3                                                0.000    10.000 r  clk (IN)
+                         net (fo=0)                   0.000    10.000    clk
+    E3                   IBUF (Prop_ibuf_I_O)         1.411    11.411 r  clk_IBUF_inst/O
+                         net (fo=1, unplaced)         0.763    12.174    clk_IBUF
+                         BUFG (Prop_bufg_I_O)         0.091    12.265 r  clk_IBUF_BUFG_inst/O
+                         net (fo=723, unplaced)       0.439    12.704    clk_IBUF_BUFG
+                         RAMB36E1                                     r  enemy_mask_mem_reg_1_0/CLKBWRCLK
+                         clock pessimism              0.116    12.820    
+                         clock uncertainty           -0.035    12.784    
+                         RAMB36E1 (Setup_ramb36e1_CLKBWRCLK_ENBWREN)
+                                                     -0.443    12.341    enemy_mask_mem_reg_1_0
+  -------------------------------------------------------------------
+                         required time                         12.341    
+                         arrival time                         -10.251    
+  -------------------------------------------------------------------
+                         slack                                  2.091    
+
+Slack (MET) :             2.091ns  (required time - arrival time)
+  Source:                 u_fsm/b_left_reg[3][8]/C
+                            (rising edge-triggered cell FDRE clocked by sys_clk_pin  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            enemy_mask_mem_reg_1_1/ENBWREN
+                            (rising edge-triggered cell RAMB36E1 clocked by sys_clk_pin  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             sys_clk_pin
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            10.000ns  (sys_clk_pin rise@10.000ns - sys_clk_pin rise@0.000ns)
+  Data Path Delay:        7.286ns  (logic 2.728ns (37.442%)  route 4.558ns (62.558%))
+  Logic Levels:           8  (CARRY4=3 LUT3=2 LUT4=1 LUT5=1 LUT6=1)
+  Clock Path Skew:        -0.145ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    2.704ns = ( 12.704 - 10.000 ) 
+    Source Clock Delay      (SCD):    2.965ns
+    Clock Pessimism Removal (CPR):    0.116ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock sys_clk_pin rise edge)
+                                                      0.000     0.000 r  
+    E3                                                0.000     0.000 r  clk (IN)
+                         net (fo=0)                   0.000     0.000    clk
+    E3                   IBUF (Prop_ibuf_I_O)         1.482     1.482 r  clk_IBUF_inst/O
+                         net (fo=1, unplaced)         0.803     2.285    clk_IBUF
+                         BUFG (Prop_bufg_I_O)         0.096     2.381 r  clk_IBUF_BUFG_inst/O
+                         net (fo=723, unplaced)       0.584     2.965    u_fsm/clk_IBUF_BUFG
+                         FDRE                                         r  u_fsm/b_left_reg[3][8]/C
+  -------------------------------------------------------------------    -------------------
+                         FDRE (Prop_fdre_C_Q)         0.478     3.443 r  u_fsm/b_left_reg[3][8]/Q
+                         net (fo=1, unplaced)         0.965     4.408    u_fsm/bullets_desc_live[128]
+                         LUT6 (Prop_lut6_I0_O)        0.295     4.703 r  u_fsm/pipe_waddr[10]_i_27/O
+                         net (fo=4, unplaced)         0.756     5.459    u_fsm/pipe_waddr[10]_i_27_n_0
+                         LUT4 (Prop_lut4_I0_O)        0.124     5.583 r  u_fsm/pipe_waddr[10]_i_16/O
+                         net (fo=1, unplaced)         0.474     6.057    u_fsm/pipe_waddr[10]_i_16_n_0
+                         CARRY4 (Prop_carry4_DI[2]_O[3])
+                                                      0.463     6.520 r  u_fsm/pipe_waddr_reg[10]_i_12/O[3]
+                         net (fo=4, unplaced)         0.624     7.144    u_writer/pipe_waddr_reg[10]_i_2_0[3]
+                         LUT5 (Prop_lut5_I0_O)        0.307     7.451 r  u_writer/pipe_waddr[10]_i_5/O
+                         net (fo=2, unplaced)         0.460     7.911    u_writer/pipe_waddr[10]_i_5_n_0
+                         LUT3 (Prop_lut3_I0_O)        0.124     8.035 r  u_writer/pipe_waddr[10]_i_9/O
+                         net (fo=1, unplaced)         0.000     8.035    u_writer/pipe_waddr[10]_i_9_n_0
+                         CARRY4 (Prop_carry4_S[2]_CO[3])
+                                                      0.380     8.415 r  u_writer/pipe_waddr_reg[10]_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     8.415    u_writer/pipe_waddr_reg[10]_i_2_n_0
+                         CARRY4 (Prop_carry4_CI_O[2])
+                                                      0.256     8.671 f  u_writer/pipe_waddr_reg[14]_i_2/O[2]
+                         net (fo=4, unplaced)         0.476     9.147    u_writer/pipe_waddr_reg[14]_i_2_n_5
+                         LUT3 (Prop_lut3_I0_O)        0.301     9.448 r  u_writer/enemy_mask_mem_reg_0_0_i_1/O
+                         net (fo=8, unplaced)         0.803    10.251    u_writer_n_121
+                         RAMB36E1                                     r  enemy_mask_mem_reg_1_1/ENBWREN
+  -------------------------------------------------------------------    -------------------
+
+                         (clock sys_clk_pin rise edge)
+                                                     10.000    10.000 r  
+    E3                                                0.000    10.000 r  clk (IN)
+                         net (fo=0)                   0.000    10.000    clk
+    E3                   IBUF (Prop_ibuf_I_O)         1.411    11.411 r  clk_IBUF_inst/O
+                         net (fo=1, unplaced)         0.763    12.174    clk_IBUF
+                         BUFG (Prop_bufg_I_O)         0.091    12.265 r  clk_IBUF_BUFG_inst/O
+                         net (fo=723, unplaced)       0.439    12.704    clk_IBUF_BUFG
+                         RAMB36E1                                     r  enemy_mask_mem_reg_1_1/CLKBWRCLK
+                         clock pessimism              0.116    12.820    
+                         clock uncertainty           -0.035    12.784    
+                         RAMB36E1 (Setup_ramb36e1_CLKBWRCLK_ENBWREN)
+                                                     -0.443    12.341    enemy_mask_mem_reg_1_1
+  -------------------------------------------------------------------
+                         required time                         12.341    
+                         arrival time                         -10.251    
+  -------------------------------------------------------------------
+                         slack                                  2.091    
+
+Slack (MET) :             2.091ns  (required time - arrival time)
+  Source:                 u_fsm/b_left_reg[3][8]/C
+                            (rising edge-triggered cell FDRE clocked by sys_clk_pin  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            enemy_mask_mem_reg_1_2/ENBWREN
+                            (rising edge-triggered cell RAMB36E1 clocked by sys_clk_pin  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             sys_clk_pin
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            10.000ns  (sys_clk_pin rise@10.000ns - sys_clk_pin rise@0.000ns)
+  Data Path Delay:        7.286ns  (logic 2.728ns (37.442%)  route 4.558ns (62.558%))
+  Logic Levels:           8  (CARRY4=3 LUT3=2 LUT4=1 LUT5=1 LUT6=1)
+  Clock Path Skew:        -0.145ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    2.704ns = ( 12.704 - 10.000 ) 
+    Source Clock Delay      (SCD):    2.965ns
+    Clock Pessimism Removal (CPR):    0.116ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock sys_clk_pin rise edge)
+                                                      0.000     0.000 r  
+    E3                                                0.000     0.000 r  clk (IN)
+                         net (fo=0)                   0.000     0.000    clk
+    E3                   IBUF (Prop_ibuf_I_O)         1.482     1.482 r  clk_IBUF_inst/O
+                         net (fo=1, unplaced)         0.803     2.285    clk_IBUF
+                         BUFG (Prop_bufg_I_O)         0.096     2.381 r  clk_IBUF_BUFG_inst/O
+                         net (fo=723, unplaced)       0.584     2.965    u_fsm/clk_IBUF_BUFG
+                         FDRE                                         r  u_fsm/b_left_reg[3][8]/C
+  -------------------------------------------------------------------    -------------------
+                         FDRE (Prop_fdre_C_Q)         0.478     3.443 r  u_fsm/b_left_reg[3][8]/Q
+                         net (fo=1, unplaced)         0.965     4.408    u_fsm/bullets_desc_live[128]
+                         LUT6 (Prop_lut6_I0_O)        0.295     4.703 r  u_fsm/pipe_waddr[10]_i_27/O
+                         net (fo=4, unplaced)         0.756     5.459    u_fsm/pipe_waddr[10]_i_27_n_0
+                         LUT4 (Prop_lut4_I0_O)        0.124     5.583 r  u_fsm/pipe_waddr[10]_i_16/O
+                         net (fo=1, unplaced)         0.474     6.057    u_fsm/pipe_waddr[10]_i_16_n_0
+                         CARRY4 (Prop_carry4_DI[2]_O[3])
+                                                      0.463     6.520 r  u_fsm/pipe_waddr_reg[10]_i_12/O[3]
+                         net (fo=4, unplaced)         0.624     7.144    u_writer/pipe_waddr_reg[10]_i_2_0[3]
+                         LUT5 (Prop_lut5_I0_O)        0.307     7.451 r  u_writer/pipe_waddr[10]_i_5/O
+                         net (fo=2, unplaced)         0.460     7.911    u_writer/pipe_waddr[10]_i_5_n_0
+                         LUT3 (Prop_lut3_I0_O)        0.124     8.035 r  u_writer/pipe_waddr[10]_i_9/O
+                         net (fo=1, unplaced)         0.000     8.035    u_writer/pipe_waddr[10]_i_9_n_0
+                         CARRY4 (Prop_carry4_S[2]_CO[3])
+                                                      0.380     8.415 r  u_writer/pipe_waddr_reg[10]_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     8.415    u_writer/pipe_waddr_reg[10]_i_2_n_0
+                         CARRY4 (Prop_carry4_CI_O[2])
+                                                      0.256     8.671 f  u_writer/pipe_waddr_reg[14]_i_2/O[2]
+                         net (fo=4, unplaced)         0.476     9.147    u_writer/pipe_waddr_reg[14]_i_2_n_5
+                         LUT3 (Prop_lut3_I0_O)        0.301     9.448 r  u_writer/enemy_mask_mem_reg_0_0_i_1/O
+                         net (fo=8, unplaced)         0.803    10.251    u_writer_n_121
+                         RAMB36E1                                     r  enemy_mask_mem_reg_1_2/ENBWREN
+  -------------------------------------------------------------------    -------------------
+
+                         (clock sys_clk_pin rise edge)
+                                                     10.000    10.000 r  
+    E3                                                0.000    10.000 r  clk (IN)
+                         net (fo=0)                   0.000    10.000    clk
+    E3                   IBUF (Prop_ibuf_I_O)         1.411    11.411 r  clk_IBUF_inst/O
+                         net (fo=1, unplaced)         0.763    12.174    clk_IBUF
+                         BUFG (Prop_bufg_I_O)         0.091    12.265 r  clk_IBUF_BUFG_inst/O
+                         net (fo=723, unplaced)       0.439    12.704    clk_IBUF_BUFG
+                         RAMB36E1                                     r  enemy_mask_mem_reg_1_2/CLKBWRCLK
+                         clock pessimism              0.116    12.820    
+                         clock uncertainty           -0.035    12.784    
+                         RAMB36E1 (Setup_ramb36e1_CLKBWRCLK_ENBWREN)
+                                                     -0.443    12.341    enemy_mask_mem_reg_1_2
+  -------------------------------------------------------------------
+                         required time                         12.341    
+                         arrival time                         -10.251    
+  -------------------------------------------------------------------
+                         slack                                  2.091    
+
+Slack (MET) :             2.091ns  (required time - arrival time)
+  Source:                 u_fsm/b_left_reg[3][8]/C
+                            (rising edge-triggered cell FDRE clocked by sys_clk_pin  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            enemy_mask_mem_reg_1_3/ENBWREN
+                            (rising edge-triggered cell RAMB36E1 clocked by sys_clk_pin  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             sys_clk_pin
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            10.000ns  (sys_clk_pin rise@10.000ns - sys_clk_pin rise@0.000ns)
+  Data Path Delay:        7.286ns  (logic 2.728ns (37.442%)  route 4.558ns (62.558%))
+  Logic Levels:           8  (CARRY4=3 LUT3=2 LUT4=1 LUT5=1 LUT6=1)
+  Clock Path Skew:        -0.145ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    2.704ns = ( 12.704 - 10.000 ) 
+    Source Clock Delay      (SCD):    2.965ns
+    Clock Pessimism Removal (CPR):    0.116ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock sys_clk_pin rise edge)
+                                                      0.000     0.000 r  
+    E3                                                0.000     0.000 r  clk (IN)
+                         net (fo=0)                   0.000     0.000    clk
+    E3                   IBUF (Prop_ibuf_I_O)         1.482     1.482 r  clk_IBUF_inst/O
+                         net (fo=1, unplaced)         0.803     2.285    clk_IBUF
+                         BUFG (Prop_bufg_I_O)         0.096     2.381 r  clk_IBUF_BUFG_inst/O
+                         net (fo=723, unplaced)       0.584     2.965    u_fsm/clk_IBUF_BUFG
+                         FDRE                                         r  u_fsm/b_left_reg[3][8]/C
+  -------------------------------------------------------------------    -------------------
+                         FDRE (Prop_fdre_C_Q)         0.478     3.443 r  u_fsm/b_left_reg[3][8]/Q
+                         net (fo=1, unplaced)         0.965     4.408    u_fsm/bullets_desc_live[128]
+                         LUT6 (Prop_lut6_I0_O)        0.295     4.703 r  u_fsm/pipe_waddr[10]_i_27/O
+                         net (fo=4, unplaced)         0.756     5.459    u_fsm/pipe_waddr[10]_i_27_n_0
+                         LUT4 (Prop_lut4_I0_O)        0.124     5.583 r  u_fsm/pipe_waddr[10]_i_16/O
+                         net (fo=1, unplaced)         0.474     6.057    u_fsm/pipe_waddr[10]_i_16_n_0
+                         CARRY4 (Prop_carry4_DI[2]_O[3])
+                                                      0.463     6.520 r  u_fsm/pipe_waddr_reg[10]_i_12/O[3]
+                         net (fo=4, unplaced)         0.624     7.144    u_writer/pipe_waddr_reg[10]_i_2_0[3]
+                         LUT5 (Prop_lut5_I0_O)        0.307     7.451 r  u_writer/pipe_waddr[10]_i_5/O
+                         net (fo=2, unplaced)         0.460     7.911    u_writer/pipe_waddr[10]_i_5_n_0
+                         LUT3 (Prop_lut3_I0_O)        0.124     8.035 r  u_writer/pipe_waddr[10]_i_9/O
+                         net (fo=1, unplaced)         0.000     8.035    u_writer/pipe_waddr[10]_i_9_n_0
+                         CARRY4 (Prop_carry4_S[2]_CO[3])
+                                                      0.380     8.415 r  u_writer/pipe_waddr_reg[10]_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     8.415    u_writer/pipe_waddr_reg[10]_i_2_n_0
+                         CARRY4 (Prop_carry4_CI_O[2])
+                                                      0.256     8.671 f  u_writer/pipe_waddr_reg[14]_i_2/O[2]
+                         net (fo=4, unplaced)         0.476     9.147    u_writer/pipe_waddr_reg[14]_i_2_n_5
+                         LUT3 (Prop_lut3_I0_O)        0.301     9.448 r  u_writer/enemy_mask_mem_reg_0_0_i_1/O
+                         net (fo=8, unplaced)         0.803    10.251    u_writer_n_121
+                         RAMB36E1                                     r  enemy_mask_mem_reg_1_3/ENBWREN
+  -------------------------------------------------------------------    -------------------
+
+                         (clock sys_clk_pin rise edge)
+                                                     10.000    10.000 r  
+    E3                                                0.000    10.000 r  clk (IN)
+                         net (fo=0)                   0.000    10.000    clk
+    E3                   IBUF (Prop_ibuf_I_O)         1.411    11.411 r  clk_IBUF_inst/O
+                         net (fo=1, unplaced)         0.763    12.174    clk_IBUF
+                         BUFG (Prop_bufg_I_O)         0.091    12.265 r  clk_IBUF_BUFG_inst/O
+                         net (fo=723, unplaced)       0.439    12.704    clk_IBUF_BUFG
+                         RAMB36E1                                     r  enemy_mask_mem_reg_1_3/CLKBWRCLK
+                         clock pessimism              0.116    12.820    
+                         clock uncertainty           -0.035    12.784    
+                         RAMB36E1 (Setup_ramb36e1_CLKBWRCLK_ENBWREN)
+                                                     -0.443    12.341    enemy_mask_mem_reg_1_3
+  -------------------------------------------------------------------
+                         required time                         12.341    
+                         arrival time                         -10.251    
+  -------------------------------------------------------------------
+                         slack                                  2.091    
+
+Slack (MET) :             2.091ns  (required time - arrival time)
+  Source:                 u_fsm/b_left_reg[3][8]/C
+                            (rising edge-triggered cell FDRE clocked by sys_clk_pin  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            enemy_mask_mem_reg_2_0/ENBWREN
+                            (rising edge-triggered cell RAMB36E1 clocked by sys_clk_pin  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             sys_clk_pin
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            10.000ns  (sys_clk_pin rise@10.000ns - sys_clk_pin rise@0.000ns)
+  Data Path Delay:        7.286ns  (logic 2.728ns (37.442%)  route 4.558ns (62.558%))
+  Logic Levels:           8  (CARRY4=3 LUT3=2 LUT4=1 LUT5=1 LUT6=1)
+  Clock Path Skew:        -0.145ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    2.704ns = ( 12.704 - 10.000 ) 
+    Source Clock Delay      (SCD):    2.965ns
+    Clock Pessimism Removal (CPR):    0.116ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock sys_clk_pin rise edge)
+                                                      0.000     0.000 r  
+    E3                                                0.000     0.000 r  clk (IN)
+                         net (fo=0)                   0.000     0.000    clk
+    E3                   IBUF (Prop_ibuf_I_O)         1.482     1.482 r  clk_IBUF_inst/O
+                         net (fo=1, unplaced)         0.803     2.285    clk_IBUF
+                         BUFG (Prop_bufg_I_O)         0.096     2.381 r  clk_IBUF_BUFG_inst/O
+                         net (fo=723, unplaced)       0.584     2.965    u_fsm/clk_IBUF_BUFG
+                         FDRE                                         r  u_fsm/b_left_reg[3][8]/C
+  -------------------------------------------------------------------    -------------------
+                         FDRE (Prop_fdre_C_Q)         0.478     3.443 r  u_fsm/b_left_reg[3][8]/Q
+                         net (fo=1, unplaced)         0.965     4.408    u_fsm/bullets_desc_live[128]
+                         LUT6 (Prop_lut6_I0_O)        0.295     4.703 r  u_fsm/pipe_waddr[10]_i_27/O
+                         net (fo=4, unplaced)         0.756     5.459    u_fsm/pipe_waddr[10]_i_27_n_0
+                         LUT4 (Prop_lut4_I0_O)        0.124     5.583 r  u_fsm/pipe_waddr[10]_i_16/O
+                         net (fo=1, unplaced)         0.474     6.057    u_fsm/pipe_waddr[10]_i_16_n_0
+                         CARRY4 (Prop_carry4_DI[2]_O[3])
+                                                      0.463     6.520 r  u_fsm/pipe_waddr_reg[10]_i_12/O[3]
+                         net (fo=4, unplaced)         0.624     7.144    u_writer/pipe_waddr_reg[10]_i_2_0[3]
+                         LUT5 (Prop_lut5_I0_O)        0.307     7.451 r  u_writer/pipe_waddr[10]_i_5/O
+                         net (fo=2, unplaced)         0.460     7.911    u_writer/pipe_waddr[10]_i_5_n_0
+                         LUT3 (Prop_lut3_I0_O)        0.124     8.035 r  u_writer/pipe_waddr[10]_i_9/O
+                         net (fo=1, unplaced)         0.000     8.035    u_writer/pipe_waddr[10]_i_9_n_0
+                         CARRY4 (Prop_carry4_S[2]_CO[3])
+                                                      0.380     8.415 r  u_writer/pipe_waddr_reg[10]_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     8.415    u_writer/pipe_waddr_reg[10]_i_2_n_0
+                         CARRY4 (Prop_carry4_CI_O[2])
+                                                      0.256     8.671 r  u_writer/pipe_waddr_reg[14]_i_2/O[2]
+                         net (fo=4, unplaced)         0.476     9.147    u_writer/pipe_waddr_reg[14]_i_2_n_5
+                         LUT3 (Prop_lut3_I0_O)        0.301     9.448 r  u_writer/enemy_mask_mem_reg_2_0_i_1/O
+                         net (fo=8, unplaced)         0.803    10.251    u_writer_n_118
+                         RAMB36E1                                     r  enemy_mask_mem_reg_2_0/ENBWREN
+  -------------------------------------------------------------------    -------------------
+
+                         (clock sys_clk_pin rise edge)
+                                                     10.000    10.000 r  
+    E3                                                0.000    10.000 r  clk (IN)
+                         net (fo=0)                   0.000    10.000    clk
+    E3                   IBUF (Prop_ibuf_I_O)         1.411    11.411 r  clk_IBUF_inst/O
+                         net (fo=1, unplaced)         0.763    12.174    clk_IBUF
+                         BUFG (Prop_bufg_I_O)         0.091    12.265 r  clk_IBUF_BUFG_inst/O
+                         net (fo=723, unplaced)       0.439    12.704    clk_IBUF_BUFG
+                         RAMB36E1                                     r  enemy_mask_mem_reg_2_0/CLKBWRCLK
+                         clock pessimism              0.116    12.820    
+                         clock uncertainty           -0.035    12.784    
+                         RAMB36E1 (Setup_ramb36e1_CLKBWRCLK_ENBWREN)
+                                                     -0.443    12.341    enemy_mask_mem_reg_2_0
+  -------------------------------------------------------------------
+                         required time                         12.341    
+                         arrival time                         -10.251    
+  -------------------------------------------------------------------
+                         slack                                  2.091    
+
+Slack (MET) :             2.091ns  (required time - arrival time)
+  Source:                 u_fsm/b_left_reg[3][8]/C
+                            (rising edge-triggered cell FDRE clocked by sys_clk_pin  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            enemy_mask_mem_reg_2_1/ENBWREN
+                            (rising edge-triggered cell RAMB36E1 clocked by sys_clk_pin  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             sys_clk_pin
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            10.000ns  (sys_clk_pin rise@10.000ns - sys_clk_pin rise@0.000ns)
+  Data Path Delay:        7.286ns  (logic 2.728ns (37.442%)  route 4.558ns (62.558%))
+  Logic Levels:           8  (CARRY4=3 LUT3=2 LUT4=1 LUT5=1 LUT6=1)
+  Clock Path Skew:        -0.145ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    2.704ns = ( 12.704 - 10.000 ) 
+    Source Clock Delay      (SCD):    2.965ns
+    Clock Pessimism Removal (CPR):    0.116ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock sys_clk_pin rise edge)
+                                                      0.000     0.000 r  
+    E3                                                0.000     0.000 r  clk (IN)
+                         net (fo=0)                   0.000     0.000    clk
+    E3                   IBUF (Prop_ibuf_I_O)         1.482     1.482 r  clk_IBUF_inst/O
+                         net (fo=1, unplaced)         0.803     2.285    clk_IBUF
+                         BUFG (Prop_bufg_I_O)         0.096     2.381 r  clk_IBUF_BUFG_inst/O
+                         net (fo=723, unplaced)       0.584     2.965    u_fsm/clk_IBUF_BUFG
+                         FDRE                                         r  u_fsm/b_left_reg[3][8]/C
+  -------------------------------------------------------------------    -------------------
+                         FDRE (Prop_fdre_C_Q)         0.478     3.443 r  u_fsm/b_left_reg[3][8]/Q
+                         net (fo=1, unplaced)         0.965     4.408    u_fsm/bullets_desc_live[128]
+                         LUT6 (Prop_lut6_I0_O)        0.295     4.703 r  u_fsm/pipe_waddr[10]_i_27/O
+                         net (fo=4, unplaced)         0.756     5.459    u_fsm/pipe_waddr[10]_i_27_n_0
+                         LUT4 (Prop_lut4_I0_O)        0.124     5.583 r  u_fsm/pipe_waddr[10]_i_16/O
+                         net (fo=1, unplaced)         0.474     6.057    u_fsm/pipe_waddr[10]_i_16_n_0
+                         CARRY4 (Prop_carry4_DI[2]_O[3])
+                                                      0.463     6.520 r  u_fsm/pipe_waddr_reg[10]_i_12/O[3]
+                         net (fo=4, unplaced)         0.624     7.144    u_writer/pipe_waddr_reg[10]_i_2_0[3]
+                         LUT5 (Prop_lut5_I0_O)        0.307     7.451 r  u_writer/pipe_waddr[10]_i_5/O
+                         net (fo=2, unplaced)         0.460     7.911    u_writer/pipe_waddr[10]_i_5_n_0
+                         LUT3 (Prop_lut3_I0_O)        0.124     8.035 r  u_writer/pipe_waddr[10]_i_9/O
+                         net (fo=1, unplaced)         0.000     8.035    u_writer/pipe_waddr[10]_i_9_n_0
+                         CARRY4 (Prop_carry4_S[2]_CO[3])
+                                                      0.380     8.415 r  u_writer/pipe_waddr_reg[10]_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     8.415    u_writer/pipe_waddr_reg[10]_i_2_n_0
+                         CARRY4 (Prop_carry4_CI_O[2])
+                                                      0.256     8.671 r  u_writer/pipe_waddr_reg[14]_i_2/O[2]
+                         net (fo=4, unplaced)         0.476     9.147    u_writer/pipe_waddr_reg[14]_i_2_n_5
+                         LUT3 (Prop_lut3_I0_O)        0.301     9.448 r  u_writer/enemy_mask_mem_reg_2_0_i_1/O
+                         net (fo=8, unplaced)         0.803    10.251    u_writer_n_118
+                         RAMB36E1                                     r  enemy_mask_mem_reg_2_1/ENBWREN
+  -------------------------------------------------------------------    -------------------
+
+                         (clock sys_clk_pin rise edge)
+                                                     10.000    10.000 r  
+    E3                                                0.000    10.000 r  clk (IN)
+                         net (fo=0)                   0.000    10.000    clk
+    E3                   IBUF (Prop_ibuf_I_O)         1.411    11.411 r  clk_IBUF_inst/O
+                         net (fo=1, unplaced)         0.763    12.174    clk_IBUF
+                         BUFG (Prop_bufg_I_O)         0.091    12.265 r  clk_IBUF_BUFG_inst/O
+                         net (fo=723, unplaced)       0.439    12.704    clk_IBUF_BUFG
+                         RAMB36E1                                     r  enemy_mask_mem_reg_2_1/CLKBWRCLK
+                         clock pessimism              0.116    12.820    
+                         clock uncertainty           -0.035    12.784    
+                         RAMB36E1 (Setup_ramb36e1_CLKBWRCLK_ENBWREN)
+                                                     -0.443    12.341    enemy_mask_mem_reg_2_1
+  -------------------------------------------------------------------
+                         required time                         12.341    
+                         arrival time                         -10.251    
+  -------------------------------------------------------------------
+                         slack                                  2.091    
+
+
+
+
+
+Pulse Width Checks
+--------------------------------------------------------------------------------------
+Clock Name:         sys_clk_pin
+Waveform(ns):       { 0.000 5.000 }
+Period(ns):         10.000
+Sources:            { clk }
+
+Check Type        Corner  Lib Pin             Reference Pin  Required(ns)  Actual(ns)  Slack(ns)  Location  Pin
+Min Period        n/a     RAMB36E1/CLKARDCLK  n/a            3.363         10.000      6.637                canvas_mem_reg_0_0/CLKARDCLK
+Min Period        n/a     RAMB36E1/CLKARDCLK  n/a            3.363         10.000      6.637                canvas_mem_reg_0_3/CLKARDCLK
+Min Period        n/a     RAMB36E1/CLKARDCLK  n/a            3.363         10.000      6.637                canvas_mem_reg_0_8/CLKARDCLK
+Min Period        n/a     RAMB36E1/CLKARDCLK  n/a            3.363         10.000      6.637                canvas_mem_reg_1_11/CLKARDCLK
+Min Period        n/a     RAMB36E1/CLKARDCLK  n/a            3.363         10.000      6.637                canvas_mem_reg_1_6/CLKARDCLK
+Min Period        n/a     RAMB36E1/CLKARDCLK  n/a            3.363         10.000      6.637                canvas_mem_reg_2_1/CLKARDCLK
+Min Period        n/a     RAMB36E1/CLKARDCLK  n/a            3.363         10.000      6.637                canvas_mem_reg_2_4/CLKARDCLK
+Min Period        n/a     RAMB36E1/CLKARDCLK  n/a            3.363         10.000      6.637                canvas_mem_reg_2_9/CLKARDCLK
+Min Period        n/a     RAMB36E1/CLKARDCLK  n/a            3.363         10.000      6.637                canvas_mem_reg_3_2/CLKARDCLK
+Min Period        n/a     RAMB36E1/CLKARDCLK  n/a            3.363         10.000      6.637                canvas_mem_reg_3_7/CLKARDCLK
+Low Pulse Width   Slow    FDSE/C              n/a            0.500         5.000       4.500                FSM_onehot_sched_state_reg[0]/C
+Low Pulse Width   Slow    FDRE/C              n/a            0.500         5.000       4.500                FSM_onehot_sched_state_reg[1]/C
+Low Pulse Width   Slow    FDRE/C              n/a            0.500         5.000       4.500                FSM_onehot_sched_state_reg[2]/C
+Low Pulse Width   Slow    FDRE/C              n/a            0.500         5.000       4.500                FSM_onehot_sched_state_reg[3]/C
+Low Pulse Width   Slow    FDRE/C              n/a            0.500         5.000       4.500                u_fsm/e_left_reg[0][0]/C
+Low Pulse Width   Slow    FDRE/C              n/a            0.500         5.000       4.500                u_fsm/e_left_reg[0][1]/C
+Low Pulse Width   Slow    FDRE/C              n/a            0.500         5.000       4.500                u_fsm/e_left_reg[0][2]/C
+Low Pulse Width   Slow    FDRE/C              n/a            0.500         5.000       4.500                u_fsm/e_left_reg[0][3]/C
+Low Pulse Width   Slow    FDRE/C              n/a            0.500         5.000       4.500                u_fsm/e_left_reg[0][4]/C
+Low Pulse Width   Slow    FDRE/C              n/a            0.500         5.000       4.500                u_fsm/e_left_reg[0][5]/C
+High Pulse Width  Slow    FDSE/C              n/a            0.500         5.000       4.500                FSM_onehot_sched_state_reg[0]/C
+High Pulse Width  Fast    FDSE/C              n/a            0.500         5.000       4.500                FSM_onehot_sched_state_reg[0]/C
+High Pulse Width  Slow    FDRE/C              n/a            0.500         5.000       4.500                FSM_onehot_sched_state_reg[1]/C
+High Pulse Width  Fast    FDRE/C              n/a            0.500         5.000       4.500                FSM_onehot_sched_state_reg[1]/C
+High Pulse Width  Slow    FDRE/C              n/a            0.500         5.000       4.500                FSM_onehot_sched_state_reg[2]/C
+High Pulse Width  Fast    FDRE/C              n/a            0.500         5.000       4.500                FSM_onehot_sched_state_reg[2]/C
+High Pulse Width  Slow    FDRE/C              n/a            0.500         5.000       4.500                FSM_onehot_sched_state_reg[3]/C
+High Pulse Width  Fast    FDRE/C              n/a            0.500         5.000       4.500                FSM_onehot_sched_state_reg[3]/C
+High Pulse Width  Slow    FDRE/C              n/a            0.500         5.000       4.500                u_fsm/e_left_reg[0][0]/C
+High Pulse Width  Fast    FDRE/C              n/a            0.500         5.000       4.500                u_fsm/e_left_reg[0][0]/C
+
+
+
+--------------------------------------------------------------------------------------
+Path Group:  (none)
+From Clock:  
+  To Clock:  sys_clk_pin
+
+Max Delay             6 Endpoints
+Min Delay             0 Endpoints
+--------------------------------------------------------------------------------------
+
+
+Max Delay Paths
+--------------------------------------------------------------------------------------
+Slack:                    inf
+  Source:                 rst_n
+                            (input port)
+  Destination:            reset_sync_reg[1]/D
+                            (rising edge-triggered cell FDRE clocked by sys_clk_pin  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             (none)
+  Path Type:              Setup (Max at Slow Process Corner)
+  Data Path Delay:        2.434ns  (logic 1.631ns (67.013%)  route 0.803ns (32.987%))
+  Logic Levels:           2  (IBUF=1 LUT2=1)
+  Clock Path Skew:        2.704ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    2.704ns
+    Source Clock Delay      (SCD):    0.000ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Timing Exception:       False Path
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+    C12                                               0.000     0.000 r  rst_n (IN)
+                         net (fo=0)                   0.000     0.000    rst_n
+    C12                  IBUF (Prop_ibuf_I_O)         1.507     1.507 r  rst_n_IBUF_inst/O
+                         net (fo=2, unplaced)         0.803     2.310    rst_n_IBUF
+                         LUT2 (Prop_lut2_I0_O)        0.124     2.434 r  reset_sync[1]_i_1/O
+                         net (fo=1, unplaced)         0.000     2.434    reset_sync[1]_i_1_n_0
+                         FDRE                                         r  reset_sync_reg[1]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock sys_clk_pin rise edge)
+                                                      0.000     0.000 r  
+    E3                                                0.000     0.000 r  clk (IN)
+                         net (fo=0)                   0.000     0.000    clk
+    E3                   IBUF (Prop_ibuf_I_O)         1.411     1.411 r  clk_IBUF_inst/O
+                         net (fo=1, unplaced)         0.763     2.174    clk_IBUF
+                         BUFG (Prop_bufg_I_O)         0.091     2.265 r  clk_IBUF_BUFG_inst/O
+                         net (fo=723, unplaced)       0.439     2.704    clk_IBUF_BUFG
+                         FDRE                                         r  reset_sync_reg[1]/C
+
+Slack:                    inf
+  Source:                 rst_n
+                            (input port)
+  Destination:            reset_sync_reg[0]/D
+                            (rising edge-triggered cell FDRE clocked by sys_clk_pin  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             (none)
+  Path Type:              Setup (Max at Slow Process Corner)
+  Data Path Delay:        2.310ns  (logic 1.507ns (65.242%)  route 0.803ns (34.758%))
+  Logic Levels:           1  (IBUF=1)
+  Clock Path Skew:        2.704ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    2.704ns
+    Source Clock Delay      (SCD):    0.000ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Timing Exception:       False Path
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+    C12                                               0.000     0.000 r  rst_n (IN)
+                         net (fo=0)                   0.000     0.000    rst_n
+    C12                  IBUF (Prop_ibuf_I_O)         1.507     1.507 r  rst_n_IBUF_inst/O
+                         net (fo=2, unplaced)         0.803     2.310    rst_n_IBUF
+                         FDRE                                         r  reset_sync_reg[0]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock sys_clk_pin rise edge)
+                                                      0.000     0.000 r  
+    E3                                                0.000     0.000 r  clk (IN)
+                         net (fo=0)                   0.000     0.000    clk
+    E3                   IBUF (Prop_ibuf_I_O)         1.411     1.411 r  clk_IBUF_inst/O
+                         net (fo=1, unplaced)         0.763     2.174    clk_IBUF
+                         BUFG (Prop_bufg_I_O)         0.091     2.265 r  clk_IBUF_BUFG_inst/O
+                         net (fo=723, unplaced)       0.439     2.704    clk_IBUF_BUFG
+                         FDRE                                         r  reset_sync_reg[0]/C
+
+Slack:                    inf
+  Source:                 key_left_n
+                            (input port)
+  Destination:            u_key_left/key_sync_reg[0]/D
+                            (rising edge-triggered cell FDSE clocked by sys_clk_pin  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             (none)
+  Path Type:              Setup (Max at Slow Process Corner)
+  Data Path Delay:        2.291ns  (logic 1.488ns (64.952%)  route 0.803ns (35.048%))
+  Logic Levels:           1  (IBUF=1)
+  Clock Path Skew:        2.704ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    2.704ns
+    Source Clock Delay      (SCD):    0.000ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Timing Exception:       False Path
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+    P17                                               0.000     0.000 r  key_left_n (IN)
+                         net (fo=0)                   0.000     0.000    key_left_n
+    P17                  IBUF (Prop_ibuf_I_O)         1.488     1.488 r  key_left_n_IBUF_inst/O
+                         net (fo=1, unplaced)         0.803     2.291    u_key_left/D[0]
+                         FDSE                                         r  u_key_left/key_sync_reg[0]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock sys_clk_pin rise edge)
+                                                      0.000     0.000 r  
+    E3                                                0.000     0.000 r  clk (IN)
+                         net (fo=0)                   0.000     0.000    clk
+    E3                   IBUF (Prop_ibuf_I_O)         1.411     1.411 r  clk_IBUF_inst/O
+                         net (fo=1, unplaced)         0.763     2.174    clk_IBUF
+                         BUFG (Prop_bufg_I_O)         0.091     2.265 r  clk_IBUF_BUFG_inst/O
+                         net (fo=723, unplaced)       0.439     2.704    u_key_left/clk_IBUF_BUFG
+                         FDSE                                         r  u_key_left/key_sync_reg[0]/C
+
+Slack:                    inf
+  Source:                 key_start_n
+                            (input port)
+  Destination:            u_key_start/key_sync_reg[0]/D
+                            (rising edge-triggered cell FDSE clocked by sys_clk_pin  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             (none)
+  Path Type:              Setup (Max at Slow Process Corner)
+  Data Path Delay:        2.289ns  (logic 1.486ns (64.920%)  route 0.803ns (35.080%))
+  Logic Levels:           1  (IBUF=1)
+  Clock Path Skew:        2.704ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    2.704ns
+    Source Clock Delay      (SCD):    0.000ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Timing Exception:       False Path
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+    M18                                               0.000     0.000 r  key_start_n (IN)
+                         net (fo=0)                   0.000     0.000    key_start_n
+    M18                  IBUF (Prop_ibuf_I_O)         1.486     1.486 r  key_start_n_IBUF_inst/O
+                         net (fo=1, unplaced)         0.803     2.289    u_key_start/D[0]
+                         FDSE                                         r  u_key_start/key_sync_reg[0]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock sys_clk_pin rise edge)
+                                                      0.000     0.000 r  
+    E3                                                0.000     0.000 r  clk (IN)
+                         net (fo=0)                   0.000     0.000    clk
+    E3                   IBUF (Prop_ibuf_I_O)         1.411     1.411 r  clk_IBUF_inst/O
+                         net (fo=1, unplaced)         0.763     2.174    clk_IBUF
+                         BUFG (Prop_bufg_I_O)         0.091     2.265 r  clk_IBUF_BUFG_inst/O
+                         net (fo=723, unplaced)       0.439     2.704    u_key_start/clk_IBUF_BUFG
+                         FDSE                                         r  u_key_start/key_sync_reg[0]/C
+
+Slack:                    inf
+  Source:                 key_fire_n
+                            (input port)
+  Destination:            u_key_fire/key_sync_reg[0]/D
+                            (rising edge-triggered cell FDSE clocked by sys_clk_pin  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             (none)
+  Path Type:              Setup (Max at Slow Process Corner)
+  Data Path Delay:        2.283ns  (logic 1.480ns (64.831%)  route 0.803ns (35.169%))
+  Logic Levels:           1  (IBUF=1)
+  Clock Path Skew:        2.704ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    2.704ns
+    Source Clock Delay      (SCD):    0.000ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Timing Exception:       False Path
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+    P18                                               0.000     0.000 r  key_fire_n (IN)
+                         net (fo=0)                   0.000     0.000    key_fire_n
+    P18                  IBUF (Prop_ibuf_I_O)         1.480     1.480 r  key_fire_n_IBUF_inst/O
+                         net (fo=1, unplaced)         0.803     2.283    u_key_fire/D[0]
+                         FDSE                                         r  u_key_fire/key_sync_reg[0]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock sys_clk_pin rise edge)
+                                                      0.000     0.000 r  
+    E3                                                0.000     0.000 r  clk (IN)
+                         net (fo=0)                   0.000     0.000    clk
+    E3                   IBUF (Prop_ibuf_I_O)         1.411     1.411 r  clk_IBUF_inst/O
+                         net (fo=1, unplaced)         0.763     2.174    clk_IBUF
+                         BUFG (Prop_bufg_I_O)         0.091     2.265 r  clk_IBUF_BUFG_inst/O
+                         net (fo=723, unplaced)       0.439     2.704    u_key_fire/clk_IBUF_BUFG
+                         FDSE                                         r  u_key_fire/key_sync_reg[0]/C
+
+Slack:                    inf
+  Source:                 key_right_n
+                            (input port)
+  Destination:            u_key_right/key_sync_reg[0]/D
+                            (rising edge-triggered cell FDSE clocked by sys_clk_pin  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             (none)
+  Path Type:              Setup (Max at Slow Process Corner)
+  Data Path Delay:        2.270ns  (logic 1.467ns (64.636%)  route 0.803ns (35.364%))
+  Logic Levels:           1  (IBUF=1)
+  Clock Path Skew:        2.704ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    2.704ns
+    Source Clock Delay      (SCD):    0.000ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Timing Exception:       False Path
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+    M17                                               0.000     0.000 r  key_right_n (IN)
+                         net (fo=0)                   0.000     0.000    key_right_n
+    M17                  IBUF (Prop_ibuf_I_O)         1.467     1.467 r  key_right_n_IBUF_inst/O
+                         net (fo=1, unplaced)         0.803     2.270    u_key_right/D[0]
+                         FDSE                                         r  u_key_right/key_sync_reg[0]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock sys_clk_pin rise edge)
+                                                      0.000     0.000 r  
+    E3                                                0.000     0.000 r  clk (IN)
+                         net (fo=0)                   0.000     0.000    clk
+    E3                   IBUF (Prop_ibuf_I_O)         1.411     1.411 r  clk_IBUF_inst/O
+                         net (fo=1, unplaced)         0.763     2.174    clk_IBUF
+                         BUFG (Prop_bufg_I_O)         0.091     2.265 r  clk_IBUF_BUFG_inst/O
+                         net (fo=723, unplaced)       0.439     2.704    u_key_right/clk_IBUF_BUFG
+                         FDSE                                         r  u_key_right/key_sync_reg[0]/C
+
+
+
+
+
+--------------------------------------------------------------------------------------
+Path Group:  (none)
+From Clock:  sys_clk_pin
+  To Clock:  
+
+Max Delay            26 Endpoints
+Min Delay             0 Endpoints
+--------------------------------------------------------------------------------------
+
+
+Max Delay Paths
+--------------------------------------------------------------------------------------
+Slack:                    inf
+  Source:                 canvas_mem_reg_2_8/CLKBWRCLK
+                            (rising edge-triggered cell RAMB36E1 clocked by sys_clk_pin  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            vga_r[0]
+                            (output port)
+  Path Group:             (none)
+  Path Type:              Max at Slow Process Corner
+  Data Path Delay:        8.646ns  (logic 6.975ns (80.675%)  route 1.671ns (19.325%))
+  Logic Levels:           3  (LUT5=1 OBUF=1 RAMB36E1=1)
+  Clock Uncertainty:      0.025ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.050ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock sys_clk_pin rise edge)
+                                                      0.000     0.000 r  
+    E3                                                0.000     0.000 r  clk (IN)
+                         net (fo=0)                   0.000     0.000    clk
+    E3                   IBUF (Prop_ibuf_I_O)         1.482     1.482 r  clk_IBUF_inst/O
+                         net (fo=1, unplaced)         0.803     2.285    clk_IBUF
+                         BUFG (Prop_bufg_I_O)         0.096     2.381 r  clk_IBUF_BUFG_inst/O
+                         net (fo=723, unplaced)       0.584     2.965    clk_IBUF_BUFG
+                         RAMB36E1                                     r  canvas_mem_reg_2_8/CLKBWRCLK
+  -------------------------------------------------------------------    -------------------
+                         RAMB36E1 (Prop_ramb36e1_CLKBWRCLK_CASCADEOUTB)
+                                                      2.872     5.837 r  canvas_mem_reg_2_8/CASCADEOUTB
+                         net (fo=1, unplaced)         0.065     5.902    canvas_mem_reg_2_8_n_1
+                         RAMB36E1 (Prop_ramb36e1_CASCADEINB_DOBDO[0])
+                                                      0.425     6.327 r  canvas_mem_reg_3_8/DOBDO[0]
+                         net (fo=1, unplaced)         0.803     7.130    u_vga/vga_r[0]_0[0]
+                         LUT5 (Prop_lut5_I4_O)        0.124     7.254 r  u_vga/vga_r_OBUF[0]_inst_i_1/O
+                         net (fo=1, unplaced)         0.803     8.056    vga_r_OBUF[0]
+    A3                   OBUF (Prop_obuf_I_O)         3.554    11.610 r  vga_r_OBUF[0]_inst/O
+                         net (fo=0)                   0.000    11.610    vga_r[0]
+    A3                                                                r  vga_r[0] (OUT)
+  -------------------------------------------------------------------    -------------------
+
+Slack:                    inf
+  Source:                 canvas_mem_reg_2_3/CLKBWRCLK
+                            (rising edge-triggered cell RAMB36E1 clocked by sys_clk_pin  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            vga_b[3]
+                            (output port)
+  Path Group:             (none)
+  Path Type:              Max at Slow Process Corner
+  Data Path Delay:        8.643ns  (logic 6.973ns (80.670%)  route 1.671ns (19.330%))
+  Logic Levels:           3  (LUT5=1 OBUF=1 RAMB36E1=1)
+  Clock Uncertainty:      0.025ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.050ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock sys_clk_pin rise edge)
+                                                      0.000     0.000 r  
+    E3                                                0.000     0.000 r  clk (IN)
+                         net (fo=0)                   0.000     0.000    clk
+    E3                   IBUF (Prop_ibuf_I_O)         1.482     1.482 r  clk_IBUF_inst/O
+                         net (fo=1, unplaced)         0.803     2.285    clk_IBUF
+                         BUFG (Prop_bufg_I_O)         0.096     2.381 r  clk_IBUF_BUFG_inst/O
+                         net (fo=723, unplaced)       0.584     2.965    clk_IBUF_BUFG
+                         RAMB36E1                                     r  canvas_mem_reg_2_3/CLKBWRCLK
+  -------------------------------------------------------------------    -------------------
+                         RAMB36E1 (Prop_ramb36e1_CLKBWRCLK_CASCADEOUTB)
+                                                      2.872     5.837 r  canvas_mem_reg_2_3/CASCADEOUTB
+                         net (fo=1, unplaced)         0.065     5.902    canvas_mem_reg_2_3_n_1
+                         RAMB36E1 (Prop_ramb36e1_CASCADEINB_DOBDO[0])
+                                                      0.425     6.327 r  canvas_mem_reg_3_3/DOBDO[0]
+                         net (fo=1, unplaced)         0.803     7.130    u_vga/vga_b[3]_0[0]
+                         LUT5 (Prop_lut5_I4_O)        0.124     7.254 r  u_vga/vga_b_OBUF[3]_inst_i_1/O
+                         net (fo=1, unplaced)         0.803     8.056    vga_b_OBUF[3]
+    D8                   OBUF (Prop_obuf_I_O)         3.552    11.608 r  vga_b_OBUF[3]_inst/O
+                         net (fo=0)                   0.000    11.608    vga_b[3]
+    D8                                                                r  vga_b[3] (OUT)
+  -------------------------------------------------------------------    -------------------
+
+Slack:                    inf
+  Source:                 canvas_mem_reg_2_11/CLKBWRCLK
+                            (rising edge-triggered cell RAMB36E1 clocked by sys_clk_pin  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            vga_r[3]
+                            (output port)
+  Path Group:             (none)
+  Path Type:              Max at Slow Process Corner
+  Data Path Delay:        8.643ns  (logic 6.973ns (80.670%)  route 1.671ns (19.330%))
+  Logic Levels:           3  (LUT5=1 OBUF=1 RAMB36E1=1)
+  Clock Uncertainty:      0.025ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.050ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock sys_clk_pin rise edge)
+                                                      0.000     0.000 r  
+    E3                                                0.000     0.000 r  clk (IN)
+                         net (fo=0)                   0.000     0.000    clk
+    E3                   IBUF (Prop_ibuf_I_O)         1.482     1.482 r  clk_IBUF_inst/O
+                         net (fo=1, unplaced)         0.803     2.285    clk_IBUF
+                         BUFG (Prop_bufg_I_O)         0.096     2.381 r  clk_IBUF_BUFG_inst/O
+                         net (fo=723, unplaced)       0.584     2.965    clk_IBUF_BUFG
+                         RAMB36E1                                     r  canvas_mem_reg_2_11/CLKBWRCLK
+  -------------------------------------------------------------------    -------------------
+                         RAMB36E1 (Prop_ramb36e1_CLKBWRCLK_CASCADEOUTB)
+                                                      2.872     5.837 r  canvas_mem_reg_2_11/CASCADEOUTB
+                         net (fo=1, unplaced)         0.065     5.902    canvas_mem_reg_2_11_n_1
+                         RAMB36E1 (Prop_ramb36e1_CASCADEINB_DOBDO[0])
+                                                      0.425     6.327 r  canvas_mem_reg_3_11/DOBDO[0]
+                         net (fo=1, unplaced)         0.803     7.130    u_vga/vga_r[3]_0[0]
+                         LUT5 (Prop_lut5_I4_O)        0.124     7.254 r  u_vga/vga_r_OBUF[3]_inst_i_1/O
+                         net (fo=1, unplaced)         0.803     8.056    vga_r_OBUF[3]
+    A4                   OBUF (Prop_obuf_I_O)         3.552    11.608 r  vga_r_OBUF[3]_inst/O
+                         net (fo=0)                   0.000    11.608    vga_r[3]
+    A4                                                                r  vga_r[3] (OUT)
+  -------------------------------------------------------------------    -------------------
+
+Slack:                    inf
+  Source:                 canvas_mem_reg_2_1/CLKBWRCLK
+                            (rising edge-triggered cell RAMB36E1 clocked by sys_clk_pin  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            vga_b[1]
+                            (output port)
+  Path Group:             (none)
+  Path Type:              Max at Slow Process Corner
+  Data Path Delay:        8.643ns  (logic 6.972ns (80.670%)  route 1.671ns (19.330%))
+  Logic Levels:           3  (LUT5=1 OBUF=1 RAMB36E1=1)
+  Clock Uncertainty:      0.025ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.050ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock sys_clk_pin rise edge)
+                                                      0.000     0.000 r  
+    E3                                                0.000     0.000 r  clk (IN)
+                         net (fo=0)                   0.000     0.000    clk
+    E3                   IBUF (Prop_ibuf_I_O)         1.482     1.482 r  clk_IBUF_inst/O
+                         net (fo=1, unplaced)         0.803     2.285    clk_IBUF
+                         BUFG (Prop_bufg_I_O)         0.096     2.381 r  clk_IBUF_BUFG_inst/O
+                         net (fo=723, unplaced)       0.584     2.965    clk_IBUF_BUFG
+                         RAMB36E1                                     r  canvas_mem_reg_2_1/CLKBWRCLK
+  -------------------------------------------------------------------    -------------------
+                         RAMB36E1 (Prop_ramb36e1_CLKBWRCLK_CASCADEOUTB)
+                                                      2.872     5.837 r  canvas_mem_reg_2_1/CASCADEOUTB
+                         net (fo=1, unplaced)         0.065     5.902    canvas_mem_reg_2_1_n_1
+                         RAMB36E1 (Prop_ramb36e1_CASCADEINB_DOBDO[0])
+                                                      0.425     6.327 r  canvas_mem_reg_3_1/DOBDO[0]
+                         net (fo=1, unplaced)         0.803     7.130    u_vga/vga_b[1]_0[0]
+                         LUT5 (Prop_lut5_I4_O)        0.124     7.254 r  u_vga/vga_b_OBUF[1]_inst_i_1/O
+                         net (fo=1, unplaced)         0.803     8.056    vga_b_OBUF[1]
+    C7                   OBUF (Prop_obuf_I_O)         3.551    11.608 r  vga_b_OBUF[1]_inst/O
+                         net (fo=0)                   0.000    11.608    vga_b[1]
+    C7                                                                r  vga_b[1] (OUT)
+  -------------------------------------------------------------------    -------------------
+
+Slack:                    inf
+  Source:                 canvas_mem_reg_2_9/CLKBWRCLK
+                            (rising edge-triggered cell RAMB36E1 clocked by sys_clk_pin  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            vga_r[1]
+                            (output port)
+  Path Group:             (none)
+  Path Type:              Max at Slow Process Corner
+  Data Path Delay:        8.640ns  (logic 6.969ns (80.663%)  route 1.671ns (19.337%))
+  Logic Levels:           3  (LUT5=1 OBUF=1 RAMB36E1=1)
+  Clock Uncertainty:      0.025ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.050ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock sys_clk_pin rise edge)
+                                                      0.000     0.000 r  
+    E3                                                0.000     0.000 r  clk (IN)
+                         net (fo=0)                   0.000     0.000    clk
+    E3                   IBUF (Prop_ibuf_I_O)         1.482     1.482 r  clk_IBUF_inst/O
+                         net (fo=1, unplaced)         0.803     2.285    clk_IBUF
+                         BUFG (Prop_bufg_I_O)         0.096     2.381 r  clk_IBUF_BUFG_inst/O
+                         net (fo=723, unplaced)       0.584     2.965    clk_IBUF_BUFG
+                         RAMB36E1                                     r  canvas_mem_reg_2_9/CLKBWRCLK
+  -------------------------------------------------------------------    -------------------
+                         RAMB36E1 (Prop_ramb36e1_CLKBWRCLK_CASCADEOUTB)
+                                                      2.872     5.837 r  canvas_mem_reg_2_9/CASCADEOUTB
+                         net (fo=1, unplaced)         0.065     5.902    canvas_mem_reg_2_9_n_1
+                         RAMB36E1 (Prop_ramb36e1_CASCADEINB_DOBDO[0])
+                                                      0.425     6.327 r  canvas_mem_reg_3_9/DOBDO[0]
+                         net (fo=1, unplaced)         0.803     7.130    u_vga/vga_r[1]_0[0]
+                         LUT5 (Prop_lut5_I4_O)        0.124     7.254 r  u_vga/vga_r_OBUF[1]_inst_i_1/O
+                         net (fo=1, unplaced)         0.803     8.056    vga_r_OBUF[1]
+    B4                   OBUF (Prop_obuf_I_O)         3.548    11.605 r  vga_r_OBUF[1]_inst/O
+                         net (fo=0)                   0.000    11.605    vga_r[1]
+    B4                                                                r  vga_r[1] (OUT)
+  -------------------------------------------------------------------    -------------------
+
+Slack:                    inf
+  Source:                 canvas_mem_reg_2_0/CLKBWRCLK
+                            (rising edge-triggered cell RAMB36E1 clocked by sys_clk_pin  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            vga_b[0]
+                            (output port)
+  Path Group:             (none)
+  Path Type:              Max at Slow Process Corner
+  Data Path Delay:        8.639ns  (logic 6.968ns (80.660%)  route 1.671ns (19.340%))
+  Logic Levels:           3  (LUT5=1 OBUF=1 RAMB36E1=1)
+  Clock Uncertainty:      0.025ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.050ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock sys_clk_pin rise edge)
+                                                      0.000     0.000 r  
+    E3                                                0.000     0.000 r  clk (IN)
+                         net (fo=0)                   0.000     0.000    clk
+    E3                   IBUF (Prop_ibuf_I_O)         1.482     1.482 r  clk_IBUF_inst/O
+                         net (fo=1, unplaced)         0.803     2.285    clk_IBUF
+                         BUFG (Prop_bufg_I_O)         0.096     2.381 r  clk_IBUF_BUFG_inst/O
+                         net (fo=723, unplaced)       0.584     2.965    clk_IBUF_BUFG
+                         RAMB36E1                                     r  canvas_mem_reg_2_0/CLKBWRCLK
+  -------------------------------------------------------------------    -------------------
+                         RAMB36E1 (Prop_ramb36e1_CLKBWRCLK_CASCADEOUTB)
+                                                      2.872     5.837 r  canvas_mem_reg_2_0/CASCADEOUTB
+                         net (fo=1, unplaced)         0.065     5.902    canvas_mem_reg_2_0_n_1
+                         RAMB36E1 (Prop_ramb36e1_CASCADEINB_DOBDO[0])
+                                                      0.425     6.327 r  canvas_mem_reg_3_0/DOBDO[0]
+                         net (fo=1, unplaced)         0.803     7.130    u_vga/vga_b[0]_0[0]
+                         LUT5 (Prop_lut5_I4_O)        0.124     7.254 r  u_vga/vga_b_OBUF[0]_inst_i_1/O
+                         net (fo=1, unplaced)         0.803     8.056    vga_b_OBUF[0]
+    B7                   OBUF (Prop_obuf_I_O)         3.547    11.603 r  vga_b_OBUF[0]_inst/O
+                         net (fo=0)                   0.000    11.603    vga_b[0]
+    B7                                                                r  vga_b[0] (OUT)
+  -------------------------------------------------------------------    -------------------
+
+Slack:                    inf
+  Source:                 canvas_mem_reg_2_7/CLKBWRCLK
+                            (rising edge-triggered cell RAMB36E1 clocked by sys_clk_pin  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            vga_g[3]
+                            (output port)
+  Path Group:             (none)
+  Path Type:              Max at Slow Process Corner
+  Data Path Delay:        8.638ns  (logic 6.967ns (80.659%)  route 1.671ns (19.341%))
+  Logic Levels:           3  (LUT5=1 OBUF=1 RAMB36E1=1)
+  Clock Uncertainty:      0.025ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.050ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock sys_clk_pin rise edge)
+                                                      0.000     0.000 r  
+    E3                                                0.000     0.000 r  clk (IN)
+                         net (fo=0)                   0.000     0.000    clk
+    E3                   IBUF (Prop_ibuf_I_O)         1.482     1.482 r  clk_IBUF_inst/O
+                         net (fo=1, unplaced)         0.803     2.285    clk_IBUF
+                         BUFG (Prop_bufg_I_O)         0.096     2.381 r  clk_IBUF_BUFG_inst/O
+                         net (fo=723, unplaced)       0.584     2.965    clk_IBUF_BUFG
+                         RAMB36E1                                     r  canvas_mem_reg_2_7/CLKBWRCLK
+  -------------------------------------------------------------------    -------------------
+                         RAMB36E1 (Prop_ramb36e1_CLKBWRCLK_CASCADEOUTB)
+                                                      2.872     5.837 r  canvas_mem_reg_2_7/CASCADEOUTB
+                         net (fo=1, unplaced)         0.065     5.902    canvas_mem_reg_2_7_n_1
+                         RAMB36E1 (Prop_ramb36e1_CASCADEINB_DOBDO[0])
+                                                      0.425     6.327 r  canvas_mem_reg_3_7/DOBDO[0]
+                         net (fo=1, unplaced)         0.803     7.130    u_vga/vga_g[3]_0[0]
+                         LUT5 (Prop_lut5_I4_O)        0.124     7.254 r  u_vga/vga_g_OBUF[3]_inst_i_1/O
+                         net (fo=1, unplaced)         0.803     8.056    vga_g_OBUF[3]
+    A6                   OBUF (Prop_obuf_I_O)         3.546    11.603 r  vga_g_OBUF[3]_inst/O
+                         net (fo=0)                   0.000    11.603    vga_g[3]
+    A6                                                                r  vga_g[3] (OUT)
+  -------------------------------------------------------------------    -------------------
+
+Slack:                    inf
+  Source:                 canvas_mem_reg_2_6/CLKBWRCLK
+                            (rising edge-triggered cell RAMB36E1 clocked by sys_clk_pin  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            vga_g[2]
+                            (output port)
+  Path Group:             (none)
+  Path Type:              Max at Slow Process Corner
+  Data Path Delay:        8.638ns  (logic 6.967ns (80.659%)  route 1.671ns (19.341%))
+  Logic Levels:           3  (LUT5=1 OBUF=1 RAMB36E1=1)
+  Clock Uncertainty:      0.025ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.050ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock sys_clk_pin rise edge)
+                                                      0.000     0.000 r  
+    E3                                                0.000     0.000 r  clk (IN)
+                         net (fo=0)                   0.000     0.000    clk
+    E3                   IBUF (Prop_ibuf_I_O)         1.482     1.482 r  clk_IBUF_inst/O
+                         net (fo=1, unplaced)         0.803     2.285    clk_IBUF
+                         BUFG (Prop_bufg_I_O)         0.096     2.381 r  clk_IBUF_BUFG_inst/O
+                         net (fo=723, unplaced)       0.584     2.965    clk_IBUF_BUFG
+                         RAMB36E1                                     r  canvas_mem_reg_2_6/CLKBWRCLK
+  -------------------------------------------------------------------    -------------------
+                         RAMB36E1 (Prop_ramb36e1_CLKBWRCLK_CASCADEOUTB)
+                                                      2.872     5.837 r  canvas_mem_reg_2_6/CASCADEOUTB
+                         net (fo=1, unplaced)         0.065     5.902    canvas_mem_reg_2_6_n_1
+                         RAMB36E1 (Prop_ramb36e1_CASCADEINB_DOBDO[0])
+                                                      0.425     6.327 r  canvas_mem_reg_3_6/DOBDO[0]
+                         net (fo=1, unplaced)         0.803     7.130    u_vga/vga_g[2]_0[0]
+                         LUT5 (Prop_lut5_I4_O)        0.124     7.254 r  u_vga/vga_g_OBUF[2]_inst_i_1/O
+                         net (fo=1, unplaced)         0.803     8.056    vga_g_OBUF[2]
+    B6                   OBUF (Prop_obuf_I_O)         3.546    11.603 r  vga_g_OBUF[2]_inst/O
+                         net (fo=0)                   0.000    11.603    vga_g[2]
+    B6                                                                r  vga_g[2] (OUT)
+  -------------------------------------------------------------------    -------------------
+
+Slack:                    inf
+  Source:                 canvas_mem_reg_2_5/CLKBWRCLK
+                            (rising edge-triggered cell RAMB36E1 clocked by sys_clk_pin  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            vga_g[1]
+                            (output port)
+  Path Group:             (none)
+  Path Type:              Max at Slow Process Corner
+  Data Path Delay:        8.636ns  (logic 6.966ns (80.655%)  route 1.671ns (19.345%))
+  Logic Levels:           3  (LUT5=1 OBUF=1 RAMB36E1=1)
+  Clock Uncertainty:      0.025ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.050ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock sys_clk_pin rise edge)
+                                                      0.000     0.000 r  
+    E3                                                0.000     0.000 r  clk (IN)
+                         net (fo=0)                   0.000     0.000    clk
+    E3                   IBUF (Prop_ibuf_I_O)         1.482     1.482 r  clk_IBUF_inst/O
+                         net (fo=1, unplaced)         0.803     2.285    clk_IBUF
+                         BUFG (Prop_bufg_I_O)         0.096     2.381 r  clk_IBUF_BUFG_inst/O
+                         net (fo=723, unplaced)       0.584     2.965    clk_IBUF_BUFG
+                         RAMB36E1                                     r  canvas_mem_reg_2_5/CLKBWRCLK
+  -------------------------------------------------------------------    -------------------
+                         RAMB36E1 (Prop_ramb36e1_CLKBWRCLK_CASCADEOUTB)
+                                                      2.872     5.837 r  canvas_mem_reg_2_5/CASCADEOUTB
+                         net (fo=1, unplaced)         0.065     5.902    canvas_mem_reg_2_5_n_1
+                         RAMB36E1 (Prop_ramb36e1_CASCADEINB_DOBDO[0])
+                                                      0.425     6.327 r  canvas_mem_reg_3_5/DOBDO[0]
+                         net (fo=1, unplaced)         0.803     7.130    u_vga/vga_g[1]_0[0]
+                         LUT5 (Prop_lut5_I4_O)        0.124     7.254 r  u_vga/vga_g_OBUF[1]_inst_i_1/O
+                         net (fo=1, unplaced)         0.803     8.056    vga_g_OBUF[1]
+    A5                   OBUF (Prop_obuf_I_O)         3.545    11.601 r  vga_g_OBUF[1]_inst/O
+                         net (fo=0)                   0.000    11.601    vga_g[1]
+    A5                                                                r  vga_g[1] (OUT)
+  -------------------------------------------------------------------    -------------------
+
+Slack:                    inf
+  Source:                 canvas_mem_reg_2_4/CLKBWRCLK
+                            (rising edge-triggered cell RAMB36E1 clocked by sys_clk_pin  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            vga_g[0]
+                            (output port)
+  Path Group:             (none)
+  Path Type:              Max at Slow Process Corner
+  Data Path Delay:        8.630ns  (logic 6.959ns (80.640%)  route 1.671ns (19.360%))
+  Logic Levels:           3  (LUT5=1 OBUF=1 RAMB36E1=1)
+  Clock Uncertainty:      0.025ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.050ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock sys_clk_pin rise edge)
+                                                      0.000     0.000 r  
+    E3                                                0.000     0.000 r  clk (IN)
+                         net (fo=0)                   0.000     0.000    clk
+    E3                   IBUF (Prop_ibuf_I_O)         1.482     1.482 r  clk_IBUF_inst/O
+                         net (fo=1, unplaced)         0.803     2.285    clk_IBUF
+                         BUFG (Prop_bufg_I_O)         0.096     2.381 r  clk_IBUF_BUFG_inst/O
+                         net (fo=723, unplaced)       0.584     2.965    clk_IBUF_BUFG
+                         RAMB36E1                                     r  canvas_mem_reg_2_4/CLKBWRCLK
+  -------------------------------------------------------------------    -------------------
+                         RAMB36E1 (Prop_ramb36e1_CLKBWRCLK_CASCADEOUTB)
+                                                      2.872     5.837 r  canvas_mem_reg_2_4/CASCADEOUTB
+                         net (fo=1, unplaced)         0.065     5.902    canvas_mem_reg_2_4_n_1
+                         RAMB36E1 (Prop_ramb36e1_CASCADEINB_DOBDO[0])
+                                                      0.425     6.327 r  canvas_mem_reg_3_4/DOBDO[0]
+                         net (fo=1, unplaced)         0.803     7.130    u_vga/vga_g[0]_0[0]
+                         LUT5 (Prop_lut5_I4_O)        0.124     7.254 r  u_vga/vga_g_OBUF[0]_inst_i_1/O
+                         net (fo=1, unplaced)         0.803     8.056    vga_g_OBUF[0]
+    C6                   OBUF (Prop_obuf_I_O)         3.538    11.595 r  vga_g_OBUF[0]_inst/O
+                         net (fo=0)                   0.000    11.595    vga_g[0]
+    C6                                                                r  vga_g[0] (OUT)
+  -------------------------------------------------------------------    -------------------
+
+
+
+
+

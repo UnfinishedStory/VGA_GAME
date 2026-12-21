@@ -141,7 +141,7 @@ IDLE ──field_active 下降沿且有待渲染帧──> RENDER ──writer.d
 - 若 60 Hz tick 恰好在渲染期间到来，它留在 `pending_ticks`，等本帧碰撞提交完再记为一次逻辑步进；不会丢失，也不会改变渲染中的对象。
 - 渲染耗时最坏 130,248 个 100 MHz 周期（约 1.3025 ms），小于消隐的 137,760 个周期（1.3776 ms）。渲染只发生在消隐期，且 `display_ready` 在第一次完整渲染前把 VGA 压成黑屏，所以单缓冲也不会显示半帧或 BRAM 上电随机内容。
 
-仿真在 72.19 Hz 场频下进行了多帧真实顶层运行；`render_overrun` 保持 0。密集场景的最坏周期由 `tb_canvas_writer` 实测为 130,248。7,512 个周期的余量是在 writer 入口处计算；顶层额外 1 拍检测/启动后余量仍大于 7,500 拍，约 75 µs。
+仿真在 72.19 Hz 场频下进行了多帧真实顶层运行；`render_overrun` 保持 0。密集场景的最坏周期由 `tb_canvas_writer` 实测为 130,248。若从消隐起点（最后可见像素沿）算起，顶层到 writer 接受 `start` 还有 3 个 100 MHz 周期的检测/启动延迟，因此实际余量为 137,760 − 3 − 130,248 = **7,509 周期（约 75.1 µs）**。
 
 ## 5. canvas_writer 的内部流水线
 
@@ -187,7 +187,7 @@ bullet_hit[j]= bullet_pixel.alpha & mask.valid    (对子弹 j 的任意不透�
 | 子弹 | `KEY2` 的上升沿锁存；冷却 7 个 tick 后下一拍可再发（`cooldown=0` 的 tick 生成，之后连续 8 tick 的间隔）；池 4 发；每 tick 上移 6 像素；`top<6` 时下一拍移出画布并失效 |
 | 子弹出生点 | `left=p_left+8`, `top=252`, 16×16，因此水平居中于 32 宽玩家上方 1 像素处 |
 | 敌人 | 8 槽；每 tick 下移 1 画布像素；到 `top=268` 时完整显示，下一 tick 失效离场；不扣分 |
-| 生成 | 新局 20 tick 后首次生成；间隔 `54 - 2×score`（最少 24）tick；无空槽时保持计时 0，下一 tick 重试；横坐标来自 16-bit LFSR 的映射 `floor(x×370/256)`，范围 0..368 |
+| 生成 | 新局 `spawn_timer=20`，第 21 个 tick 首次生成；每次生成后 reload=`max(24, 54-2×score)`，下一次生成在 reload+1 个 tick 后，所以相邻间隔=`max(25,55-2×score)` tick；无空槽时保持计时 0，下一 tick 重试；横坐标来自 16-bit LFSR 的映射 `floor(x×370/256)`，范围 0..368 |
 | 碰撞 | `apply_hit` 且 `state==ST_PLAYING`：命中子弹失效，对应 owner 敌人失效，按实际死亡敌人数增加 score（8 bit 饱和），若 `hit_player` 则同时进入 `ST_GAME_OVER` 并失效玩家精灵 |
 | 结束 | 玩家不透明像素与任一有效敌人不透明像素重合；`ST_GAME_OVER` 冻结对象，但背景/动画及闪烁继续，分数保留 |
 | 操作 | 左/右键用消抖后的电平（支持按住连续移动）；开火/开始用上升沿单脉冲并锁存到下一次 `game_step`，防止短按丢失 |
@@ -213,4 +213,4 @@ bullet_hit[j]= bullet_pixel.alpha & mask.valid    (对子弹 j 的任意不透�
 
 四块 ROM 的 `rom_style="block"` 被 Vivado 采纳，全部映射到 Block RAM。其余逻辑为 917 LUT、589 FF、0 DSP；精确结果见 `reports/post_impl_utilization.rpt` 和 `reports/post_impl_timing.rpt`。
 
-该设计在 XC7A100T 上有约 48% 的 BRAM 余量，默认参数无需降配。若移植到更小器件，优先方案见 [Vivado 指南的降配表](vivado_guide.md#资源余量与降配方案)。
+该设计在 XC7A100T 上有约 48% 的 BRAM 余量，默认参数无需降配。若移植到更小器件，优先方案见 [Vivado 指南的降配表](vivado_guide.md#5-资源余量与降配方案)。

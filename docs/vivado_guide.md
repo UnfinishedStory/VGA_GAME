@@ -27,7 +27,7 @@ vivado -mode batch -source vivado/build.tcl -nojournal -nolog
 4. 运行 `impl_1` 到 `write_bitstream`（布局用 `ExtraTimingOpt`，布线用 `Explore`）。
 5. 报告写到 `build/reports/`，比特流复制到 **`artifacts/vga_game.bit`**，脚本打印 `==> BUILD COMPLETE` 并以 0 退出。
 
-想用 GUI 查看：先运行上面的批处理，再在 Vivado 中打开 `build/vivado_project/vga_game.xpr`；也可以把 `vivado/build.tcl` 的内容贴到 Vivado Tcl Console 中执行。`build/` 已被 `.gitignore` 忽略，不会污染提交。
+想用 GUI 查看：先运行上面的批处理，再在 Vivado 中打开 `build/vivado_project/vga_game.xpr`。`build.tcl` 用 `[info script]` 定位仓库根并包含批处理命令，设计为通过 `-source` 运行，不适合直接粘贴到 GUI 的 Tcl Console；如需在 GUI 里工作，请打开脚本生成的 `.xpr`。`build/` 已被 `.gitignore` 忽略，不会污染提交。
 
 仓库已附带在本机 Vivado 2019.1 生成的比特流：[`artifacts/vga_game.bit`](../artifacts/vga_game.bit)（另有 `artifacts/SHA256SUMS.txt` 校验值）。若你修改了源码，请用脚本重新生成后再下载。
 

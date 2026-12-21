@@ -68,7 +68,8 @@ set_param general.maxThreads $jobs
 puts "==> launch synth_1"
 launch_runs synth_1 -jobs $jobs
 wait_on_run synth_1
-if {[get_property PROGRESS [get_runs synth_1]] ne "100%"} {
+if {[get_property PROGRESS [get_runs synth_1]] ne "100%" ||
+    [get_property STATUS [get_runs synth_1]] ne "synth_design Complete!"} {
     error "synth_1 failed, see build/vivado_project/vga_game.runs/synth_1/runme.log"
 }
 open_run synth_1 -name synth_1
@@ -78,17 +79,24 @@ report_timing_summary -delay_type max -max_paths 10 -report_unconstrained -file 
 close_design
 
 puts "==> launch impl_1 through write_bitstream"
-# Extra placement effort for timing + exploratory routing.  The default run
-# already met timing (+0.104 ns WNS); these options add margin at slow corner -1.
+# Extra placement effort for timing plus exploratory routing.  We verify the
+# resulting setup/hold slacks explicitly below before declaring success.
 set_property STEPS.PLACE_DESIGN.ARGS.DIRECTIVE ExtraTimingOpt [get_runs impl_1]
 set_property STEPS.ROUTE_DESIGN.ARGS.DIRECTIVE Explore [get_runs impl_1]
 launch_runs impl_1 -to_step write_bitstream -jobs $jobs
 wait_on_run impl_1
-if {[get_property PROGRESS [get_runs impl_1]] ne "100%"} {
+if {[get_property PROGRESS [get_runs impl_1]] ne "100%" ||
+    [get_property STATUS [get_runs impl_1]] ne "write_bitstream Complete!"} {
     error "impl_1 failed, see build/vivado_project/vga_game.runs/impl_1/runme.log"
 }
 
 open_run impl_1 -name impl_1
+set wns_ns [get_property SLACK [get_timing_paths -delay_type max -max_paths 1]]
+set whs_ns [get_property SLACK [get_timing_paths -delay_type min -max_paths 1]]
+puts "==> Timing signoff: WNS=$wns_ns ns, WHS=$whs_ns ns"
+if {$wns_ns < 0.0 || $whs_ns < 0.0} {
+    error "Timing violation: WNS=$wns_ns ns or WHS=$whs_ns ns is negative"
+}
 report_utilization -file [file join $report_dir post_impl_utilization.rpt]
 report_utilization -hierarchical -file [file join $report_dir post_impl_utilization_hier.rpt]
 report_timing_summary -delay_type max -max_paths 10 -report_unconstrained -file [file join $report_dir post_impl_timing.rpt]
@@ -104,10 +112,6 @@ if {![file exists $bit_src]} {
     error "Expected bitstream not found: $bit_src"
 }
 file copy -force $bit_src [file join $artifact_dir vga_game.bit]
-set ltx_src [file join $proj_dir vga_game.runs impl_1 game_top.ltx]
-if {[file exists $ltx_src]} {
-    file copy -force $ltx_src [file join $artifact_dir vga_game.ltx]
-}
 
 # Capture the key numbers in a small text summary for CI/log review.
 set fh [open [file join $report_dir build_summary.txt] w]
@@ -115,6 +119,8 @@ puts $fh "VGA_GAME Vivado build summary"
 puts $fh "part: xc7a100tcsg324-1"
 puts $fh "synth status: [get_property STATUS [get_runs synth_1]]"
 puts $fh "impl  status: [get_property STATUS [get_runs impl_1]]"
+puts $fh "WNS(ns): $wns_ns"
+puts $fh "WHS(ns): $whs_ns"
 puts $fh "bitstream: artifacts/vga_game.bit"
 close $fh
 
