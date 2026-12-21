@@ -1,0 +1,5 @@
+VGA_GAME Vivado build summary
+part: xc7a100tcsg324-1
+synth status: synth_design Complete!
+impl  status: write_bitstream Complete!
+bitstream: artifacts/vga_game.bit

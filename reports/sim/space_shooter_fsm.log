@@ -1,0 +1,9 @@
+$ iverilog ...
+<repo>\rtl\space_shooter_fsm.v:142: warning: @* is sensitive to all 4 words in array 'b_valid'.
+<repo>\rtl\space_shooter_fsm.v:171: warning: @* is sensitive to all 4 words in array 'b_valid'.
+<repo>\rtl\space_shooter_fsm.v:186: warning: @* is sensitive to all 8 words in array 'e_valid'.
+
+$ vvp ...
+tb_space_shooter_fsm: start
+PASS: tb_space_shooter_fsm (movement, fire/cooldown/pool, spawn, scoring, game over, restart)
+<repo>\sim\tb_space_shooter_fsm.v:353: $finish called at 15321000 (1ps)

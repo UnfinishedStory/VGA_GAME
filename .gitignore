@@ -1,0 +1,24 @@
+# Vivado generated project/build products (vivado/build.tcl writes here)
+/build/
+*.jou
+*.log
+!reports/sim/*.log
+*.str
+*.tmp
+.Xil/
+
+# Python caches created by asset/test scripts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Simulation executables produced locally
+*.vvp
+*.vcd
+*.fst
+*.wdb
+*.wcfg
+xsim.dir/
+
+# VS Code local settings
+.vscode/

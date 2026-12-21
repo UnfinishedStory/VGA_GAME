@@ -1,0 +1,6 @@
+$ iverilog ...
+
+$ vvp ...
+tb_key_debounce: start
+PASS: tb_key_debounce (press pulses=3, release pulses=2)
+<repo>\sim\tb_key_debounce.v:104: $finish called at 866000 (1ps)

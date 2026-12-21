@@ -1,1 +1,222 @@
-# VPA_GAME
+# VGA_GAME — Nexys A7 FPGA 太空射击游戏
+
+> 中科大数字电路实验 Lab8「通用游戏设计」完整工程  
+> 目标板：Digilent Nexys A7-100T（XC7A100T-1CSG324C）  
+> 工具链：Vivado 2019.1 / 2020.2，Verilog-2001，VGA 800×600@72 Hz
+
+![真实 RTL 渲染的游戏画面](docs/images/gameplay_screenshot.png)
+
+*上图由实际的 `canvas_writer` + COE 生成的 ROM + 400×300 画布在 Icarus 中渲染并 2 倍放大得到，不是手绘概念图；生成方式见 [验证记录](docs/verification.md#附加的仿真产物真实-rtl-渲染截图)。*
+
+## 项目状态
+
+| 项目 | 结果 |
+|---|---|
+| RTL 回归（Icarus Verilog 12） | **5/5 PASS** |
+| Python 素材工具链测试 | **8/8 OK** |
+| Vivado 2019.1 综合 + 实现 + 写比特流 | **成功**，`synth_design Complete!` / `write_bitstream Complete!` |
+| 100 MHz 建立/保持时间 | **WNS +0.334 ns / WHS +0.128 ns**，TNS=THS=0 |
+| 资源占用 | LUT 917（1.45%）、FF 589（0.46%）、BRAM Tile **70/135（51.85%）**、DSP 0 |
+| DRC | **0 violations** |
+| 已附带比特流 | [`artifacts/vga_game.bit`](artifacts/vga_game.bit)（3,825,893 bytes，SHA-256 见 [`SHA256SUMS.txt`](artifacts/SHA256SUMS.txt)） |
+| 实体板卡验证 | **尚未执行**（本机未操作实体开发板）；仿真的顶层图像/时序、真实 Vivado 布局布线与比特流生成均已完成 |
+
+仓库地址：<https://github.com/UnfinishedStory/VGA_GAME>
+
+## 游戏内容与操作
+
+玩家驾驶屏幕底部的蓝色飞船，在星空中左右移动并向上发射等离子子弹；红色敌机不断从顶部随机位置生成并下降。子弹与敌人按**像素级透明轮廓**判定碰撞：命中后子弹和敌人同时消失并加 1 分。玩家飞船的任一不透明像素被敌人不透明像素覆盖即游戏结束。
+
+### 按键（Nexys A7 实物丝印对应）
+
+| 需求名称 | 板上按键 | 引脚 | 作用 |
+|---|---|---|---|
+| KEY0 | **BTNL** | P17 | 按住左移，可连续移动 |
+| KEY1 | **BTNR** | M17 | 按住右移，可连续移动 |
+| KEY2 | **BTND** | P18 | 按一次发射一发；7 tick 冷却 + 4 发弹池 |
+| KEY3 | **BTNU** | M18 | START 界面开始 / GAME_OVER 后重新开始 |
+| 复位 | **CPU_RESETN** | C12 | 低有效，回 START 并清空全部游戏状态与自检故障位 |
+
+> Nexys A7 板面没有印“KEY0/1/2”，它们分别对应上表的 `BTNL/BTNR/BTND`；开始键额外映射到 `BTNU`。
+
+### LED 显示
+
+| LED | 含义 |
+|---|---|
+| `LED[7:0]` | 当前分数，二进制（LED0 为最低位，如 5 分 = LED2+LED0 亮）；到 255 饱和 |
+| `LED[8..11]` | 恒为 0 |
+| `LED[12]` | **render_overrun** 自检：画布未在消隐期内完成时置 1 并粘滞到复位；正常应始终熄灭 |
+| `LED[13]` | START / 等待开始 |
+| `LED[14]` | PLAYING / 游戏进行中 |
+| `LED[15]` | GAME_OVER / 游戏结束 |
+
+上电后的极小瞬间 VGA 为黑屏，第一帧完整画布在消隐期画完后才打开显示。看到星空与底部蓝色飞船、LED13 亮即处于 START，按 **BTNU** 开始（LED14 亮）。游戏结束后玩家飞船消失、对象冻结、LED15 亮；再按 **BTNU** 清零重开。
+
+### 玩法参数
+
+- 玩家 32×32 画布像素；每 60 Hz tick 水平移动 4 画布像素（屏幕 8 像素），限位 `x=0..368`；左右同按抵消。
+- 子弹 16×16，每 tick 上移 6 画布像素；从玩家正上方 `top=252` 出发；最多 4 发同时存在。
+- 敌人 32×32，共 8 个槽位；每 tick 下移 1 画布像素，走到底部后离场（不扣分）。
+- 新局 0.33 s 后出现第一只敌人；生成间隔从 54 tick 随分数缩短到 24 tick（约 0.9 s → 0.4 s）。
+- 分数只统计被子弹击杀的敌人；同一敌人被多颗子弹同帧命中只加 1 分；游戏结束时分数保留显示在 LED[7:0]。
+
+## 快速上手
+
+### 1. 直接下载比特流（推荐先试）
+
+下载 [`artifacts/vga_game.bit`](artifacts/vga_game.bit)，用 Vivado Hardware Manager 对 `xc7a100t_0` 执行 Program Device。完整上板步骤、Tcl 命令见 [Vivado 指南](docs/vivado_guide.md#6-引脚与板上操作)。
+
+### 2. 一条命令重新构建工程与比特流
+
+```powershell
+# 在仓库根目录；vivado 需在 PATH 中，或改用完整路径 E:\...\bin\vivado.bat
+vivado -mode batch -source vivado/build.tcl -nojournal -nolog -tclargs -jobs 6
+```
+
+脚本自动建立 `build/vivado_project/vga_game.xpr`，加入 9 个 RTL 文件与约束，做综合、实现、写比特流，把报告写到 `build/reports/`，并复制最终文件到 `artifacts/vga_game.bit`。没有需要手工生成的 IP 核。
+
+想用 GUI 查看：先运行脚本，然后打开 `build/vivado_project/vga_game.xpr`。也可以按 [Vivado 指南](docs/vivado_guide.md) 手工新建工程或生成可选 IP。
+
+### 3. 重跑仿真
+
+```powershell
+pip install pillow                     # 只有改素材/截图才必须；跑 RTL 仿真不需要
+python tools/run_sim.py                # 需先安装 Icarus Verilog 并在 PATH
+# 或指定：python tools/run_sim.py --iverilog-dir C:\iverilog\bin
+python -m unittest discover -s tools -p "test_*.py" -v
+```
+
+当前回归结果与证据在 [验证记录](docs/verification.md) 及 [`reports/sim/`](reports/sim/)：
+
+```text
+PASS key_debounce
+PASS vga_driver        完整 692,640 像素时隙逐拍核对；帧=1,385,280 个 clk100
+PASS canvas_writer     最坏 130,248 周期 < 消隐 137,760 周期，余量 7,512 周期
+PASS space_shooter_fsm 移动/开火/弹池/生成/重复命中只加 1 分/结束/重开
+PASS game_top          黑屏启动、真实按键、真实像素碰撞、LED、重开
+```
+
+### 4. 修改像素图并重新生成 COE/ROM
+
+编辑或替换 `assets/png/*_sheet.png`（纵向排列：上帧 `sign=0`，下帧 `sign=1`），然后：
+
+```powershell
+python tools/build_assets.py
+```
+
+该脚本依次运行：
+
+1. `tools/gen_art.py`：程序化绘制原始像素 PNG 与精灵预览图（若你已手动替换 PNG，可跳过此脚本直接执行后两步命令）。
+2. `tools/png_to_coe.py`：把 PNG 按 `{sign, y_offset, x_offset}` 地址顺序写成 16 位 COE。
+3. `tools/coe_to_verilog.py`：把 COE 转成自包含、可综合的 `rtl/obj_rom_*.v`；COE 仍是权威图像源。
+
+单独转换一个 PNG：
+
+```powershell
+python tools/png_to_coe.py assets/png/player_sheet.png ^
+  --width 32 --height 32 --frames 2 --layout vertical ^
+  -o assets/coe/player.coe
+python tools/coe_to_verilog.py -i assets/coe/player.coe ^
+  -m obj_rom_player -o rtl/obj_rom_player.v
+```
+
+COE 像素字为 **RGBA4440**：`alpha[15], R[14:11], G[10:7], B[6:3], 低位[2:0]=000`。PNG alpha 默认以 128 为阈值转 1-bit alpha；透明像素写 `0x0000`。PNG 需恰好为单帧尺寸，或 2 帧的纵向/横向 sheet；也支持“每帧一个 PNG”。详见脚本 `--help`。
+
+原始素材预览：
+
+![精灵与背景预览](docs/images/sprites_preview.png)
+
+## 设计架构
+
+严格采用 **Canvas + GameObject + FSM** 三层：
+
+```text
+ 60 Hz frame_tick ──> 帧调度器 ──> canvas_writer ──写──> 画布 BRAM 400×300 RGB444
+                          ▲              │                + 敌人 owner mask BRAM
+                          │              │ 读 ROM (1 拍)
+                    space_shooter_fsm <──┘ 像素碰撞结果
+                          │
+                          └── 40-bit 对象描述符：左右上下坐标 / valid / sign / priority
+
+ VGA 读画布 BRAM ──> vga_driver (1040×666 @ 50 MHz) ──> 800×600 @ 72.1876 Hz
+```
+
+- **画布**：400×300 RGB444（120,000×12 bit），VGA 读、游戏逻辑写；VGA 坐标右移 1 位得到 2 倍放大。另有 120,000×4 bit 的 owner mask 记录敌人覆盖。
+- **对象**：背景（64×64 可平铺星图）、玩家、最多 8 个敌人、最多 4 发子弹；每对象保留 `left/top/right/bottom/valid/sign/priority`，使用 16 位 RGBA4440 ROM，地址为 `{sign, y_offset, x_offset}`。合成顺序为 背景 → 敌人 → 玩家 → 子弹，只有 `alpha=1` 才覆盖。
+- **核心游戏 FSM**：START / PLAYING / GAME_OVER；管理移动、开火、生成、计分、结束与重开。
+- **刷写 FSM**：背景 pass 同时充当清屏（每个像素必写），随后敌人/玩家/子弹；全部像素吞吐 1 pixel/clock（一级同步 ROM 流水线）。最坏 130,240 个像素 issue，实测 130,248 个 100 MHz 周期，小于 66 行场消隐加前后沿的 **137,760** 个周期（1.3776 ms）。
+- **无撕裂**：writer 仅在每帧最后一个可见像素之后的 `field_active` 下降沿启动；`RENDER` 期间冻结对象、禁止 `game_step`，`done` 后先 APPLY 碰撞，再 STEP 消费 60 Hz tick。VGA 72.1876 Hz 与游戏 60 Hz 解耦，单缓冲已足够，不需要双份显存。
+- **像素级碰撞**：敌人 pass 将 `{valid, enemy_id}` 写入覆盖掩码；玩家/子弹 pass 对同一像素读 mask，只有精灵 `alpha=1` 且 mask 有效才命中。不是包围盒近似；透明边缘不会误判。
+- **单时钟域**：整个设计跑在板载 100 MHz；`pix_ce` 每两拍使能一次形成 50 MHz 像素节拍，避免逻辑分频时钟和跨时钟域。VGA 时序助记：行 `120+64+800+56=1040`，场 `6+23+600+37=666`，同步均正极性。
+- **60 Hz tick**：`1,666,667` 个 100 MHz 周期 → 59.999988 Hz；与 50 MHz 像素时钟及 72.19 Hz 刷新率都独立。
+
+更详细的数据格式、逐周期时序、状态转移、无撕裂证明见 **[架构设计说明](docs/architecture.md)**。
+
+## 文件清单
+
+| 路径 | 说明 |
+|---|---|
+| [`rtl/game_top.v`](rtl/game_top.v) | 顶层：复位/时钟使能、60 Hz tick、帧调度器、画布/掩码 BRAM、VGA/writer/FSM/ROM 实例化、LED |
+| [`rtl/vga_driver.v`](rtl/vga_driver.v) | 1040×666 时序、正极性同步、2 倍坐标映射、RGB 对齐、场消隐标记 |
+| [`rtl/canvas_writer.v`](rtl/canvas_writer.v) | 四 pass 合成 FSM、同步流水线、owner mask、逐像素碰撞、命中锁存 |
+| [`rtl/space_shooter_fsm.v`](rtl/space_shooter_fsm.v) | 对象寄存器与游戏 FSM、LFSR、生成/冷却/计分/结束/重开 |
+| [`rtl/key_debounce.v`](rtl/key_debounce.v) | 两级同步 + 计数消抖 + level/press/release_pulse |
+| [`rtl/obj_rom_player.v`](rtl/obj_rom_player.v) | 玩家 ROM，2048×16，1 拍同步读，由 COE 生成 |
+| [`rtl/obj_rom_enemy.v`](rtl/obj_rom_enemy.v) | 敌人 ROM，2048×16 |
+| [`rtl/obj_rom_bullet.v`](rtl/obj_rom_bullet.v) | 子弹 ROM，512×16 |
+| [`rtl/obj_rom_background.v`](rtl/obj_rom_background.v) | 背景图块 ROM，8192×16 |
+| [`constraints/nexys_a7.xdc`](constraints/nexys_a7.xdc) | Nexys A7-100T 时钟、复位、4 键、VGA、16 LED 约束，CFGBVS/CONFIG_VOLTAGE，异步输入 false path |
+| [`assets/png/`](assets/png/) | 4 张原始 RGBA PNG sheet（玩家/敌人/子弹/背景） |
+| [`assets/coe/`](assets/coe/) | 4 份 16 位十六进制 COE |
+| [`tools/png_to_coe.py`](tools/png_to_coe.py) | PNG→RGBA4440 COE，支持 alpha、纵向/横向 sheet、多文件 |
+| [`tools/coe_to_verilog.py`](tools/coe_to_verilog.py) | COE→可综合 ROM `.v` |
+| [`tools/gen_art.py`](tools/gen_art.py) / [`tools/build_assets.py`](tools/build_assets.py) | 生成原创像素素材 / 一键重建素材链和预览图 |
+| [`tools/run_sim.py`](tools/run_sim.py) | 编译并运行全部 Icarus 测试，写日志与摘要 |
+| [`sim/`](sim/) | 5 个自检测试平台 + 可选截图平台 `tb_capture_scene.v` |
+| [`vivado/build.tcl`](vivado/build.tcl) | Vivado 批处理工程/综合/实现/比特流脚本 |
+| [`artifacts/vga_game.bit`](artifacts/vga_game.bit) | 本机 Vivado 2019.1 生成的最终比特流（校验值见 `artifacts/SHA256SUMS.txt`） |
+| [`reports/`](reports/) | 最终 Vivado 报告摘录与仿真回归日志 |
+| [`docs/`](docs/) | 架构、Vivado/IP/上板指南、验证记录、图片 |
+
+## Vivado IP 核要点
+
+**默认工程需要生成的 IP 核数量为 0。** 画布/掩码/四块 ROM 全部由行为级 RTL 推断为 Block RAM；Vivado 日志已确认四块 ROM 因 `rom_style="block"` 被映射到 BRAM。你不需要在 IP Catalog 里点任何 Generate。
+
+如果课程报告要求说明 IP 参数（或你想替换为 IP），[Vivado 指南 §3.1](docs/vivado_guide.md#31-若课程要求必须用-ip-catalog参考配置) 给出了 Block Memory Generator 的完整配置：
+
+| 存储 | 类型 | 位宽×深度 | 地址 | 说明 |
+|---|---|---:|---|---|
+| 画布 | Simple Dual Port RAM | 12 × 120000 | 17 bit | Port A 写，Port B 读；1 拍同步读；同一 100 MHz 时钟 |
+| owner mask | Simple Dual Port RAM | 4 × 120000 | 17 bit | 写/读各一端口，1 拍同步读 |
+| 背景 ROM | Single Port ROM（加载 COE） | 16 × 8192 | 13 bit `{sign,y[5:0],x[5:0]}` | 保持 1 拍读延迟 |
+| 敌人/玩家 ROM | Single Port ROM（加载 COE） | 16 × 2048 | 11 bit `{sign,y[4:0],x[4:0]}` | 保持 1 拍读延迟 |
+| 子弹 ROM | Single Port ROM（加载 COE） | 16 × 512 | 9 bit `{sign,y[3:0],x[3:0]}` | 保持 1 拍读延迟 |
+
+**注意**：若改用 BMG IP，需关闭输出寄存器以保持 1 拍读延迟（或相应加拍调整 writer 流水线）；ROM 的 COE 选择 `assets/coe/*.coe`，Radix=16。默认已生成的 `.v` ROM 无需 IP 配置，推荐直接用默认工程。
+
+### 显存容量结论
+
+XC7A100T 有 135 个 36 Kb Block RAM Tile，本设计占 **70 个（51.85%）**，**不超容量，无需降分辨率**。画布实际推断为 48 个 RAMB36、mask 为 16 个 RAMB36、四块 ROM 合 6 个 Tile。
+
+若要移植到更小器件：优先考虑 **200×150 RGB444 + 4× 放大**（约 22 个 BRAM Tile，最省），或保留 400×300 但把颜色降到 **RGB332**（约 54 个 Tile）。完整对比、为什么不能简单双缓冲，见 [Vivado 指南 §5 资源余量与降配方案](docs/vivado_guide.md#5-资源余量与降配方案)。
+
+## 验证、时序与可重复性
+
+- 所有 RTL 测试为自检式，不是只看波形：VGA 的 692,640 个像素时隙逐拍对比；writer 用独立黄金模型检查全部 120,000 个像素和 mask；FSM 检查首生/次生 tick、冷却边界、弹池满、重复 owner 计分、GAME_OVER/重开。
+- 顶层集成测试只加速 tick/消抖参数，保留真实 VGA 时序、真实 400×300 画布和真实 ROM；覆盖从按键→bullet→真实像素碰撞→LED 分数→真实玩家碰撞→GAME_OVER→重开。详见 [验证记录](docs/verification.md)。
+- 最终 Vivado 默认参数为准确 part `xc7a100tcsg324-1`：100 MHz 建立 WNS **+0.334 ns**、保持 WHS **+0.128 ns**，TNS/THS 均 0，DRC 0 违规。完整报告在 [`reports/`](reports/)。
+- **未做实体上板测试**：本机没有操作真实 Nexys A7 的显示器/按键；比特流由 Vivado 实际写出，可直接烧录验证。若上板遇到现象，请把 LED/屏幕具体表现告诉我。
+
+## 常见问题
+
+1. **显示器无画面 / 提示不支持**：确认程序已下载到 `xc7a100t_0` 且下载后未断电；确保 VGA 线插在板上 VGA 口，显示器支持 800×600@72 Hz。正常在 START 时 LED13 亮。
+2. **为什么 60 Hz 和 72 Hz 不一致还能稳定？** 60 Hz 只是游戏逻辑节拍；画布只在 72.19 Hz 帧消隐的 1.3776 ms 里更新完，之后整帧显示，因此不要求两者同频。若改成 16.67 ms 整帧写入，会撕裂；本设计没有这么做。
+3. **`active_video` 为什么不能用来检测场消隐？** 它在每行行消隐都会下降。顶层的调度用 `field_active`，每帧只在最后一个可见像素后下降一次；这是顶层集成测试抓到的真实易错点，已覆盖在 `tb_vga_driver`。
+4. **COE 里 alpha 和低位怎么放？** bit15=alpha，bit14:11=R，bit10:7=G，bit6:3=B，bit2:0=0。`png_to_coe.py` 会处理 8→4 bit（取高半字节）及 alpha 阈值；透明像素直接为 0。
+5. **找不到 KEY0/KEY1/KEY2？** 板上没有这个丝印；KEY0=BTNL，KEY1=BTNR，KEY2=BTND，开始/重开=BTNU，复位=CPU_RESETN。见上文引脚表。
+6. **LED12 亮了？** 表示自定义修改后 `render_overrun=1`（画布未在消隐期完成）。原版在回归和实现中不会亮；若改过参数，先重跑 `tb_canvas_writer` 与 `tb_game_top`，保证最坏渲染 <137,760 周期，再按 CPU_RESETN 清故障位。
+7. **能改难度/速度/槽位数吗？** 移动/子弹/敌人速度、初位、冷却和生成间隔集中在 `space_shooter_fsm.v` 的 `localparam` 与逻辑中；`N_ENEMIES<=8`、`N_BULLETS<=4` 受固定 owner 位宽约束。改槽位数还要同步检查顶层/writer 的参数和时序预算。
+
+## 素材与许可
+
+所有像素图由本仓库 `tools/gen_art.py` 程序化原创绘制，没有使用第三方受限素材；`assets/coe/*.coe` 与 `rtl/obj_rom_*.v` 为对应生成结果。工程供数字电路实验学习使用；未附许可证，若需对外分发请自行添加合适许可证。
