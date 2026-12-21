@@ -179,6 +179,8 @@ COE 像素字为 **RGBA4440**：`alpha[15], R[14:11], G[10:7], B[6:3], 低位[2:
 | [`artifacts/vga_game.bit`](artifacts/vga_game.bit) | 本机 Vivado 2019.1 生成的最终比特流（校验值见 `artifacts/SHA256SUMS.txt`） |
 | [`reports/`](reports/) | 最终 Vivado 报告摘录与仿真回归日志 |
 | [`docs/`](docs/) | 架构、Vivado/IP/上板指南、验证记录、图片 |
+| [`docs/VGA_GAME_原理与展示_详细版.pptx`](docs/VGA_GAME_原理与展示_详细版.pptx) | **44 页详细讲解 PPT（16:9，可编辑）**：VGA 时序、三层架构、四遍合成、像素级碰撞、帧调度、游戏规则、验证与 Vivado 实测；每页含讲者备注 |
+| [`docs/VGA_GAME_原理与展示_详细版_预览.pdf`](docs/VGA_GAME_原理与展示_详细版_预览.pdf) | 与 PPT 同版式源的 44 页快速预览（方便手机/无 PowerPoint 环境查看；正式编辑请用 PPTX） |
 
 ## Vivado IP 核要点
 
