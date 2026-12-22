@@ -3,7 +3,10 @@
 // key_debounce.v
 // -----------------------------------------------------------------------------
 // 2-FF synchronizer + counter debounce + one-clock press/release pulses.
-// Buttons on Nexys A7 are active-low (released = 1, pressed = 0).
+// This module's raw-pin interface expects active-low (released = 1, pressed = 0).
+// NOTE: the physical Nexys A7 BTN* pins are active-high; game_top inverts them
+// before this block.  The inversion keeps this reusable debouncer and its
+// standalone simulation contract unchanged.
 //
 //   level   : debounced, active-high button state (use for continuous steering)
 //   press   : one-clock pulse after a clean released -> pressed transition

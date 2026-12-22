@@ -15,8 +15,8 @@
 | RTL 回归（Icarus Verilog 12） | **5/5 PASS** |
 | Python 素材工具链测试 | **8/8 OK** |
 | Vivado 2019.1 综合 + 实现 + 写比特流 | **成功**，`synth_design Complete!` / `write_bitstream Complete!` |
-| 100 MHz 建立/保持时间 | **WNS +0.446 ns / WHS +0.120 ns**，TNS=THS=0 |
-| 资源占用 | LUT 1258（1.98%）、FF 705（0.56%）、BRAM Tile **70/135（51.85%）**、DSP 0 |
+| 100 MHz 建立/保持时间 | **WNS +0.449 ns / WHS +0.109 ns**，TNS=THS=0 |
+| 资源占用 | LUT 1269（2.00%）、FF 705（0.56%）、BRAM Tile **70/135（51.85%）**、DSP 0 |
 | DRC | **0 violations** |
 | 已附带比特流 | [`artifacts/vga_game.bit`](artifacts/vga_game.bit)（3,825,893 bytes，SHA-256 见 [`SHA256SUMS.txt`](artifacts/SHA256SUMS.txt)） |
 | 实体板卡验证 | **尚未执行**（本机未操作实体开发板）；仿真的顶层图像/时序、真实 Vivado 布局布线与比特流生成均已完成 |
@@ -45,6 +45,8 @@
 | 复位 | **CPU_RESETN** | C12 | 低有效，回 START 并清空全部游戏状态与自检故障位 |
 
 > Nexys A7 板面没有印“KEY0/1/2”，它们分别对应上表的 `BTNL/BTNR/BTND`；开始键额外映射到 `BTNU`。
+>
+> **电平说明**：除 `CPU_RESETN` 低有效外，Nexys A7 的 `BTN*` 用户按键均为**高有效**（按下 = 1）。顶层把引脚取反后送入原 `key_debounce`，因此 `key_*_n` 端口名只是历史命名。
 
 ### 外接键盘（新增）
 
@@ -237,7 +239,7 @@ XC7A100T 有 135 个 36 Kb Block RAM Tile，本设计占 **70 个（51.85%）**�
 
 - 所有 RTL 测试为自检式，不是只看波形：VGA 的 692,640 个像素时隙逐拍对比；writer 用独立黄金模型检查全部 120,000 个像素和 mask；FSM 检查首生/次生 tick、冷却边界、弹池满、重复 owner 计分、GAME_OVER/重开。
 - 顶层集成测试只加速 tick/消抖参数，保留真实 VGA 时序、真实 400×300 画布和真实 ROM；覆盖从按键→bullet→真实像素碰撞→分数→真实玩家碰撞→GAME_OVER→重开，以及 BTNC 暂停/键盘 P 恢复、Enter 重开、A/右方向键/Space 键盘控制、HUD 叠加。详见 [验证记录](docs/verification.md)。
-- 最终 Vivado 默认参数为准确 part `xc7a100tcsg324-1`：100 MHz 建立 WNS **+0.446 ns**、保持 WHS **+0.120 ns**，TNS/THS 均 0，DRC 0 违规。完整报告在 [`reports/`](reports/)。当前比特流已包含暂停/HUD/外接键盘改动及 PS/2 输入滤波/LED 诊断。
+- 最终 Vivado 默认参数为准确 part `xc7a100tcsg324-1`：100 MHz 建立 WNS **+0.449 ns**、保持 WHS **+0.109 ns**，TNS/THS 均 0，DRC 0 违规。完整报告在 [`reports/`](reports/)。当前比特流已包含暂停/HUD/外接键盘改动、PS/2 输入滤波/LED 诊断及 BTN* 按键极性修正。
 - **未做实体上板测试**：本机没有操作真实 Nexys A7 的显示器/按键；比特流由 Vivado 实际写出，可直接烧录验证。若上板遇到现象，请把 LED/屏幕具体表现告诉我。
 
 ## 常见问题

@@ -194,7 +194,7 @@ bullet_hit[j]= bullet_pixel.alpha & mask.valid    (对子弹 j 的任意不透�
 
 ## 7. 复位、按键与 LED
 
-- `cpu_resetn`（板上丝印 `CPU_RESETN`）低有效，经两级同步器产生全设计同步高有效复位。按键均经 `key_debounce` 两级同步 + 10 ms 计数消抖；输出 `level`、`press`、`release_pulse`，其中 `release_pulse` 避免使用 Verilog 关键字命名。`BTNC` 是独立暂停键，`BTNU` 保持开始/重开。
+- `cpu_resetn`（板上丝印 `CPU_RESETN`）低有效，经两级同步器产生全设计同步高有效复位。Nexys A7 的五个用户按键 `BTNU/BTNL/BTNR/BTND/BTNC` **是高有效**（按下时 FPGA 引脚为高）。为保持模块接口一致，`game_top` 先把原始按键取反，再送入仍以低有效 `key_n` 为接口的 `key_debounce`；消抖后统一得到高有效的 `level`、`press`、`release_pulse`，其中 `release_pulse` 避免使用 Verilog 关键字命名。`BTNC` 是独立暂停键，`BTNU` 保持开始/重开。`game_top` 的 `key_*_n` 端口名是历史命名，并不表示板上按键低有效。
 - `LED[7:0]` 二进制分数；`LED[8]/[9]` 镜像键盘解码后的左/右方向电平，`LED[10]` 为键盘任意有效帧触发、约 150 ms 的活动灯；`LED[11]` 为暂停指示，`LED[12]` 为粘滞的 `render_overrun` 自检（正常应熄灭），`LED[13]=START`、`LED[14]=PLAYING`、`LED[15]=GAME_OVER`。
 
 ### 7.1 暂停、屏幕 HUD 与外接键盘
@@ -217,6 +217,6 @@ bullet_hit[j]= bullet_pixel.alpha & mask.valid    (对子弹 j 的任意不透�
 | `u_rom_bullet` | 512×16 | 1 RAMB18 |
 | 合计 | — | **69 RAMB36 + 2 RAMB18 = 70/135 Block RAM Tile（51.85%）** |
 
-四块 ROM 的 `rom_style="block"` 被 Vivado 采纳，全部映射到 Block RAM。加入暂停、HUD、键盘解码及 PS/2 滤波/诊断后其余逻辑为 1258 LUT、705 FF、0 DSP；BRAM 仍为 70/135；精确结果见 `reports/post_impl_utilization.rpt` 和 `reports/post_impl_timing.rpt`。
+四块 ROM 的 `rom_style="block"` 被 Vivado 采纳，全部映射到 Block RAM。加入暂停、HUD、键盘解码、PS/2 滤波/诊断及按键极性修正后其余逻辑为 1269 LUT、705 FF、0 DSP；BRAM 仍为 70/135；精确结果见 `reports/post_impl_utilization.rpt` 和 `reports/post_impl_timing.rpt`。
 
 该设计在 XC7A100T 上有约 48% 的 BRAM 余量，默认参数无需降配。若移植到更小器件，优先方案见 [Vivado 指南的降配表](vivado_guide.md#5-资源余量与降配方案)。

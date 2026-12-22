@@ -1,7 +1,7 @@
 Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 -------------------------------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2019.1 (win64) Build 2552052 Fri May 24 14:49:42 MDT 2019
-| Date         : Tue Dec 22 15:37:44 2026
+| Date         : Tue Dec 22 16:13:20 2026
 | Host         : LAPTOP-0IJAV485 running 64-bit major release  (build 9200)
 | Command      : report_utilization -file C:/Users/WZ/AppData/Roaming/tokenworks-desktop-harness/wechat/workspace/VGA_GAME/build/reports/post_impl_utilization.rpt
 | Design       : game_top
@@ -31,8 +31,8 @@ Table of Contents
 +-------------------------+------+-------+-----------+-------+
 |        Site Type        | Used | Fixed | Available | Util% |
 +-------------------------+------+-------+-----------+-------+
-| Slice LUTs              | 1258 |     0 |     63400 |  1.98 |
-|   LUT as Logic          | 1258 |     0 |     63400 |  1.98 |
+| Slice LUTs              | 1269 |     0 |     63400 |  2.00 |
+|   LUT as Logic          | 1269 |     0 |     63400 |  2.00 |
 |   LUT as Memory         |    0 |     0 |     19000 |  0.00 |
 | Slice Registers         |  705 |     0 |    126800 |  0.56 |
 |   Register as Flip Flop |  705 |     0 |    126800 |  0.56 |
@@ -67,21 +67,21 @@ Table of Contents
 +--------------------------------------------+------+-------+-----------+-------+
 |                  Site Type                 | Used | Fixed | Available | Util% |
 +--------------------------------------------+------+-------+-----------+-------+
-| Slice                                      |  528 |     0 |     15850 |  3.33 |
-|   SLICEL                                   |  367 |     0 |           |       |
-|   SLICEM                                   |  161 |     0 |           |       |
-| LUT as Logic                               | 1258 |     0 |     63400 |  1.98 |
+| Slice                                      |  523 |     0 |     15850 |  3.30 |
+|   SLICEL                                   |  354 |     0 |           |       |
+|   SLICEM                                   |  169 |     0 |           |       |
+| LUT as Logic                               | 1269 |     0 |     63400 |  2.00 |
 |   using O5 output only                     |    0 |       |           |       |
-|   using O6 output only                     |  963 |       |           |       |
-|   using O5 and O6                          |  295 |       |           |       |
+|   using O6 output only                     |  980 |       |           |       |
+|   using O5 and O6                          |  289 |       |           |       |
 | LUT as Memory                              |    0 |     0 |     19000 |  0.00 |
 |   LUT as Distributed RAM                   |    0 |     0 |           |       |
 |   LUT as Shift Register                    |    0 |     0 |           |       |
 | Slice Registers                            |  705 |     0 |    126800 |  0.56 |
-|   Register driven from within the Slice    |  532 |       |           |       |
-|   Register driven from outside the Slice   |  173 |       |           |       |
-|     LUT in front of the register is unused |   81 |       |           |       |
-|     LUT in front of the register is used   |   92 |       |           |       |
+|   Register driven from within the Slice    |  524 |       |           |       |
+|   Register driven from outside the Slice   |  181 |       |           |       |
+|     LUT in front of the register is unused |   87 |       |           |       |
+|     LUT in front of the register is used   |   94 |       |           |       |
 | Unique Control Sets                        |   62 |       |     15850 |  0.39 |
 +--------------------------------------------+------+-------+-----------+-------+
 * Note: Available Control Sets calculated as Slice Registers / 8, Review the Control Sets Report for more information regarding control sets.
@@ -184,9 +184,9 @@ Table of Contents
 | LUT3     |  182 |                 LUT |
 | CARRY4   |   94 |          CarryLogic |
 | RAMB36E1 |   69 |        Block Memory |
+| LUT1     |   34 |                 LUT |
 | FDSE     |   31 |        Flop & Latch |
 | OBUF     |   30 |                  IO |
-| LUT1     |   29 |                 LUT |
 | IBUF     |    9 |                  IO |
 | MUXF7    |    3 |               MuxFx |
 | RAMB18E1 |    2 |        Block Memory |

@@ -20,7 +20,9 @@ set_property CONFIG_VOLTAGE 3.3 [current_design]
 set_property -dict { PACKAGE_PIN C12   IOSTANDARD LVCMOS33 } [get_ports { rst_n }]
 
 # -----------------------------------------------------------------------------
-# User pushbuttons (all active-low; key_debounce converts to active-high levels)
+# Nexys A7 user pushbuttons BTN* are ACTIVE-HIGH (pressed = HIGH).
+# The legacy key_*_n port names are kept; game_top inverts them before the
+# active-low key_debounce inputs, so level/press pulses are active-high.
 #   KEY0 = BTNL : move left
 #   KEY1 = BTNR : move right
 #   KEY2 = BTND : fire

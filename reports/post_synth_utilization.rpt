@@ -1,7 +1,7 @@
 Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2019.1 (win64) Build 2552052 Fri May 24 14:49:42 MDT 2019
-| Date         : Tue Dec 22 15:36:16 2026
+| Date         : Tue Dec 22 16:11:52 2026
 | Host         : LAPTOP-0IJAV485 running 64-bit major release  (build 9200)
 | Command      : report_utilization -file C:/Users/WZ/AppData/Roaming/tokenworks-desktop-harness/wechat/workspace/VGA_GAME/build/reports/post_synth_utilization.rpt
 | Design       : game_top
@@ -30,8 +30,8 @@ Table of Contents
 +-------------------------+------+-------+-----------+-------+
 |        Site Type        | Used | Fixed | Available | Util% |
 +-------------------------+------+-------+-----------+-------+
-| Slice LUTs*             | 1258 |     0 |     63400 |  1.98 |
-|   LUT as Logic          | 1258 |     0 |     63400 |  1.98 |
+| Slice LUTs*             | 1263 |     0 |     63400 |  1.99 |
+|   LUT as Logic          | 1263 |     0 |     63400 |  1.99 |
 |   LUT as Memory         |    0 |     0 |     19000 |  0.00 |
 | Slice Registers         |  704 |     0 |    126800 |  0.56 |
 |   Register as Flip Flop |  704 |     0 |    126800 |  0.56 |
@@ -158,7 +158,7 @@ Table of Contents
 | LUT3     |  166 |                 LUT |
 | CARRY4   |   94 |          CarryLogic |
 | RAMB36E1 |   69 |        Block Memory |
-| LUT1     |   34 |                 LUT |
+| LUT1     |   39 |                 LUT |
 | FDSE     |   31 |        Flop & Latch |
 | OBUF     |   30 |                  IO |
 | IBUF     |    9 |                  IO |

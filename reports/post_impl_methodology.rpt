@@ -1,7 +1,7 @@
 Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 -------------------------------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2019.1 (win64) Build 2552052 Fri May 24 14:49:42 MDT 2019
-| Date         : Tue Dec 22 15:37:46 2026
+| Date         : Tue Dec 22 16:13:22 2026
 | Host         : LAPTOP-0IJAV485 running 64-bit major release  (build 9200)
 | Command      : report_methodology -file C:/Users/WZ/AppData/Roaming/tokenworks-desktop-harness/wechat/workspace/VGA_GAME/build/reports/post_impl_methodology.rpt
 | Design       : game_top
@@ -23,11 +23,11 @@ Table of Contents
           Floorplan: impl_1
       Design limits: <entire design considered>
              Max violations: <unlimited>
-             Violations found: 62
+             Violations found: 58
 +-----------+----------+--------------------------------------------+------------+
 | Rule      | Severity | Description                                | Violations |
 +-----------+----------+--------------------------------------------+------------+
-| SYNTH-6   | Warning  | Timing of a block RAM might be sub-optimal | 32         |
+| SYNTH-6   | Warning  | Timing of a block RAM might be sub-optimal | 28         |
 | TIMING-18 | Warning  | Missing input or output delay              | 30         |
 +-----------+----------+--------------------------------------------+------------+
 
@@ -35,162 +35,142 @@ Table of Contents
 -----------------
 SYNTH-6#1 Warning
 Timing of a block RAM might be sub-optimal  
-The timing for the instance canvas_mem_reg_1_0, implemented as a block RAM, might be sub-optimal as no output register was merged into the block
+The timing for the instance canvas_mem_reg_1_1, implemented as a block RAM, might be sub-optimal as no output register was merged into the block
 Related violations: <none>
 
 SYNTH-6#2 Warning
 Timing of a block RAM might be sub-optimal  
-The timing for the instance canvas_mem_reg_1_1, implemented as a block RAM, might be sub-optimal as no output register was merged into the block
+The timing for the instance canvas_mem_reg_1_10, implemented as a block RAM, might be sub-optimal as no output register was merged into the block
 Related violations: <none>
 
 SYNTH-6#3 Warning
 Timing of a block RAM might be sub-optimal  
-The timing for the instance canvas_mem_reg_1_10, implemented as a block RAM, might be sub-optimal as no output register was merged into the block
+The timing for the instance canvas_mem_reg_1_2, implemented as a block RAM, might be sub-optimal as no output register was merged into the block
 Related violations: <none>
 
 SYNTH-6#4 Warning
 Timing of a block RAM might be sub-optimal  
-The timing for the instance canvas_mem_reg_1_11, implemented as a block RAM, might be sub-optimal as no output register was merged into the block
+The timing for the instance canvas_mem_reg_1_4, implemented as a block RAM, might be sub-optimal as no output register was merged into the block
 Related violations: <none>
 
 SYNTH-6#5 Warning
 Timing of a block RAM might be sub-optimal  
-The timing for the instance canvas_mem_reg_1_2, implemented as a block RAM, might be sub-optimal as no output register was merged into the block
+The timing for the instance canvas_mem_reg_1_5, implemented as a block RAM, might be sub-optimal as no output register was merged into the block
 Related violations: <none>
 
 SYNTH-6#6 Warning
 Timing of a block RAM might be sub-optimal  
-The timing for the instance canvas_mem_reg_1_3, implemented as a block RAM, might be sub-optimal as no output register was merged into the block
+The timing for the instance canvas_mem_reg_1_6, implemented as a block RAM, might be sub-optimal as no output register was merged into the block
 Related violations: <none>
 
 SYNTH-6#7 Warning
 Timing of a block RAM might be sub-optimal  
-The timing for the instance canvas_mem_reg_1_4, implemented as a block RAM, might be sub-optimal as no output register was merged into the block
+The timing for the instance canvas_mem_reg_1_7, implemented as a block RAM, might be sub-optimal as no output register was merged into the block
 Related violations: <none>
 
 SYNTH-6#8 Warning
 Timing of a block RAM might be sub-optimal  
-The timing for the instance canvas_mem_reg_1_6, implemented as a block RAM, might be sub-optimal as no output register was merged into the block
+The timing for the instance canvas_mem_reg_1_8, implemented as a block RAM, might be sub-optimal as no output register was merged into the block
 Related violations: <none>
 
 SYNTH-6#9 Warning
 Timing of a block RAM might be sub-optimal  
-The timing for the instance canvas_mem_reg_1_7, implemented as a block RAM, might be sub-optimal as no output register was merged into the block
+The timing for the instance canvas_mem_reg_3_0, implemented as a block RAM, might be sub-optimal as no output register was merged into the block
 Related violations: <none>
 
 SYNTH-6#10 Warning
 Timing of a block RAM might be sub-optimal  
-The timing for the instance canvas_mem_reg_1_8, implemented as a block RAM, might be sub-optimal as no output register was merged into the block
+The timing for the instance canvas_mem_reg_3_1, implemented as a block RAM, might be sub-optimal as no output register was merged into the block
 Related violations: <none>
 
 SYNTH-6#11 Warning
 Timing of a block RAM might be sub-optimal  
-The timing for the instance canvas_mem_reg_1_9, implemented as a block RAM, might be sub-optimal as no output register was merged into the block
+The timing for the instance canvas_mem_reg_3_10, implemented as a block RAM, might be sub-optimal as no output register was merged into the block
 Related violations: <none>
 
 SYNTH-6#12 Warning
 Timing of a block RAM might be sub-optimal  
-The timing for the instance canvas_mem_reg_3_0, implemented as a block RAM, might be sub-optimal as no output register was merged into the block
+The timing for the instance canvas_mem_reg_3_11, implemented as a block RAM, might be sub-optimal as no output register was merged into the block
 Related violations: <none>
 
 SYNTH-6#13 Warning
 Timing of a block RAM might be sub-optimal  
-The timing for the instance canvas_mem_reg_3_1, implemented as a block RAM, might be sub-optimal as no output register was merged into the block
+The timing for the instance canvas_mem_reg_3_2, implemented as a block RAM, might be sub-optimal as no output register was merged into the block
 Related violations: <none>
 
 SYNTH-6#14 Warning
 Timing of a block RAM might be sub-optimal  
-The timing for the instance canvas_mem_reg_3_10, implemented as a block RAM, might be sub-optimal as no output register was merged into the block
+The timing for the instance canvas_mem_reg_3_3, implemented as a block RAM, might be sub-optimal as no output register was merged into the block
 Related violations: <none>
 
 SYNTH-6#15 Warning
 Timing of a block RAM might be sub-optimal  
-The timing for the instance canvas_mem_reg_3_11, implemented as a block RAM, might be sub-optimal as no output register was merged into the block
+The timing for the instance canvas_mem_reg_3_4, implemented as a block RAM, might be sub-optimal as no output register was merged into the block
 Related violations: <none>
 
 SYNTH-6#16 Warning
 Timing of a block RAM might be sub-optimal  
-The timing for the instance canvas_mem_reg_3_2, implemented as a block RAM, might be sub-optimal as no output register was merged into the block
+The timing for the instance canvas_mem_reg_3_5, implemented as a block RAM, might be sub-optimal as no output register was merged into the block
 Related violations: <none>
 
 SYNTH-6#17 Warning
 Timing of a block RAM might be sub-optimal  
-The timing for the instance canvas_mem_reg_3_3, implemented as a block RAM, might be sub-optimal as no output register was merged into the block
+The timing for the instance canvas_mem_reg_3_8, implemented as a block RAM, might be sub-optimal as no output register was merged into the block
 Related violations: <none>
 
 SYNTH-6#18 Warning
 Timing of a block RAM might be sub-optimal  
-The timing for the instance canvas_mem_reg_3_4, implemented as a block RAM, might be sub-optimal as no output register was merged into the block
+The timing for the instance canvas_mem_reg_3_9, implemented as a block RAM, might be sub-optimal as no output register was merged into the block
 Related violations: <none>
 
 SYNTH-6#19 Warning
 Timing of a block RAM might be sub-optimal  
-The timing for the instance canvas_mem_reg_3_5, implemented as a block RAM, might be sub-optimal as no output register was merged into the block
+The timing for the instance enemy_mask_mem_reg_1_0, implemented as a block RAM, might be sub-optimal as no output register was merged into the block
 Related violations: <none>
 
 SYNTH-6#20 Warning
 Timing of a block RAM might be sub-optimal  
-The timing for the instance canvas_mem_reg_3_8, implemented as a block RAM, might be sub-optimal as no output register was merged into the block
+The timing for the instance enemy_mask_mem_reg_1_1, implemented as a block RAM, might be sub-optimal as no output register was merged into the block
 Related violations: <none>
 
 SYNTH-6#21 Warning
 Timing of a block RAM might be sub-optimal  
-The timing for the instance canvas_mem_reg_3_9, implemented as a block RAM, might be sub-optimal as no output register was merged into the block
+The timing for the instance enemy_mask_mem_reg_1_2, implemented as a block RAM, might be sub-optimal as no output register was merged into the block
 Related violations: <none>
 
 SYNTH-6#22 Warning
 Timing of a block RAM might be sub-optimal  
-The timing for the instance enemy_mask_mem_reg_1_0, implemented as a block RAM, might be sub-optimal as no output register was merged into the block
+The timing for the instance enemy_mask_mem_reg_1_3, implemented as a block RAM, might be sub-optimal as no output register was merged into the block
 Related violations: <none>
 
 SYNTH-6#23 Warning
 Timing of a block RAM might be sub-optimal  
-The timing for the instance enemy_mask_mem_reg_1_1, implemented as a block RAM, might be sub-optimal as no output register was merged into the block
+The timing for the instance enemy_mask_mem_reg_3_0, implemented as a block RAM, might be sub-optimal as no output register was merged into the block
 Related violations: <none>
 
 SYNTH-6#24 Warning
 Timing of a block RAM might be sub-optimal  
-The timing for the instance enemy_mask_mem_reg_1_2, implemented as a block RAM, might be sub-optimal as no output register was merged into the block
+The timing for the instance enemy_mask_mem_reg_3_1, implemented as a block RAM, might be sub-optimal as no output register was merged into the block
 Related violations: <none>
 
 SYNTH-6#25 Warning
 Timing of a block RAM might be sub-optimal  
-The timing for the instance enemy_mask_mem_reg_1_3, implemented as a block RAM, might be sub-optimal as no output register was merged into the block
+The timing for the instance enemy_mask_mem_reg_3_2, implemented as a block RAM, might be sub-optimal as no output register was merged into the block
 Related violations: <none>
 
 SYNTH-6#26 Warning
 Timing of a block RAM might be sub-optimal  
-The timing for the instance enemy_mask_mem_reg_3_0, implemented as a block RAM, might be sub-optimal as no output register was merged into the block
+The timing for the instance enemy_mask_mem_reg_3_3, implemented as a block RAM, might be sub-optimal as no output register was merged into the block
 Related violations: <none>
 
 SYNTH-6#27 Warning
 Timing of a block RAM might be sub-optimal  
-The timing for the instance enemy_mask_mem_reg_3_1, implemented as a block RAM, might be sub-optimal as no output register was merged into the block
+The timing for the instance u_rom_bg/dout_reg_1, implemented as a block RAM, might be sub-optimal as no output register was merged into the block
 Related violations: <none>
 
 SYNTH-6#28 Warning
 Timing of a block RAM might be sub-optimal  
-The timing for the instance enemy_mask_mem_reg_3_2, implemented as a block RAM, might be sub-optimal as no output register was merged into the block
-Related violations: <none>
-
-SYNTH-6#29 Warning
-Timing of a block RAM might be sub-optimal  
-The timing for the instance enemy_mask_mem_reg_3_3, implemented as a block RAM, might be sub-optimal as no output register was merged into the block
-Related violations: <none>
-
-SYNTH-6#30 Warning
-Timing of a block RAM might be sub-optimal  
-The timing for the instance u_rom_bg/dout_reg_3, implemented as a block RAM, might be sub-optimal as no output register was merged into the block
-Related violations: <none>
-
-SYNTH-6#31 Warning
-Timing of a block RAM might be sub-optimal  
 The timing for the instance u_rom_enemy/dout_reg, implemented as a block RAM, might be sub-optimal as no output register was merged into the block
-Related violations: <none>
-
-SYNTH-6#32 Warning
-Timing of a block RAM might be sub-optimal  
-The timing for the instance u_rom_player/dout_reg, implemented as a block RAM, might be sub-optimal as no output register was merged into the block
 Related violations: <none>
 
 TIMING-18#1 Warning

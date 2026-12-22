@@ -94,11 +94,11 @@ Vivado 2019.1 在 speed grade -1、100 MHz 时钟下的最终结果为：
 
 | 指标 | 结果 |
 |---|---:|
-| WNS（建立） | **+0.446 ns**（MET） |
+| WNS（建立） | **+0.449 ns**（MET） |
 | TNS | 0.000 ns，0 failing endpoints |
-| WHS（保持） | **+0.120 ns**（MET） |
+| WHS（保持） | **+0.109 ns**（MET） |
 | THS | 0.000 ns |
-| LUT | 1258（约 1.98%） |
+| LUT | 1269（约 2.00%） |
 | FF | 705（约 0.56%） |
 | Block RAM Tile | 70 / 135（51.85%） |
 | DSP | 0 |
@@ -134,11 +134,11 @@ Vivado 2019.1 在 speed grade -1、100 MHz 时钟下的最终结果为：
 |---|---|---|
 | 系统时钟 100 MHz | `CLK100MHZ` / E3 | `create_clock` 10 ns |
 | 复位 | `CPU_RESETN` / C12 | 低有效；按一下重启到 START |
-| KEY0 左移 | `BTNL` / P17 | 低有效；按住连续左移 |
-| KEY1 右移 | `BTNR` / M17 | 低有效；按住连续右移 |
-| KEY2 开火 | `BTND` / P18 | 低有效；每次按下发一发（受冷却/池限制） |
-| KEY3 开始/重开 | `BTNU` / M18 | 低有效；START/GAME_OVER 时有效 |
-| 暂停/继续 | `BTNC` / N17 | 低有效；PLAYING 中按一次暂停，再按一次继续 |
+| KEY0 左移 | `BTNL` / P17 | **高有效**；按住连续左移 |
+| KEY1 右移 | `BTNR` / M17 | **高有效**；按住连续右移 |
+| KEY2 开火 | `BTND` / P18 | **高有效**；每次按下发一发（受冷却/池限制） |
+| KEY3 开始/重开 | `BTNU` / M18 | **高有效**；START/GAME_OVER 时有效 |
+| 暂停/继续 | `BTNC` / N17 | **高有效**；PLAYING 中按一次暂停，再按一次继续 |
 | 外接键盘 PS/2 时钟 | `PS2_CLK` / F4 | 来自板载 USB HID Host（J5），异步输入、两级同步 |
 | 外接键盘 PS/2 数据 | `PS2_DATA` / B2 | 同上 |
 | VGA R[3:0] | A3, B4, C5, A4 | RGB444 高位到低位 |

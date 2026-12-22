@@ -57,11 +57,15 @@ module game_top #(
 ) (
     input  wire        clk,          // 100 MHz, E3
     input  wire        rst_n,        // CPU_RESETN, C12, active-low
-    input  wire        key_left_n,   // BTNL / KEY0, active-low
-    input  wire        key_right_n,  // BTNR / KEY1, active-low
-    input  wire        key_fire_n,   // BTND / KEY2, active-low
-    input  wire        key_start_n,  // BTNU / KEY3, start & restart, active-low
-    input  wire        key_pause_n,  // BTNC, active-low, pause / resume
+    // Nexys A7 user pushbuttons BTN* are ACTIVE-HIGH (pressing a button drives
+    // the FPGA pin HIGH).  The legacy _n port names are kept for constraints /
+    // existing testbench compatibility; each input is inverted below before
+    // entering key_debounce, which expects an active-low raw pin.
+    input  wire        key_left_n,   // BTNL / KEY0 (active-high pin, legacy name)
+    input  wire        key_right_n,  // BTNR / KEY1 (active-high pin, legacy name)
+    input  wire        key_fire_n,   // BTND / KEY2 (active-high pin, legacy name)
+    input  wire        key_start_n,  // BTNU / KEY3, start & restart (active-high pin)
+    input  wire        key_pause_n,  // BTNC, pause / resume (active-high pin)
     input  wire        ps2_clk,      // USB-HID host bridge PS/2 clock, F4
     input  wire        ps2_data,     // USB-HID host bridge PS/2 data, B2
     output wire [3:0]  vga_r,        // RGB444 red
@@ -135,23 +139,23 @@ module game_top #(
     wire key_pause_press, key_pause_level_unused, key_pause_release_unused;
 
     key_debounce #(.DEBOUNCE_CYCLES(DEBOUNCE_CYCLES)) u_key_left (
-        .clk(clk), .rst(rst), .key_n(key_left_n),
+        .clk(clk), .rst(rst), .key_n(~key_left_n),
         .level(key_left_level), .press(key_left_press_unused), .release_pulse(key_left_release_unused)
     );
     key_debounce #(.DEBOUNCE_CYCLES(DEBOUNCE_CYCLES)) u_key_right (
-        .clk(clk), .rst(rst), .key_n(key_right_n),
+        .clk(clk), .rst(rst), .key_n(~key_right_n),
         .level(key_right_level), .press(key_right_press_unused), .release_pulse(key_right_release_unused)
     );
     key_debounce #(.DEBOUNCE_CYCLES(DEBOUNCE_CYCLES)) u_key_fire (
-        .clk(clk), .rst(rst), .key_n(key_fire_n),
+        .clk(clk), .rst(rst), .key_n(~key_fire_n),
         .level(key_fire_level_unused), .press(key_fire_press), .release_pulse(key_fire_release_unused)
     );
     key_debounce #(.DEBOUNCE_CYCLES(DEBOUNCE_CYCLES)) u_key_start (
-        .clk(clk), .rst(rst), .key_n(key_start_n),
+        .clk(clk), .rst(rst), .key_n(~key_start_n),
         .level(key_start_level_unused), .press(key_start_press), .release_pulse(key_start_release_unused)
     );
     key_debounce #(.DEBOUNCE_CYCLES(DEBOUNCE_CYCLES)) u_key_pause (
-        .clk(clk), .rst(rst), .key_n(key_pause_n),
+        .clk(clk), .rst(rst), .key_n(~key_pause_n),
         .level(key_pause_level_unused), .press(key_pause_press), .release_pulse(key_pause_release_unused)
     );
 

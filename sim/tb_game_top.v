@@ -16,8 +16,10 @@ module tb_game_top;
     reg clk = 1'b0;
     always #5 clk = ~clk;
     reg rst_n = 1'b0;
-    reg key_left_n = 1'b1, key_right_n = 1'b1, key_fire_n = 1'b1, key_start_n = 1'b1;
-    reg key_pause_n = 1'b1;
+    // Nexys A7 BTN* pins are active-high: released = 0, pressed = 1.
+    // Register names keep the legacy _n suffix used by the top-level ports.
+    reg key_left_n = 1'b0, key_right_n = 1'b0, key_fire_n = 1'b0, key_start_n = 1'b0;
+    reg key_pause_n = 1'b0;
     reg ps2_clk = 1'b1, ps2_data = 1'b1;
     wire [3:0] vga_r, vga_g, vga_b;
     wire vga_hs, vga_vs;
@@ -62,27 +64,27 @@ module tb_game_top;
 
     task press_start;
         begin
-            @(negedge clk); key_start_n = 1'b0;
+            @(negedge clk); key_start_n = 1'b1;
             wait_clocks(30);
-            key_start_n = 1'b1;
+            key_start_n = 1'b0;
             wait_clocks(15);
         end
     endtask
 
     task press_fire;
         begin
-            @(negedge clk); key_fire_n = 1'b0;
+            @(negedge clk); key_fire_n = 1'b1;
             wait_clocks(30);
-            key_fire_n = 1'b1;
+            key_fire_n = 1'b0;
             wait_clocks(15);
         end
     endtask
 
     task press_pause;
         begin
-            @(negedge clk); key_pause_n = 1'b0;
+            @(negedge clk); key_pause_n = 1'b1;
             wait_clocks(30);
-            key_pause_n = 1'b1;
+            key_pause_n = 1'b0;
             wait_clocks(15);
         end
     endtask
@@ -141,6 +143,13 @@ module tb_game_top;
         @(negedge clk); #1;
         check(dut.display_ready === 1'b0, "display_ready is still 0 during first active frame");
         check(dut.vga_rgb === 12'h000, "VGA RGB black before first complete canvas");
+        // Physical BTN* pins are active-high: released buttons must decode to
+        // level 0.  Both directions high would cancel movement in the FSM.
+        wait_clocks(20);
+        check(dut.key_left_level === 1'b0 && dut.key_right_level === 1'b0,
+              "released active-high BTNL/BTNR decode to level 0");
+        check(dut.left_level === 1'b0 && dut.right_level === 1'b0,
+              "no phantom left/right pressure after reset");
 
         // Press KEY3 while the first frame is still in progress.
         press_start;
