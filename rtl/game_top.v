@@ -161,12 +161,13 @@ module game_top #(
     // the game.  Keyboard make/break event logic is in ps2_keyboard.
     // -------------------------------------------------------------------------
     wire kb_left_level, kb_right_level;
-    wire kb_fire_press, kb_start_press, kb_pause_press;
+    wire kb_fire_press, kb_start_press, kb_pause_press, kb_activity_led;
     ps2_keyboard u_keyboard (
         .clk(clk), .rst(rst),
         .ps2_clk(ps2_clk), .ps2_data(ps2_data),
         .left_level(kb_left_level), .right_level(kb_right_level),
-        .fire_press(kb_fire_press), .start_press(kb_start_press), .pause_press(kb_pause_press)
+        .fire_press(kb_fire_press), .start_press(kb_start_press), .pause_press(kb_pause_press),
+        .activity_led(kb_activity_led)
     );
     wire left_level  = key_left_level | kb_left_level;
     wire right_level = key_right_level | kb_right_level;
@@ -523,7 +524,11 @@ module game_top #(
     // Board LEDs
     // -------------------------------------------------------------------------
     assign led[7:0]  = score;
-    assign led[10:8] = 3'b000;
+    // Keyboard diagnostics: LED8/9 mirror decoded A/D levels, LED10 pulses on
+    // any received PS/2 frame (~150 ms stretch).
+    assign led[8]    = kb_left_level;
+    assign led[9]    = kb_right_level;
+    assign led[10]   = kb_activity_led;
     assign led[11]   = paused;
     assign led[12]   = render_overrun;
     assign led[13]   = (game_state == ST_START);

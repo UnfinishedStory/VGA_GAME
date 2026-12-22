@@ -3,9 +3,9 @@ $ iverilog ...
 <repo>\rtl\space_shooter_fsm.v:171: warning: @* is sensitive to all 4 words in array 'b_valid'.
 <repo>\rtl\space_shooter_fsm.v:186: warning: @* is sensitive to all 8 words in array 'e_valid'.
 <repo>\sim\tb_game_top.v:169: warning: @* is sensitive to all 4 words in array 'b_valid'.
-<repo>\sim\tb_game_top.v:293: warning: @* is sensitive to all 4 words in array 'b_valid'.
+<repo>\sim\tb_game_top.v:297: warning: @* is sensitive to all 4 words in array 'b_valid'.
 
 $ vvp ...
 tb_game_top: start
 PASS: tb_game_top (BTNU start, BTND fire, real hit/score, BTNC pause + keyboard P resume, Enter restart, HUD, A/Right-arrow/Space keyboard controls)
-<repo>\sim\tb_game_top.v:305: $finish called at 97409501000 (1ps)
+<repo>\sim\tb_game_top.v:309: $finish called at 97409501000 (1ps)

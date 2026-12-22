@@ -1,7 +1,7 @@
 Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2019.1 (win64) Build 2552052 Fri May 24 14:49:42 MDT 2019
-| Date         : Tue Dec 22 15:20:27 2026
+| Date         : Tue Dec 22 15:37:44 2026
 | Host         : LAPTOP-0IJAV485 running 64-bit major release  (build 9200)
 | Command      : report_utilization -hierarchical -file C:/Users/WZ/AppData/Roaming/tokenworks-desktop-harness/wechat/workspace/VGA_GAME/build/reports/post_impl_utilization_hier.rpt
 | Design       : game_top
@@ -21,21 +21,21 @@ Table of Contents
 +----------------+--------------------+------------+------------+---------+------+-----+--------+--------+--------------+
 |    Instance    |       Module       | Total LUTs | Logic LUTs | LUTRAMs | SRLs | FFs | RAMB36 | RAMB18 | DSP48 Blocks |
 +----------------+--------------------+------------+------------+---------+------+-----+--------+--------+--------------+
-| game_top       |              (top) |       1244 |       1244 |       0 |    0 | 669 |     69 |      2 |            0 |
-|   (game_top)   |              (top) |         58 |         58 |       0 |    0 |  59 |     64 |      0 |            0 |
+| game_top       |              (top) |       1258 |       1258 |       0 |    0 | 705 |     69 |      2 |            0 |
+|   (game_top)   |              (top) |         59 |         59 |       0 |    0 |  59 |     64 |      0 |            0 |
 |   u_fsm        |  space_shooter_fsm |        483 |        483 |       0 |    0 | 264 |      0 |      0 |            0 |
-|   u_key_fire   |       key_debounce |          8 |          8 |       0 |    0 |  24 |      0 |      0 |            0 |
-|   u_key_left   |     key_debounce_0 |          7 |          7 |       0 |    0 |  23 |      0 |      0 |            0 |
-|   u_key_pause  |     key_debounce_1 |          8 |          8 |       0 |    0 |  24 |      0 |      0 |            0 |
-|   u_key_right  |     key_debounce_2 |          7 |          7 |       0 |    0 |  23 |      0 |      0 |            0 |
-|   u_key_start  |     key_debounce_3 |          8 |          8 |       0 |    0 |  24 |      0 |      0 |            0 |
-|   u_keyboard   |       ps2_keyboard |         40 |         40 |       0 |    0 |  34 |      0 |      0 |            0 |
+|   u_key_fire   |       key_debounce |          9 |          9 |       0 |    0 |  24 |      0 |      0 |            0 |
+|   u_key_left   |     key_debounce_0 |          8 |          8 |       0 |    0 |  23 |      0 |      0 |            0 |
+|   u_key_pause  |     key_debounce_1 |          9 |          9 |       0 |    0 |  24 |      0 |      0 |            0 |
+|   u_key_right  |     key_debounce_2 |          8 |          8 |       0 |    0 |  23 |      0 |      0 |            0 |
+|   u_key_start  |     key_debounce_3 |          9 |          9 |       0 |    0 |  24 |      0 |      0 |            0 |
+|   u_keyboard   |       ps2_keyboard |         55 |         55 |       0 |    0 |  70 |      0 |      0 |            0 |
 |   u_rom_bg     | obj_rom_background |          0 |          0 |       0 |    0 |   0 |      3 |      1 |            0 |
 |   u_rom_bullet |     obj_rom_bullet |          0 |          0 |       0 |    0 |   0 |      0 |      1 |            0 |
 |   u_rom_enemy  |      obj_rom_enemy |          0 |          0 |       0 |    0 |   0 |      1 |      0 |            0 |
 |   u_rom_player |     obj_rom_player |          0 |          0 |       0 |    0 |   0 |      1 |      0 |            0 |
-|   u_vga        |         vga_driver |        324 |        324 |       0 |    0 |  45 |      0 |      0 |            0 |
-|   u_writer     |      canvas_writer |        317 |        317 |       0 |    0 | 149 |      0 |      0 |            0 |
+|   u_vga        |         vga_driver |        315 |        315 |       0 |    0 |  45 |      0 |      0 |            0 |
+|   u_writer     |      canvas_writer |        319 |        319 |       0 |    0 | 149 |      0 |      0 |            0 |
 +----------------+--------------------+------------+------------+---------+------+-----+--------+--------+--------------+
 * Note: The sum of lower-level cells may be larger than their parent cells total, due to cross-hierarchy LUT combining
 

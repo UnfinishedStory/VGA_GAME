@@ -1,1 +1,1 @@
-fb9fe276fffc4297c149c6970b15756e6dbbb1b15b890fe2d18abb040bc22bf2  vga_game.bit
+4728db6fa4a1a6ecfaf799fb9d6f2b1ebe9dc70dee191ed2d5ff0db128d2be6d  vga_game.bit

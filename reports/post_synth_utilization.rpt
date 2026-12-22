@@ -1,7 +1,7 @@
 Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2019.1 (win64) Build 2552052 Fri May 24 14:49:42 MDT 2019
-| Date         : Tue Dec 22 15:18:54 2026
+| Date         : Tue Dec 22 15:36:16 2026
 | Host         : LAPTOP-0IJAV485 running 64-bit major release  (build 9200)
 | Command      : report_utilization -file C:/Users/WZ/AppData/Roaming/tokenworks-desktop-harness/wechat/workspace/VGA_GAME/build/reports/post_synth_utilization.rpt
 | Design       : game_top
@@ -30,11 +30,11 @@ Table of Contents
 +-------------------------+------+-------+-----------+-------+
 |        Site Type        | Used | Fixed | Available | Util% |
 +-------------------------+------+-------+-----------+-------+
-| Slice LUTs*             | 1235 |     0 |     63400 |  1.95 |
-|   LUT as Logic          | 1235 |     0 |     63400 |  1.95 |
+| Slice LUTs*             | 1258 |     0 |     63400 |  1.98 |
+|   LUT as Logic          | 1258 |     0 |     63400 |  1.98 |
 |   LUT as Memory         |    0 |     0 |     19000 |  0.00 |
-| Slice Registers         |  668 |     0 |    126800 |  0.53 |
-|   Register as Flip Flop |  668 |     0 |    126800 |  0.53 |
+| Slice Registers         |  704 |     0 |    126800 |  0.56 |
+|   Register as Flip Flop |  704 |     0 |    126800 |  0.56 |
 |   Register as Latch     |    0 |     0 |    126800 |  0.00 |
 | F7 Muxes                |    3 |     0 |     31700 | <0.01 |
 | F8 Muxes                |    0 |     0 |     15850 |  0.00 |
@@ -56,8 +56,8 @@ Table of Contents
 | 0     |          Yes |           - |            - |
 | 0     |          Yes |           - |          Set |
 | 0     |          Yes |           - |        Reset |
-| 29    |          Yes |         Set |            - |
-| 639   |          Yes |       Reset |            - |
+| 31    |          Yes |         Set |            - |
+| 673   |          Yes |       Reset |            - |
 +-------+--------------+-------------+--------------+
 
 
@@ -150,17 +150,17 @@ Table of Contents
 +----------+------+---------------------+
 | Ref Name | Used | Functional Category |
 +----------+------+---------------------+
-| FDRE     |  639 |        Flop & Latch |
+| FDRE     |  673 |        Flop & Latch |
 | LUT6     |  560 |                 LUT |
-| LUT5     |  289 |                 LUT |
-| LUT2     |  240 |                 LUT |
-| LUT4     |  236 |                 LUT |
-| LUT3     |  158 |                 LUT |
-| CARRY4   |   88 |          CarryLogic |
+| LUT5     |  287 |                 LUT |
+| LUT2     |  249 |                 LUT |
+| LUT4     |  246 |                 LUT |
+| LUT3     |  166 |                 LUT |
+| CARRY4   |   94 |          CarryLogic |
 | RAMB36E1 |   69 |        Block Memory |
-| LUT1     |   31 |                 LUT |
+| LUT1     |   34 |                 LUT |
+| FDSE     |   31 |        Flop & Latch |
 | OBUF     |   30 |                  IO |
-| FDSE     |   29 |        Flop & Latch |
 | IBUF     |    9 |                  IO |
 | MUXF7    |    3 |               MuxFx |
 | RAMB18E1 |    2 |        Block Memory |

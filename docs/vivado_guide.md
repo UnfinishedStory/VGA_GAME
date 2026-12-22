@@ -94,12 +94,12 @@ Vivado 2019.1 在 speed grade -1、100 MHz 时钟下的最终结果为：
 
 | 指标 | 结果 |
 |---|---:|
-| WNS（建立） | **+0.361 ns**（MET） |
+| WNS（建立） | **+0.446 ns**（MET） |
 | TNS | 0.000 ns，0 failing endpoints |
-| WHS（保持） | **+0.075 ns**（MET） |
+| WHS（保持） | **+0.120 ns**（MET） |
 | THS | 0.000 ns |
-| LUT | 1244（约 1.96%） |
-| FF | 669（约 0.53%） |
+| LUT | 1258（约 1.98%） |
+| FF | 705（约 0.56%） |
 | Block RAM Tile | 70 / 135（51.85%） |
 | DSP | 0 |
 | DRC violations | 0 |
@@ -146,6 +146,8 @@ Vivado 2019.1 在 speed grade -1、100 MHz 时钟下的最终结果为：
 | VGA B[3:0] | B7, C7, D7, D8 | RGB444 |
 | VGA HS / VS | B11 / B12 | 正极性，直接接 VGA 连接器 |
 | LED[7:0] | H17, K15, J13, N14, R18, V17, U17, U16 | 二进制分数 |
+| LED[8] / LED[9] | V16 / T15 | 键盘 A/←、D/→ 解码电平诊断 |
+| LED[10] | U14 | 收到任意有效 PS/2 帧后亮约 150 ms |
 | LED[11] | T16 | 暂停指示（PLAYING 且暂停时为 1） |
 | LED[13:12] | V14 / V15 | START / `render_overrun` |
 | LED[15:14] | V11 / V12 | GAME_OVER / PLAYING |
@@ -170,6 +172,6 @@ program_hw_devices [get_hw_devices xc7a100t_0]
 
 4. 预期：显示黑屏极短时间后出现星空、底部玩家飞船与顶部 `SCORE 000`；LED13（START）亮、屏幕中央显示 `PRESS BTNU OR ENTER`。按 `BTNU` 或 `Enter` 开始，LED14 亮；`BTNL/BTNR` 左右移动，`BTND` 或 `Space/J` 发射，击中敌人后屏幕分数加 1（同时 LED[7:0] 保留二进制分数）。被敌人撞到后 LED15 亮、玩家消失、屏幕显示 `GAME OVER`；再按 `BTNU` 或 `Enter` 重开、分数清零。
 5. 暂停：PLAYING 中按 `BTNC` 或键盘 `P/Esc`，屏幕中央显示 `PAUSED`、LED11 亮，场景冻结；再按同一键继续。若想读出二进制分数：LED[7:0] 中 LED0 是最低位。例如分数 5 → LED2 与 LED0 亮。
-6. 外接键盘：把 USB 键盘插到板上 `USB HOST`（J5）接口；板上 USB HID host 会自动枚举并把扫描码经 F4/B2 送给 FPGA，无需另外的 USB IP 或仿真器。
+6. 外接键盘：把 USB 键盘插到板上 `USB HOST`（J5）接口；板上 USB HID host 会自动枚举并把扫描码经 F4/B2 送给 FPGA，无需另外的 USB IP 或仿真器。现场判断：按住 `A`/`D` 时 **LED8/LED9** 应分别亮；按任意键 **LED10** 应亮约 150 ms。LED8/9 亮但飞船不动时先确认游戏处于 PLAYING 且未暂停（LED11 应灭）；LED10 完全不闪时问题在 USB 键盘/接口或旧比特流。
 
 本仓库的仿真和 Vivado 实现均已完成；实体板卡验证取决于你实际的显示器/下载线和按钮操作，交付时无法代替上板确认。若任何 VGA 同步/LED 现象与预期不同，把上板现象告诉我，我会按具体现象继续排查。

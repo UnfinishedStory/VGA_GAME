@@ -1,7 +1,7 @@
 Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2019.1 (win64) Build 2552052 Fri May 24 14:49:42 MDT 2019
-| Date         : Tue Dec 22 15:18:59 2026
+| Date         : Tue Dec 22 15:36:22 2026
 | Host         : LAPTOP-0IJAV485 running 64-bit major release  (build 9200)
 | Command      : report_timing_summary -delay_type max -max_paths 10 -report_unconstrained -file C:/Users/WZ/AppData/Roaming/tokenworks-desktop-harness/wechat/workspace/VGA_GAME/build/reports/post_synth_timing.rpt
 | Design       : game_top
@@ -82,7 +82,7 @@ Table of Contents
 
 6. checking no_output_delay
 ---------------------------
- There are 27 ports with no output delay specified. (HIGH)
+ There are 30 ports with no output delay specified. (HIGH)
 
  There are 0 ports with no output delay but user has a false path constraint
 
@@ -127,7 +127,7 @@ Table of Contents
 
     WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
     -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
-      2.091        0.000                      0                 4103        4.500        0.000                       0                   804  
+      2.091        0.000                      0                 4199        4.500        0.000                       0                   840  
 
 
 All user specified timing constraints are met.
@@ -150,7 +150,7 @@ sys_clk_pin  {0.000 5.000}      10.000          100.000
 
 Clock             WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
 -----             -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
-sys_clk_pin         2.091        0.000                      0                 4103        4.500        0.000                       0                   804  
+sys_clk_pin         2.091        0.000                      0                 4199        4.500        0.000                       0                   840  
 
 
 ------------------------------------------------------------------------------------------------
@@ -238,7 +238,7 @@ Slack (MET) :             2.091ns  (required time - arrival time)
     E3                   IBUF (Prop_ibuf_I_O)         1.482     1.482 r  clk_IBUF_inst/O
                          net (fo=1, unplaced)         0.803     2.285    clk_IBUF
                          BUFG (Prop_bufg_I_O)         0.096     2.381 r  clk_IBUF_BUFG_inst/O
-                         net (fo=803, unplaced)       0.584     2.965    u_fsm/clk_IBUF_BUFG
+                         net (fo=839, unplaced)       0.584     2.965    u_fsm/clk_IBUF_BUFG
                          FDRE                                         r  u_fsm/b_left_reg[3][8]/C
   -------------------------------------------------------------------    -------------------
                          FDRE (Prop_fdre_C_Q)         0.478     3.443 r  u_fsm/b_left_reg[3][8]/Q
@@ -261,7 +261,7 @@ Slack (MET) :             2.091ns  (required time - arrival time)
                                                       0.256     8.671 f  u_writer/pipe_waddr_reg[14]_i_2/O[2]
                          net (fo=4, unplaced)         0.476     9.147    u_writer/pipe_waddr_reg[14]_i_2_n_5
                          LUT3 (Prop_lut3_I0_O)        0.301     9.448 r  u_writer/enemy_mask_mem_reg_0_0_i_1/O
-                         net (fo=8, unplaced)         0.803    10.251    u_writer_n_121
+                         net (fo=8, unplaced)         0.803    10.251    u_writer_n_124
                          RAMB36E1                                     r  enemy_mask_mem_reg_0_0/ENBWREN
   -------------------------------------------------------------------    -------------------
 
@@ -272,7 +272,7 @@ Slack (MET) :             2.091ns  (required time - arrival time)
     E3                   IBUF (Prop_ibuf_I_O)         1.411    11.411 r  clk_IBUF_inst/O
                          net (fo=1, unplaced)         0.763    12.174    clk_IBUF
                          BUFG (Prop_bufg_I_O)         0.091    12.265 r  clk_IBUF_BUFG_inst/O
-                         net (fo=803, unplaced)       0.439    12.704    clk_IBUF_BUFG
+                         net (fo=839, unplaced)       0.439    12.704    clk_IBUF_BUFG
                          RAMB36E1                                     r  enemy_mask_mem_reg_0_0/CLKBWRCLK
                          clock pessimism              0.116    12.820    
                          clock uncertainty           -0.035    12.784    
@@ -313,7 +313,7 @@ Slack (MET) :             2.091ns  (required time - arrival time)
     E3                   IBUF (Prop_ibuf_I_O)         1.482     1.482 r  clk_IBUF_inst/O
                          net (fo=1, unplaced)         0.803     2.285    clk_IBUF
                          BUFG (Prop_bufg_I_O)         0.096     2.381 r  clk_IBUF_BUFG_inst/O
-                         net (fo=803, unplaced)       0.584     2.965    u_fsm/clk_IBUF_BUFG
+                         net (fo=839, unplaced)       0.584     2.965    u_fsm/clk_IBUF_BUFG
                          FDRE                                         r  u_fsm/b_left_reg[3][8]/C
   -------------------------------------------------------------------    -------------------
                          FDRE (Prop_fdre_C_Q)         0.478     3.443 r  u_fsm/b_left_reg[3][8]/Q
@@ -336,7 +336,7 @@ Slack (MET) :             2.091ns  (required time - arrival time)
                                                       0.256     8.671 f  u_writer/pipe_waddr_reg[14]_i_2/O[2]
                          net (fo=4, unplaced)         0.476     9.147    u_writer/pipe_waddr_reg[14]_i_2_n_5
                          LUT3 (Prop_lut3_I0_O)        0.301     9.448 r  u_writer/enemy_mask_mem_reg_0_0_i_1/O
-                         net (fo=8, unplaced)         0.803    10.251    u_writer_n_121
+                         net (fo=8, unplaced)         0.803    10.251    u_writer_n_124
                          RAMB36E1                                     r  enemy_mask_mem_reg_0_1/ENBWREN
   -------------------------------------------------------------------    -------------------
 
@@ -347,7 +347,7 @@ Slack (MET) :             2.091ns  (required time - arrival time)
     E3                   IBUF (Prop_ibuf_I_O)         1.411    11.411 r  clk_IBUF_inst/O
                          net (fo=1, unplaced)         0.763    12.174    clk_IBUF
                          BUFG (Prop_bufg_I_O)         0.091    12.265 r  clk_IBUF_BUFG_inst/O
-                         net (fo=803, unplaced)       0.439    12.704    clk_IBUF_BUFG
+                         net (fo=839, unplaced)       0.439    12.704    clk_IBUF_BUFG
                          RAMB36E1                                     r  enemy_mask_mem_reg_0_1/CLKBWRCLK
                          clock pessimism              0.116    12.820    
                          clock uncertainty           -0.035    12.784    
@@ -388,7 +388,7 @@ Slack (MET) :             2.091ns  (required time - arrival time)
     E3                   IBUF (Prop_ibuf_I_O)         1.482     1.482 r  clk_IBUF_inst/O
                          net (fo=1, unplaced)         0.803     2.285    clk_IBUF
                          BUFG (Prop_bufg_I_O)         0.096     2.381 r  clk_IBUF_BUFG_inst/O
-                         net (fo=803, unplaced)       0.584     2.965    u_fsm/clk_IBUF_BUFG
+                         net (fo=839, unplaced)       0.584     2.965    u_fsm/clk_IBUF_BUFG
                          FDRE                                         r  u_fsm/b_left_reg[3][8]/C
   -------------------------------------------------------------------    -------------------
                          FDRE (Prop_fdre_C_Q)         0.478     3.443 r  u_fsm/b_left_reg[3][8]/Q
@@ -411,7 +411,7 @@ Slack (MET) :             2.091ns  (required time - arrival time)
                                                       0.256     8.671 f  u_writer/pipe_waddr_reg[14]_i_2/O[2]
                          net (fo=4, unplaced)         0.476     9.147    u_writer/pipe_waddr_reg[14]_i_2_n_5
                          LUT3 (Prop_lut3_I0_O)        0.301     9.448 r  u_writer/enemy_mask_mem_reg_0_0_i_1/O
-                         net (fo=8, unplaced)         0.803    10.251    u_writer_n_121
+                         net (fo=8, unplaced)         0.803    10.251    u_writer_n_124
                          RAMB36E1                                     r  enemy_mask_mem_reg_0_2/ENBWREN
   -------------------------------------------------------------------    -------------------
 
@@ -422,7 +422,7 @@ Slack (MET) :             2.091ns  (required time - arrival time)
     E3                   IBUF (Prop_ibuf_I_O)         1.411    11.411 r  clk_IBUF_inst/O
                          net (fo=1, unplaced)         0.763    12.174    clk_IBUF
                          BUFG (Prop_bufg_I_O)         0.091    12.265 r  clk_IBUF_BUFG_inst/O
-                         net (fo=803, unplaced)       0.439    12.704    clk_IBUF_BUFG
+                         net (fo=839, unplaced)       0.439    12.704    clk_IBUF_BUFG
                          RAMB36E1                                     r  enemy_mask_mem_reg_0_2/CLKBWRCLK
                          clock pessimism              0.116    12.820    
                          clock uncertainty           -0.035    12.784    
@@ -463,7 +463,7 @@ Slack (MET) :             2.091ns  (required time - arrival time)
     E3                   IBUF (Prop_ibuf_I_O)         1.482     1.482 r  clk_IBUF_inst/O
                          net (fo=1, unplaced)         0.803     2.285    clk_IBUF
                          BUFG (Prop_bufg_I_O)         0.096     2.381 r  clk_IBUF_BUFG_inst/O
-                         net (fo=803, unplaced)       0.584     2.965    u_fsm/clk_IBUF_BUFG
+                         net (fo=839, unplaced)       0.584     2.965    u_fsm/clk_IBUF_BUFG
                          FDRE                                         r  u_fsm/b_left_reg[3][8]/C
   -------------------------------------------------------------------    -------------------
                          FDRE (Prop_fdre_C_Q)         0.478     3.443 r  u_fsm/b_left_reg[3][8]/Q
@@ -486,7 +486,7 @@ Slack (MET) :             2.091ns  (required time - arrival time)
                                                       0.256     8.671 f  u_writer/pipe_waddr_reg[14]_i_2/O[2]
                          net (fo=4, unplaced)         0.476     9.147    u_writer/pipe_waddr_reg[14]_i_2_n_5
                          LUT3 (Prop_lut3_I0_O)        0.301     9.448 r  u_writer/enemy_mask_mem_reg_0_0_i_1/O
-                         net (fo=8, unplaced)         0.803    10.251    u_writer_n_121
+                         net (fo=8, unplaced)         0.803    10.251    u_writer_n_124
                          RAMB36E1                                     r  enemy_mask_mem_reg_0_3/ENBWREN
   -------------------------------------------------------------------    -------------------
 
@@ -497,7 +497,7 @@ Slack (MET) :             2.091ns  (required time - arrival time)
     E3                   IBUF (Prop_ibuf_I_O)         1.411    11.411 r  clk_IBUF_inst/O
                          net (fo=1, unplaced)         0.763    12.174    clk_IBUF
                          BUFG (Prop_bufg_I_O)         0.091    12.265 r  clk_IBUF_BUFG_inst/O
-                         net (fo=803, unplaced)       0.439    12.704    clk_IBUF_BUFG
+                         net (fo=839, unplaced)       0.439    12.704    clk_IBUF_BUFG
                          RAMB36E1                                     r  enemy_mask_mem_reg_0_3/CLKBWRCLK
                          clock pessimism              0.116    12.820    
                          clock uncertainty           -0.035    12.784    
@@ -538,7 +538,7 @@ Slack (MET) :             2.091ns  (required time - arrival time)
     E3                   IBUF (Prop_ibuf_I_O)         1.482     1.482 r  clk_IBUF_inst/O
                          net (fo=1, unplaced)         0.803     2.285    clk_IBUF
                          BUFG (Prop_bufg_I_O)         0.096     2.381 r  clk_IBUF_BUFG_inst/O
-                         net (fo=803, unplaced)       0.584     2.965    u_fsm/clk_IBUF_BUFG
+                         net (fo=839, unplaced)       0.584     2.965    u_fsm/clk_IBUF_BUFG
                          FDRE                                         r  u_fsm/b_left_reg[3][8]/C
   -------------------------------------------------------------------    -------------------
                          FDRE (Prop_fdre_C_Q)         0.478     3.443 r  u_fsm/b_left_reg[3][8]/Q
@@ -561,7 +561,7 @@ Slack (MET) :             2.091ns  (required time - arrival time)
                                                       0.256     8.671 f  u_writer/pipe_waddr_reg[14]_i_2/O[2]
                          net (fo=4, unplaced)         0.476     9.147    u_writer/pipe_waddr_reg[14]_i_2_n_5
                          LUT3 (Prop_lut3_I0_O)        0.301     9.448 r  u_writer/enemy_mask_mem_reg_0_0_i_1/O
-                         net (fo=8, unplaced)         0.803    10.251    u_writer_n_121
+                         net (fo=8, unplaced)         0.803    10.251    u_writer_n_124
                          RAMB36E1                                     r  enemy_mask_mem_reg_1_0/ENBWREN
   -------------------------------------------------------------------    -------------------
 
@@ -572,7 +572,7 @@ Slack (MET) :             2.091ns  (required time - arrival time)
     E3                   IBUF (Prop_ibuf_I_O)         1.411    11.411 r  clk_IBUF_inst/O
                          net (fo=1, unplaced)         0.763    12.174    clk_IBUF
                          BUFG (Prop_bufg_I_O)         0.091    12.265 r  clk_IBUF_BUFG_inst/O
-                         net (fo=803, unplaced)       0.439    12.704    clk_IBUF_BUFG
+                         net (fo=839, unplaced)       0.439    12.704    clk_IBUF_BUFG
                          RAMB36E1                                     r  enemy_mask_mem_reg_1_0/CLKBWRCLK
                          clock pessimism              0.116    12.820    
                          clock uncertainty           -0.035    12.784    
@@ -613,7 +613,7 @@ Slack (MET) :             2.091ns  (required time - arrival time)
     E3                   IBUF (Prop_ibuf_I_O)         1.482     1.482 r  clk_IBUF_inst/O
                          net (fo=1, unplaced)         0.803     2.285    clk_IBUF
                          BUFG (Prop_bufg_I_O)         0.096     2.381 r  clk_IBUF_BUFG_inst/O
-                         net (fo=803, unplaced)       0.584     2.965    u_fsm/clk_IBUF_BUFG
+                         net (fo=839, unplaced)       0.584     2.965    u_fsm/clk_IBUF_BUFG
                          FDRE                                         r  u_fsm/b_left_reg[3][8]/C
   -------------------------------------------------------------------    -------------------
                          FDRE (Prop_fdre_C_Q)         0.478     3.443 r  u_fsm/b_left_reg[3][8]/Q
@@ -636,7 +636,7 @@ Slack (MET) :             2.091ns  (required time - arrival time)
                                                       0.256     8.671 f  u_writer/pipe_waddr_reg[14]_i_2/O[2]
                          net (fo=4, unplaced)         0.476     9.147    u_writer/pipe_waddr_reg[14]_i_2_n_5
                          LUT3 (Prop_lut3_I0_O)        0.301     9.448 r  u_writer/enemy_mask_mem_reg_0_0_i_1/O
-                         net (fo=8, unplaced)         0.803    10.251    u_writer_n_121
+                         net (fo=8, unplaced)         0.803    10.251    u_writer_n_124
                          RAMB36E1                                     r  enemy_mask_mem_reg_1_1/ENBWREN
   -------------------------------------------------------------------    -------------------
 
@@ -647,7 +647,7 @@ Slack (MET) :             2.091ns  (required time - arrival time)
     E3                   IBUF (Prop_ibuf_I_O)         1.411    11.411 r  clk_IBUF_inst/O
                          net (fo=1, unplaced)         0.763    12.174    clk_IBUF
                          BUFG (Prop_bufg_I_O)         0.091    12.265 r  clk_IBUF_BUFG_inst/O
-                         net (fo=803, unplaced)       0.439    12.704    clk_IBUF_BUFG
+                         net (fo=839, unplaced)       0.439    12.704    clk_IBUF_BUFG
                          RAMB36E1                                     r  enemy_mask_mem_reg_1_1/CLKBWRCLK
                          clock pessimism              0.116    12.820    
                          clock uncertainty           -0.035    12.784    
@@ -688,7 +688,7 @@ Slack (MET) :             2.091ns  (required time - arrival time)
     E3                   IBUF (Prop_ibuf_I_O)         1.482     1.482 r  clk_IBUF_inst/O
                          net (fo=1, unplaced)         0.803     2.285    clk_IBUF
                          BUFG (Prop_bufg_I_O)         0.096     2.381 r  clk_IBUF_BUFG_inst/O
-                         net (fo=803, unplaced)       0.584     2.965    u_fsm/clk_IBUF_BUFG
+                         net (fo=839, unplaced)       0.584     2.965    u_fsm/clk_IBUF_BUFG
                          FDRE                                         r  u_fsm/b_left_reg[3][8]/C
   -------------------------------------------------------------------    -------------------
                          FDRE (Prop_fdre_C_Q)         0.478     3.443 r  u_fsm/b_left_reg[3][8]/Q
@@ -711,7 +711,7 @@ Slack (MET) :             2.091ns  (required time - arrival time)
                                                       0.256     8.671 f  u_writer/pipe_waddr_reg[14]_i_2/O[2]
                          net (fo=4, unplaced)         0.476     9.147    u_writer/pipe_waddr_reg[14]_i_2_n_5
                          LUT3 (Prop_lut3_I0_O)        0.301     9.448 r  u_writer/enemy_mask_mem_reg_0_0_i_1/O
-                         net (fo=8, unplaced)         0.803    10.251    u_writer_n_121
+                         net (fo=8, unplaced)         0.803    10.251    u_writer_n_124
                          RAMB36E1                                     r  enemy_mask_mem_reg_1_2/ENBWREN
   -------------------------------------------------------------------    -------------------
 
@@ -722,7 +722,7 @@ Slack (MET) :             2.091ns  (required time - arrival time)
     E3                   IBUF (Prop_ibuf_I_O)         1.411    11.411 r  clk_IBUF_inst/O
                          net (fo=1, unplaced)         0.763    12.174    clk_IBUF
                          BUFG (Prop_bufg_I_O)         0.091    12.265 r  clk_IBUF_BUFG_inst/O
-                         net (fo=803, unplaced)       0.439    12.704    clk_IBUF_BUFG
+                         net (fo=839, unplaced)       0.439    12.704    clk_IBUF_BUFG
                          RAMB36E1                                     r  enemy_mask_mem_reg_1_2/CLKBWRCLK
                          clock pessimism              0.116    12.820    
                          clock uncertainty           -0.035    12.784    
@@ -763,7 +763,7 @@ Slack (MET) :             2.091ns  (required time - arrival time)
     E3                   IBUF (Prop_ibuf_I_O)         1.482     1.482 r  clk_IBUF_inst/O
                          net (fo=1, unplaced)         0.803     2.285    clk_IBUF
                          BUFG (Prop_bufg_I_O)         0.096     2.381 r  clk_IBUF_BUFG_inst/O
-                         net (fo=803, unplaced)       0.584     2.965    u_fsm/clk_IBUF_BUFG
+                         net (fo=839, unplaced)       0.584     2.965    u_fsm/clk_IBUF_BUFG
                          FDRE                                         r  u_fsm/b_left_reg[3][8]/C
   -------------------------------------------------------------------    -------------------
                          FDRE (Prop_fdre_C_Q)         0.478     3.443 r  u_fsm/b_left_reg[3][8]/Q
@@ -786,7 +786,7 @@ Slack (MET) :             2.091ns  (required time - arrival time)
                                                       0.256     8.671 f  u_writer/pipe_waddr_reg[14]_i_2/O[2]
                          net (fo=4, unplaced)         0.476     9.147    u_writer/pipe_waddr_reg[14]_i_2_n_5
                          LUT3 (Prop_lut3_I0_O)        0.301     9.448 r  u_writer/enemy_mask_mem_reg_0_0_i_1/O
-                         net (fo=8, unplaced)         0.803    10.251    u_writer_n_121
+                         net (fo=8, unplaced)         0.803    10.251    u_writer_n_124
                          RAMB36E1                                     r  enemy_mask_mem_reg_1_3/ENBWREN
   -------------------------------------------------------------------    -------------------
 
@@ -797,7 +797,7 @@ Slack (MET) :             2.091ns  (required time - arrival time)
     E3                   IBUF (Prop_ibuf_I_O)         1.411    11.411 r  clk_IBUF_inst/O
                          net (fo=1, unplaced)         0.763    12.174    clk_IBUF
                          BUFG (Prop_bufg_I_O)         0.091    12.265 r  clk_IBUF_BUFG_inst/O
-                         net (fo=803, unplaced)       0.439    12.704    clk_IBUF_BUFG
+                         net (fo=839, unplaced)       0.439    12.704    clk_IBUF_BUFG
                          RAMB36E1                                     r  enemy_mask_mem_reg_1_3/CLKBWRCLK
                          clock pessimism              0.116    12.820    
                          clock uncertainty           -0.035    12.784    
@@ -838,7 +838,7 @@ Slack (MET) :             2.091ns  (required time - arrival time)
     E3                   IBUF (Prop_ibuf_I_O)         1.482     1.482 r  clk_IBUF_inst/O
                          net (fo=1, unplaced)         0.803     2.285    clk_IBUF
                          BUFG (Prop_bufg_I_O)         0.096     2.381 r  clk_IBUF_BUFG_inst/O
-                         net (fo=803, unplaced)       0.584     2.965    u_fsm/clk_IBUF_BUFG
+                         net (fo=839, unplaced)       0.584     2.965    u_fsm/clk_IBUF_BUFG
                          FDRE                                         r  u_fsm/b_left_reg[3][8]/C
   -------------------------------------------------------------------    -------------------
                          FDRE (Prop_fdre_C_Q)         0.478     3.443 r  u_fsm/b_left_reg[3][8]/Q
@@ -861,7 +861,7 @@ Slack (MET) :             2.091ns  (required time - arrival time)
                                                       0.256     8.671 r  u_writer/pipe_waddr_reg[14]_i_2/O[2]
                          net (fo=4, unplaced)         0.476     9.147    u_writer/pipe_waddr_reg[14]_i_2_n_5
                          LUT3 (Prop_lut3_I0_O)        0.301     9.448 r  u_writer/enemy_mask_mem_reg_2_0_i_1/O
-                         net (fo=8, unplaced)         0.803    10.251    u_writer_n_117
+                         net (fo=8, unplaced)         0.803    10.251    u_writer_n_118
                          RAMB36E1                                     r  enemy_mask_mem_reg_2_0/ENBWREN
   -------------------------------------------------------------------    -------------------
 
@@ -872,7 +872,7 @@ Slack (MET) :             2.091ns  (required time - arrival time)
     E3                   IBUF (Prop_ibuf_I_O)         1.411    11.411 r  clk_IBUF_inst/O
                          net (fo=1, unplaced)         0.763    12.174    clk_IBUF
                          BUFG (Prop_bufg_I_O)         0.091    12.265 r  clk_IBUF_BUFG_inst/O
-                         net (fo=803, unplaced)       0.439    12.704    clk_IBUF_BUFG
+                         net (fo=839, unplaced)       0.439    12.704    clk_IBUF_BUFG
                          RAMB36E1                                     r  enemy_mask_mem_reg_2_0/CLKBWRCLK
                          clock pessimism              0.116    12.820    
                          clock uncertainty           -0.035    12.784    
@@ -913,7 +913,7 @@ Slack (MET) :             2.091ns  (required time - arrival time)
     E3                   IBUF (Prop_ibuf_I_O)         1.482     1.482 r  clk_IBUF_inst/O
                          net (fo=1, unplaced)         0.803     2.285    clk_IBUF
                          BUFG (Prop_bufg_I_O)         0.096     2.381 r  clk_IBUF_BUFG_inst/O
-                         net (fo=803, unplaced)       0.584     2.965    u_fsm/clk_IBUF_BUFG
+                         net (fo=839, unplaced)       0.584     2.965    u_fsm/clk_IBUF_BUFG
                          FDRE                                         r  u_fsm/b_left_reg[3][8]/C
   -------------------------------------------------------------------    -------------------
                          FDRE (Prop_fdre_C_Q)         0.478     3.443 r  u_fsm/b_left_reg[3][8]/Q
@@ -936,7 +936,7 @@ Slack (MET) :             2.091ns  (required time - arrival time)
                                                       0.256     8.671 r  u_writer/pipe_waddr_reg[14]_i_2/O[2]
                          net (fo=4, unplaced)         0.476     9.147    u_writer/pipe_waddr_reg[14]_i_2_n_5
                          LUT3 (Prop_lut3_I0_O)        0.301     9.448 r  u_writer/enemy_mask_mem_reg_2_0_i_1/O
-                         net (fo=8, unplaced)         0.803    10.251    u_writer_n_117
+                         net (fo=8, unplaced)         0.803    10.251    u_writer_n_118
                          RAMB36E1                                     r  enemy_mask_mem_reg_2_1/ENBWREN
   -------------------------------------------------------------------    -------------------
 
@@ -947,7 +947,7 @@ Slack (MET) :             2.091ns  (required time - arrival time)
     E3                   IBUF (Prop_ibuf_I_O)         1.411    11.411 r  clk_IBUF_inst/O
                          net (fo=1, unplaced)         0.763    12.174    clk_IBUF
                          BUFG (Prop_bufg_I_O)         0.091    12.265 r  clk_IBUF_BUFG_inst/O
-                         net (fo=803, unplaced)       0.439    12.704    clk_IBUF_BUFG
+                         net (fo=839, unplaced)       0.439    12.704    clk_IBUF_BUFG
                          RAMB36E1                                     r  enemy_mask_mem_reg_2_1/CLKBWRCLK
                          clock pessimism              0.116    12.820    
                          clock uncertainty           -0.035    12.784    
@@ -990,7 +990,7 @@ Low Pulse Width   Slow    FDRE/C              n/a            0.500         5.000
 Low Pulse Width   Slow    FDRE/C              n/a            0.500         5.000       4.500                u_fsm/e_left_reg[0][6]/C
 Low Pulse Width   Slow    FDRE/C              n/a            0.500         5.000       4.500                u_fsm/e_left_reg[0][7]/C
 Low Pulse Width   Slow    FDRE/C              n/a            0.500         5.000       4.500                u_fsm/e_left_reg[0][8]/C
-Low Pulse Width   Slow    FDRE/C              n/a            0.500         5.000       4.500                u_writer/pipe_waddr_reg[16]_rep/C
+Low Pulse Width   Slow    FDRE/C              n/a            0.500         5.000       4.500                u_fsm/e_left_reg[1][0]/C
 High Pulse Width  Slow    FDRE/C              n/a            0.500         5.000       4.500                FSM_onehot_sched_state_reg[0]/C
 High Pulse Width  Fast    FDRE/C              n/a            0.500         5.000       4.500                FSM_onehot_sched_state_reg[0]/C
 High Pulse Width  Slow    FDSE/C              n/a            0.500         5.000       4.500                FSM_onehot_sched_state_reg[1]/C
@@ -1049,7 +1049,7 @@ Slack:                    inf
     E3                   IBUF (Prop_ibuf_I_O)         1.411     1.411 r  clk_IBUF_inst/O
                          net (fo=1, unplaced)         0.763     2.174    clk_IBUF
                          BUFG (Prop_bufg_I_O)         0.091     2.265 r  clk_IBUF_BUFG_inst/O
-                         net (fo=803, unplaced)       0.439     2.704    clk_IBUF_BUFG
+                         net (fo=839, unplaced)       0.439     2.704    clk_IBUF_BUFG
                          FDRE                                         r  reset_sync_reg[1]/C
 
 Slack:                    inf
@@ -1083,7 +1083,7 @@ Slack:                    inf
     E3                   IBUF (Prop_ibuf_I_O)         1.411     1.411 r  clk_IBUF_inst/O
                          net (fo=1, unplaced)         0.763     2.174    clk_IBUF
                          BUFG (Prop_bufg_I_O)         0.091     2.265 r  clk_IBUF_BUFG_inst/O
-                         net (fo=803, unplaced)       0.439     2.704    clk_IBUF_BUFG
+                         net (fo=839, unplaced)       0.439     2.704    clk_IBUF_BUFG
                          FDRE                                         r  reset_sync_reg[0]/C
 
 Slack:                    inf
@@ -1117,7 +1117,7 @@ Slack:                    inf
     E3                   IBUF (Prop_ibuf_I_O)         1.411     1.411 r  clk_IBUF_inst/O
                          net (fo=1, unplaced)         0.763     2.174    clk_IBUF
                          BUFG (Prop_bufg_I_O)         0.091     2.265 r  clk_IBUF_BUFG_inst/O
-                         net (fo=803, unplaced)       0.439     2.704    u_keyboard/clk_IBUF_BUFG
+                         net (fo=839, unplaced)       0.439     2.704    u_keyboard/clk_IBUF_BUFG
                          FDSE                                         r  u_keyboard/data_sync_reg[0]/C
 
 Slack:                    inf
@@ -1151,7 +1151,7 @@ Slack:                    inf
     E3                   IBUF (Prop_ibuf_I_O)         1.411     1.411 r  clk_IBUF_inst/O
                          net (fo=1, unplaced)         0.763     2.174    clk_IBUF
                          BUFG (Prop_bufg_I_O)         0.091     2.265 r  clk_IBUF_BUFG_inst/O
-                         net (fo=803, unplaced)       0.439     2.704    u_key_left/clk_IBUF_BUFG
+                         net (fo=839, unplaced)       0.439     2.704    u_key_left/clk_IBUF_BUFG
                          FDSE                                         r  u_key_left/key_sync_reg[0]/C
 
 Slack:                    inf
@@ -1185,7 +1185,7 @@ Slack:                    inf
     E3                   IBUF (Prop_ibuf_I_O)         1.411     1.411 r  clk_IBUF_inst/O
                          net (fo=1, unplaced)         0.763     2.174    clk_IBUF
                          BUFG (Prop_bufg_I_O)         0.091     2.265 r  clk_IBUF_BUFG_inst/O
-                         net (fo=803, unplaced)       0.439     2.704    u_key_start/clk_IBUF_BUFG
+                         net (fo=839, unplaced)       0.439     2.704    u_key_start/clk_IBUF_BUFG
                          FDSE                                         r  u_key_start/key_sync_reg[0]/C
 
 Slack:                    inf
@@ -1219,7 +1219,7 @@ Slack:                    inf
     E3                   IBUF (Prop_ibuf_I_O)         1.411     1.411 r  clk_IBUF_inst/O
                          net (fo=1, unplaced)         0.763     2.174    clk_IBUF
                          BUFG (Prop_bufg_I_O)         0.091     2.265 r  clk_IBUF_BUFG_inst/O
-                         net (fo=803, unplaced)       0.439     2.704    u_key_fire/clk_IBUF_BUFG
+                         net (fo=839, unplaced)       0.439     2.704    u_key_fire/clk_IBUF_BUFG
                          FDSE                                         r  u_key_fire/key_sync_reg[0]/C
 
 Slack:                    inf
@@ -1253,7 +1253,7 @@ Slack:                    inf
     E3                   IBUF (Prop_ibuf_I_O)         1.411     1.411 r  clk_IBUF_inst/O
                          net (fo=1, unplaced)         0.763     2.174    clk_IBUF
                          BUFG (Prop_bufg_I_O)         0.091     2.265 r  clk_IBUF_BUFG_inst/O
-                         net (fo=803, unplaced)       0.439     2.704    u_key_pause/clk_IBUF_BUFG
+                         net (fo=839, unplaced)       0.439     2.704    u_key_pause/clk_IBUF_BUFG
                          FDSE                                         r  u_key_pause/key_sync_reg[0]/C
 
 Slack:                    inf
@@ -1287,7 +1287,7 @@ Slack:                    inf
     E3                   IBUF (Prop_ibuf_I_O)         1.411     1.411 r  clk_IBUF_inst/O
                          net (fo=1, unplaced)         0.763     2.174    clk_IBUF
                          BUFG (Prop_bufg_I_O)         0.091     2.265 r  clk_IBUF_BUFG_inst/O
-                         net (fo=803, unplaced)       0.439     2.704    u_keyboard/clk_IBUF_BUFG
+                         net (fo=839, unplaced)       0.439     2.704    u_keyboard/clk_IBUF_BUFG
                          FDSE                                         r  u_keyboard/clk_sync_reg[0]/C
 
 Slack:                    inf
@@ -1321,7 +1321,7 @@ Slack:                    inf
     E3                   IBUF (Prop_ibuf_I_O)         1.411     1.411 r  clk_IBUF_inst/O
                          net (fo=1, unplaced)         0.763     2.174    clk_IBUF
                          BUFG (Prop_bufg_I_O)         0.091     2.265 r  clk_IBUF_BUFG_inst/O
-                         net (fo=803, unplaced)       0.439     2.704    u_key_right/clk_IBUF_BUFG
+                         net (fo=839, unplaced)       0.439     2.704    u_key_right/clk_IBUF_BUFG
                          FDSE                                         r  u_key_right/key_sync_reg[0]/C
 
 
@@ -1333,7 +1333,7 @@ Path Group:  (none)
 From Clock:  sys_clk_pin
   To Clock:  
 
-Max Delay            27 Endpoints
+Max Delay            30 Endpoints
 Min Delay             0 Endpoints
 --------------------------------------------------------------------------------------
 
@@ -1347,8 +1347,8 @@ Slack:                    inf
                             (output port)
   Path Group:             (none)
   Path Type:              Max at Slow Process Corner
-  Data Path Delay:        13.549ns  (logic 6.096ns (44.987%)  route 7.454ns (55.013%))
-  Logic Levels:           11  (CARRY4=1 LUT4=1 LUT5=2 LUT6=6 OBUF=1)
+  Data Path Delay:        13.527ns  (logic 6.098ns (45.075%)  route 7.430ns (54.925%))
+  Logic Levels:           11  (CARRY4=1 LUT5=1 LUT6=8 OBUF=1)
   Clock Uncertainty:      0.025ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
     Total System Jitter     (TSJ):    0.050ns
     Total Input Jitter      (TIJ):    0.000ns
@@ -1364,34 +1364,34 @@ Slack:                    inf
     E3                   IBUF (Prop_ibuf_I_O)         1.482     1.482 r  clk_IBUF_inst/O
                          net (fo=1, unplaced)         0.803     2.285    clk_IBUF
                          BUFG (Prop_bufg_I_O)         0.096     2.381 r  clk_IBUF_BUFG_inst/O
-                         net (fo=803, unplaced)       0.584     2.965    u_fsm/clk_IBUF_BUFG
+                         net (fo=839, unplaced)       0.584     2.965    u_fsm/clk_IBUF_BUFG
                          FDRE                                         r  u_fsm/score_reg[7]/C
   -------------------------------------------------------------------    -------------------
                          FDRE (Prop_fdre_C_Q)         0.478     3.443 r  u_fsm/score_reg[7]/Q
-                         net (fo=17, unplaced)        1.021     4.464    u_fsm/led_OBUF[7]
+                         net (fo=17, unplaced)        1.021     4.464    u_fsm/FSM_onehot_state_reg[2]_0[7]
                          LUT6 (Prop_lut6_I0_O)        0.295     4.759 r  u_fsm/vga_r_OBUF[3]_inst_i_195/O
                          net (fo=1, unplaced)         0.000     4.759    u_fsm/vga_r_OBUF[3]_inst_i_195_n_0
                          CARRY4 (Prop_carry4_S[1]_O[2])
                                                       0.578     5.337 r  u_fsm/vga_r_OBUF[3]_inst_i_141/O[2]
-                         net (fo=7, unplaced)         0.979     6.316    u_hud/rem1000_out[3]
-                         LUT5 (Prop_lut5_I0_O)        0.301     6.617 r  vga_r_OBUF[3]_inst_i_149/O
-                         net (fo=4, unplaced)         0.756     7.373    u_fsm/vga_r_OBUF[3]_inst_i_155
-                         LUT6 (Prop_lut6_I0_O)        0.124     7.497 r  u_fsm/vga_r_OBUF[3]_inst_i_143/O
-                         net (fo=4, unplaced)         0.473     7.970    u_fsm/score_reg[4]_0
-                         LUT6 (Prop_lut6_I3_O)        0.124     8.094 r  u_fsm/vga_r_OBUF[3]_inst_i_73/O
-                         net (fo=16, unplaced)        0.503     8.597    u_vga/vga_r_OBUF[3]_inst_i_15_0
-                         LUT6 (Prop_lut6_I0_O)        0.124     8.721 r  u_vga/vga_r_OBUF[3]_inst_i_68/O
-                         net (fo=4, unplaced)         0.756     9.477    u_vga/vga_r_OBUF[3]_inst_i_68_n_0
-                         LUT4 (Prop_lut4_I1_O)        0.124     9.601 r  u_vga/vga_r_OBUF[3]_inst_i_27/O
-                         net (fo=1, unplaced)         0.732    10.333    u_vga/vga_r_OBUF[3]_inst_i_27_n_0
-                         LUT5 (Prop_lut5_I2_O)        0.148    10.481 r  u_vga/vga_r_OBUF[3]_inst_i_11/O
-                         net (fo=1, unplaced)         0.941    11.422    u_vga/vga_r_OBUF[3]_inst_i_11_n_0
-                         LUT6 (Prop_lut6_I0_O)        0.124    11.546 r  u_vga/vga_r_OBUF[3]_inst_i_4/O
-                         net (fo=9, unplaced)         0.490    12.036    u_vga/vga_r_OBUF[3]_inst_i_4_n_0
-                         LUT6 (Prop_lut6_I2_O)        0.124    12.160 r  u_vga/vga_r_OBUF[3]_inst_i_1/O
-                         net (fo=1, unplaced)         0.803    12.963    vga_r_OBUF[3]
-    A4                   OBUF (Prop_obuf_I_O)         3.552    16.514 r  vga_r_OBUF[3]_inst/O
-                         net (fo=0)                   0.000    16.514    vga_r[3]
+                         net (fo=7, unplaced)         0.979     6.316    u_fsm/rem1000_out[2]
+                         LUT5 (Prop_lut5_I0_O)        0.327     6.643 r  u_fsm/vga_r_OBUF[3]_inst_i_148/O
+                         net (fo=5, unplaced)         0.760     7.403    u_fsm/score_reg[4]_3
+                         LUT6 (Prop_lut6_I2_O)        0.124     7.527 r  u_fsm/vga_r_OBUF[3]_inst_i_197/O
+                         net (fo=1, unplaced)         0.732     8.259    u_vga/vga_r_OBUF[3]_inst_i_102_0
+                         LUT6 (Prop_lut6_I3_O)        0.124     8.383 f  u_vga/vga_r_OBUF[3]_inst_i_150/O
+                         net (fo=1, unplaced)         0.732     9.115    u_vga/vga_r_OBUF[3]_inst_i_150_n_0
+                         LUT6 (Prop_lut6_I0_O)        0.124     9.239 f  u_vga/vga_r_OBUF[3]_inst_i_102/O
+                         net (fo=1, unplaced)         0.732     9.971    u_vga/vga_r_OBUF[3]_inst_i_102_n_0
+                         LUT6 (Prop_lut6_I0_O)        0.124    10.095 f  u_vga/vga_r_OBUF[3]_inst_i_46/O
+                         net (fo=1, unplaced)         0.732    10.827    u_vga/vga_r_OBUF[3]_inst_i_46_n_0
+                         LUT6 (Prop_lut6_I0_O)        0.124    10.951 f  u_vga/vga_r_OBUF[3]_inst_i_15/O
+                         net (fo=1, unplaced)         0.449    11.400    u_vga/vga_r_OBUF[3]_inst_i_15_n_0
+                         LUT6 (Prop_lut6_I4_O)        0.124    11.524 r  u_vga/vga_r_OBUF[3]_inst_i_4/O
+                         net (fo=9, unplaced)         0.490    12.014    u_vga/vga_r_OBUF[3]_inst_i_4_n_0
+                         LUT6 (Prop_lut6_I2_O)        0.124    12.138 r  u_vga/vga_r_OBUF[3]_inst_i_1/O
+                         net (fo=1, unplaced)         0.803    12.941    vga_r_OBUF[3]
+    A4                   OBUF (Prop_obuf_I_O)         3.552    16.492 r  vga_r_OBUF[3]_inst/O
+                         net (fo=0)                   0.000    16.492    vga_r[3]
     A4                                                                r  vga_r[3] (OUT)
   -------------------------------------------------------------------    -------------------
 
@@ -1402,8 +1402,8 @@ Slack:                    inf
                             (output port)
   Path Group:             (none)
   Path Type:              Max at Slow Process Corner
-  Data Path Delay:        13.542ns  (logic 6.089ns (44.959%)  route 7.454ns (55.041%))
-  Logic Levels:           11  (CARRY4=1 LUT4=1 LUT5=2 LUT6=6 OBUF=1)
+  Data Path Delay:        13.520ns  (logic 6.091ns (45.047%)  route 7.430ns (54.953%))
+  Logic Levels:           11  (CARRY4=1 LUT5=1 LUT6=8 OBUF=1)
   Clock Uncertainty:      0.025ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
     Total System Jitter     (TSJ):    0.050ns
     Total Input Jitter      (TIJ):    0.000ns
@@ -1419,34 +1419,34 @@ Slack:                    inf
     E3                   IBUF (Prop_ibuf_I_O)         1.482     1.482 r  clk_IBUF_inst/O
                          net (fo=1, unplaced)         0.803     2.285    clk_IBUF
                          BUFG (Prop_bufg_I_O)         0.096     2.381 r  clk_IBUF_BUFG_inst/O
-                         net (fo=803, unplaced)       0.584     2.965    u_fsm/clk_IBUF_BUFG
+                         net (fo=839, unplaced)       0.584     2.965    u_fsm/clk_IBUF_BUFG
                          FDRE                                         r  u_fsm/score_reg[7]/C
   -------------------------------------------------------------------    -------------------
                          FDRE (Prop_fdre_C_Q)         0.478     3.443 r  u_fsm/score_reg[7]/Q
-                         net (fo=17, unplaced)        1.021     4.464    u_fsm/led_OBUF[7]
+                         net (fo=17, unplaced)        1.021     4.464    u_fsm/FSM_onehot_state_reg[2]_0[7]
                          LUT6 (Prop_lut6_I0_O)        0.295     4.759 r  u_fsm/vga_r_OBUF[3]_inst_i_195/O
                          net (fo=1, unplaced)         0.000     4.759    u_fsm/vga_r_OBUF[3]_inst_i_195_n_0
                          CARRY4 (Prop_carry4_S[1]_O[2])
                                                       0.578     5.337 r  u_fsm/vga_r_OBUF[3]_inst_i_141/O[2]
-                         net (fo=7, unplaced)         0.979     6.316    u_hud/rem1000_out[3]
-                         LUT5 (Prop_lut5_I0_O)        0.301     6.617 r  vga_r_OBUF[3]_inst_i_149/O
-                         net (fo=4, unplaced)         0.756     7.373    u_fsm/vga_r_OBUF[3]_inst_i_155
-                         LUT6 (Prop_lut6_I0_O)        0.124     7.497 r  u_fsm/vga_r_OBUF[3]_inst_i_143/O
-                         net (fo=4, unplaced)         0.473     7.970    u_fsm/score_reg[4]_0
-                         LUT6 (Prop_lut6_I3_O)        0.124     8.094 r  u_fsm/vga_r_OBUF[3]_inst_i_73/O
-                         net (fo=16, unplaced)        0.503     8.597    u_vga/vga_r_OBUF[3]_inst_i_15_0
-                         LUT6 (Prop_lut6_I0_O)        0.124     8.721 r  u_vga/vga_r_OBUF[3]_inst_i_68/O
-                         net (fo=4, unplaced)         0.756     9.477    u_vga/vga_r_OBUF[3]_inst_i_68_n_0
-                         LUT4 (Prop_lut4_I1_O)        0.124     9.601 r  u_vga/vga_r_OBUF[3]_inst_i_27/O
-                         net (fo=1, unplaced)         0.732    10.333    u_vga/vga_r_OBUF[3]_inst_i_27_n_0
-                         LUT5 (Prop_lut5_I2_O)        0.148    10.481 r  u_vga/vga_r_OBUF[3]_inst_i_11/O
-                         net (fo=1, unplaced)         0.941    11.422    u_vga/vga_r_OBUF[3]_inst_i_11_n_0
-                         LUT6 (Prop_lut6_I0_O)        0.124    11.546 r  u_vga/vga_r_OBUF[3]_inst_i_4/O
-                         net (fo=9, unplaced)         0.490    12.036    u_vga/vga_r_OBUF[3]_inst_i_4_n_0
-                         LUT6 (Prop_lut6_I2_O)        0.124    12.160 r  u_vga/vga_g_OBUF[1]_inst_i_1/O
-                         net (fo=1, unplaced)         0.803    12.963    vga_g_OBUF[1]
-    A5                   OBUF (Prop_obuf_I_O)         3.545    16.507 r  vga_g_OBUF[1]_inst/O
-                         net (fo=0)                   0.000    16.507    vga_g[1]
+                         net (fo=7, unplaced)         0.979     6.316    u_fsm/rem1000_out[2]
+                         LUT5 (Prop_lut5_I0_O)        0.327     6.643 r  u_fsm/vga_r_OBUF[3]_inst_i_148/O
+                         net (fo=5, unplaced)         0.760     7.403    u_fsm/score_reg[4]_3
+                         LUT6 (Prop_lut6_I2_O)        0.124     7.527 r  u_fsm/vga_r_OBUF[3]_inst_i_197/O
+                         net (fo=1, unplaced)         0.732     8.259    u_vga/vga_r_OBUF[3]_inst_i_102_0
+                         LUT6 (Prop_lut6_I3_O)        0.124     8.383 f  u_vga/vga_r_OBUF[3]_inst_i_150/O
+                         net (fo=1, unplaced)         0.732     9.115    u_vga/vga_r_OBUF[3]_inst_i_150_n_0
+                         LUT6 (Prop_lut6_I0_O)        0.124     9.239 f  u_vga/vga_r_OBUF[3]_inst_i_102/O
+                         net (fo=1, unplaced)         0.732     9.971    u_vga/vga_r_OBUF[3]_inst_i_102_n_0
+                         LUT6 (Prop_lut6_I0_O)        0.124    10.095 f  u_vga/vga_r_OBUF[3]_inst_i_46/O
+                         net (fo=1, unplaced)         0.732    10.827    u_vga/vga_r_OBUF[3]_inst_i_46_n_0
+                         LUT6 (Prop_lut6_I0_O)        0.124    10.951 f  u_vga/vga_r_OBUF[3]_inst_i_15/O
+                         net (fo=1, unplaced)         0.449    11.400    u_vga/vga_r_OBUF[3]_inst_i_15_n_0
+                         LUT6 (Prop_lut6_I4_O)        0.124    11.524 r  u_vga/vga_r_OBUF[3]_inst_i_4/O
+                         net (fo=9, unplaced)         0.490    12.014    u_vga/vga_r_OBUF[3]_inst_i_4_n_0
+                         LUT6 (Prop_lut6_I2_O)        0.124    12.138 r  u_vga/vga_g_OBUF[1]_inst_i_1/O
+                         net (fo=1, unplaced)         0.803    12.941    vga_g_OBUF[1]
+    A5                   OBUF (Prop_obuf_I_O)         3.545    16.485 r  vga_g_OBUF[1]_inst/O
+                         net (fo=0)                   0.000    16.485    vga_g[1]
     A5                                                                r  vga_g[1] (OUT)
   -------------------------------------------------------------------    -------------------
 
@@ -1457,8 +1457,8 @@ Slack:                    inf
                             (output port)
   Path Group:             (none)
   Path Type:              Max at Slow Process Corner
-  Data Path Delay:        13.533ns  (logic 6.079ns (44.921%)  route 7.454ns (55.079%))
-  Logic Levels:           11  (CARRY4=1 LUT4=1 LUT5=2 LUT6=6 OBUF=1)
+  Data Path Delay:        13.511ns  (logic 6.081ns (45.009%)  route 7.430ns (54.991%))
+  Logic Levels:           11  (CARRY4=1 LUT5=1 LUT6=8 OBUF=1)
   Clock Uncertainty:      0.025ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
     Total System Jitter     (TSJ):    0.050ns
     Total Input Jitter      (TIJ):    0.000ns
@@ -1474,34 +1474,34 @@ Slack:                    inf
     E3                   IBUF (Prop_ibuf_I_O)         1.482     1.482 r  clk_IBUF_inst/O
                          net (fo=1, unplaced)         0.803     2.285    clk_IBUF
                          BUFG (Prop_bufg_I_O)         0.096     2.381 r  clk_IBUF_BUFG_inst/O
-                         net (fo=803, unplaced)       0.584     2.965    u_fsm/clk_IBUF_BUFG
+                         net (fo=839, unplaced)       0.584     2.965    u_fsm/clk_IBUF_BUFG
                          FDRE                                         r  u_fsm/score_reg[7]/C
   -------------------------------------------------------------------    -------------------
                          FDRE (Prop_fdre_C_Q)         0.478     3.443 r  u_fsm/score_reg[7]/Q
-                         net (fo=17, unplaced)        1.021     4.464    u_fsm/led_OBUF[7]
+                         net (fo=17, unplaced)        1.021     4.464    u_fsm/FSM_onehot_state_reg[2]_0[7]
                          LUT6 (Prop_lut6_I0_O)        0.295     4.759 r  u_fsm/vga_r_OBUF[3]_inst_i_195/O
                          net (fo=1, unplaced)         0.000     4.759    u_fsm/vga_r_OBUF[3]_inst_i_195_n_0
                          CARRY4 (Prop_carry4_S[1]_O[2])
                                                       0.578     5.337 r  u_fsm/vga_r_OBUF[3]_inst_i_141/O[2]
-                         net (fo=7, unplaced)         0.979     6.316    u_hud/rem1000_out[3]
-                         LUT5 (Prop_lut5_I0_O)        0.301     6.617 r  vga_r_OBUF[3]_inst_i_149/O
-                         net (fo=4, unplaced)         0.756     7.373    u_fsm/vga_r_OBUF[3]_inst_i_155
-                         LUT6 (Prop_lut6_I0_O)        0.124     7.497 r  u_fsm/vga_r_OBUF[3]_inst_i_143/O
-                         net (fo=4, unplaced)         0.473     7.970    u_fsm/score_reg[4]_0
-                         LUT6 (Prop_lut6_I3_O)        0.124     8.094 r  u_fsm/vga_r_OBUF[3]_inst_i_73/O
-                         net (fo=16, unplaced)        0.503     8.597    u_vga/vga_r_OBUF[3]_inst_i_15_0
-                         LUT6 (Prop_lut6_I0_O)        0.124     8.721 r  u_vga/vga_r_OBUF[3]_inst_i_68/O
-                         net (fo=4, unplaced)         0.756     9.477    u_vga/vga_r_OBUF[3]_inst_i_68_n_0
-                         LUT4 (Prop_lut4_I1_O)        0.124     9.601 r  u_vga/vga_r_OBUF[3]_inst_i_27/O
-                         net (fo=1, unplaced)         0.732    10.333    u_vga/vga_r_OBUF[3]_inst_i_27_n_0
-                         LUT5 (Prop_lut5_I2_O)        0.148    10.481 r  u_vga/vga_r_OBUF[3]_inst_i_11/O
-                         net (fo=1, unplaced)         0.941    11.422    u_vga/vga_r_OBUF[3]_inst_i_11_n_0
-                         LUT6 (Prop_lut6_I0_O)        0.124    11.546 r  u_vga/vga_r_OBUF[3]_inst_i_4/O
-                         net (fo=9, unplaced)         0.490    12.036    u_vga/vga_r_OBUF[3]_inst_i_4_n_0
-                         LUT6 (Prop_lut6_I2_O)        0.124    12.160 r  u_vga/vga_r_OBUF[2]_inst_i_1/O
-                         net (fo=1, unplaced)         0.803    12.963    vga_r_OBUF[2]
-    C5                   OBUF (Prop_obuf_I_O)         3.535    16.498 r  vga_r_OBUF[2]_inst/O
-                         net (fo=0)                   0.000    16.498    vga_r[2]
+                         net (fo=7, unplaced)         0.979     6.316    u_fsm/rem1000_out[2]
+                         LUT5 (Prop_lut5_I0_O)        0.327     6.643 r  u_fsm/vga_r_OBUF[3]_inst_i_148/O
+                         net (fo=5, unplaced)         0.760     7.403    u_fsm/score_reg[4]_3
+                         LUT6 (Prop_lut6_I2_O)        0.124     7.527 r  u_fsm/vga_r_OBUF[3]_inst_i_197/O
+                         net (fo=1, unplaced)         0.732     8.259    u_vga/vga_r_OBUF[3]_inst_i_102_0
+                         LUT6 (Prop_lut6_I3_O)        0.124     8.383 f  u_vga/vga_r_OBUF[3]_inst_i_150/O
+                         net (fo=1, unplaced)         0.732     9.115    u_vga/vga_r_OBUF[3]_inst_i_150_n_0
+                         LUT6 (Prop_lut6_I0_O)        0.124     9.239 f  u_vga/vga_r_OBUF[3]_inst_i_102/O
+                         net (fo=1, unplaced)         0.732     9.971    u_vga/vga_r_OBUF[3]_inst_i_102_n_0
+                         LUT6 (Prop_lut6_I0_O)        0.124    10.095 f  u_vga/vga_r_OBUF[3]_inst_i_46/O
+                         net (fo=1, unplaced)         0.732    10.827    u_vga/vga_r_OBUF[3]_inst_i_46_n_0
+                         LUT6 (Prop_lut6_I0_O)        0.124    10.951 f  u_vga/vga_r_OBUF[3]_inst_i_15/O
+                         net (fo=1, unplaced)         0.449    11.400    u_vga/vga_r_OBUF[3]_inst_i_15_n_0
+                         LUT6 (Prop_lut6_I4_O)        0.124    11.524 r  u_vga/vga_r_OBUF[3]_inst_i_4/O
+                         net (fo=9, unplaced)         0.490    12.014    u_vga/vga_r_OBUF[3]_inst_i_4_n_0
+                         LUT6 (Prop_lut6_I2_O)        0.124    12.138 r  u_vga/vga_r_OBUF[2]_inst_i_1/O
+                         net (fo=1, unplaced)         0.803    12.941    vga_r_OBUF[2]
+    C5                   OBUF (Prop_obuf_I_O)         3.535    16.476 r  vga_r_OBUF[2]_inst/O
+                         net (fo=0)                   0.000    16.476    vga_r[2]
     C5                                                                r  vga_r[2] (OUT)
   -------------------------------------------------------------------    -------------------
 
@@ -1512,8 +1512,8 @@ Slack:                    inf
                             (output port)
   Path Group:             (none)
   Path Type:              Max at Slow Process Corner
-  Data Path Delay:        13.519ns  (logic 6.096ns (45.087%)  route 7.424ns (54.913%))
-  Logic Levels:           11  (CARRY4=1 LUT4=1 LUT5=2 LUT6=6 OBUF=1)
+  Data Path Delay:        13.497ns  (logic 6.098ns (45.176%)  route 7.400ns (54.824%))
+  Logic Levels:           11  (CARRY4=1 LUT5=1 LUT6=8 OBUF=1)
   Clock Uncertainty:      0.025ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
     Total System Jitter     (TSJ):    0.050ns
     Total Input Jitter      (TIJ):    0.000ns
@@ -1529,34 +1529,34 @@ Slack:                    inf
     E3                   IBUF (Prop_ibuf_I_O)         1.482     1.482 r  clk_IBUF_inst/O
                          net (fo=1, unplaced)         0.803     2.285    clk_IBUF
                          BUFG (Prop_bufg_I_O)         0.096     2.381 r  clk_IBUF_BUFG_inst/O
-                         net (fo=803, unplaced)       0.584     2.965    u_fsm/clk_IBUF_BUFG
+                         net (fo=839, unplaced)       0.584     2.965    u_fsm/clk_IBUF_BUFG
                          FDRE                                         r  u_fsm/score_reg[7]/C
   -------------------------------------------------------------------    -------------------
                          FDRE (Prop_fdre_C_Q)         0.478     3.443 r  u_fsm/score_reg[7]/Q
-                         net (fo=17, unplaced)        1.021     4.464    u_fsm/led_OBUF[7]
+                         net (fo=17, unplaced)        1.021     4.464    u_fsm/FSM_onehot_state_reg[2]_0[7]
                          LUT6 (Prop_lut6_I0_O)        0.295     4.759 r  u_fsm/vga_r_OBUF[3]_inst_i_195/O
                          net (fo=1, unplaced)         0.000     4.759    u_fsm/vga_r_OBUF[3]_inst_i_195_n_0
                          CARRY4 (Prop_carry4_S[1]_O[2])
                                                       0.578     5.337 r  u_fsm/vga_r_OBUF[3]_inst_i_141/O[2]
-                         net (fo=7, unplaced)         0.979     6.316    u_hud/rem1000_out[3]
-                         LUT5 (Prop_lut5_I0_O)        0.301     6.617 r  vga_r_OBUF[3]_inst_i_149/O
-                         net (fo=4, unplaced)         0.756     7.373    u_fsm/vga_r_OBUF[3]_inst_i_155
-                         LUT6 (Prop_lut6_I0_O)        0.124     7.497 r  u_fsm/vga_r_OBUF[3]_inst_i_143/O
-                         net (fo=4, unplaced)         0.473     7.970    u_fsm/score_reg[4]_0
-                         LUT6 (Prop_lut6_I3_O)        0.124     8.094 r  u_fsm/vga_r_OBUF[3]_inst_i_73/O
-                         net (fo=16, unplaced)        0.503     8.597    u_vga/vga_r_OBUF[3]_inst_i_15_0
-                         LUT6 (Prop_lut6_I0_O)        0.124     8.721 r  u_vga/vga_r_OBUF[3]_inst_i_68/O
-                         net (fo=4, unplaced)         0.756     9.477    u_vga/vga_r_OBUF[3]_inst_i_68_n_0
-                         LUT4 (Prop_lut4_I1_O)        0.124     9.601 r  u_vga/vga_r_OBUF[3]_inst_i_27/O
-                         net (fo=1, unplaced)         0.732    10.333    u_vga/vga_r_OBUF[3]_inst_i_27_n_0
-                         LUT5 (Prop_lut5_I2_O)        0.148    10.481 r  u_vga/vga_r_OBUF[3]_inst_i_11/O
-                         net (fo=1, unplaced)         0.941    11.422    u_vga/vga_r_OBUF[3]_inst_i_11_n_0
-                         LUT6 (Prop_lut6_I0_O)        0.124    11.546 r  u_vga/vga_r_OBUF[3]_inst_i_4/O
-                         net (fo=9, unplaced)         0.460    12.006    u_vga/vga_r_OBUF[3]_inst_i_4_n_0
-                         LUT6 (Prop_lut6_I1_O)        0.124    12.130 r  u_vga/vga_b_OBUF[3]_inst_i_1/O
-                         net (fo=1, unplaced)         0.803    12.933    vga_b_OBUF[3]
-    D8                   OBUF (Prop_obuf_I_O)         3.552    16.484 r  vga_b_OBUF[3]_inst/O
-                         net (fo=0)                   0.000    16.484    vga_b[3]
+                         net (fo=7, unplaced)         0.979     6.316    u_fsm/rem1000_out[2]
+                         LUT5 (Prop_lut5_I0_O)        0.327     6.643 r  u_fsm/vga_r_OBUF[3]_inst_i_148/O
+                         net (fo=5, unplaced)         0.760     7.403    u_fsm/score_reg[4]_3
+                         LUT6 (Prop_lut6_I2_O)        0.124     7.527 r  u_fsm/vga_r_OBUF[3]_inst_i_197/O
+                         net (fo=1, unplaced)         0.732     8.259    u_vga/vga_r_OBUF[3]_inst_i_102_0
+                         LUT6 (Prop_lut6_I3_O)        0.124     8.383 f  u_vga/vga_r_OBUF[3]_inst_i_150/O
+                         net (fo=1, unplaced)         0.732     9.115    u_vga/vga_r_OBUF[3]_inst_i_150_n_0
+                         LUT6 (Prop_lut6_I0_O)        0.124     9.239 f  u_vga/vga_r_OBUF[3]_inst_i_102/O
+                         net (fo=1, unplaced)         0.732     9.971    u_vga/vga_r_OBUF[3]_inst_i_102_n_0
+                         LUT6 (Prop_lut6_I0_O)        0.124    10.095 f  u_vga/vga_r_OBUF[3]_inst_i_46/O
+                         net (fo=1, unplaced)         0.732    10.827    u_vga/vga_r_OBUF[3]_inst_i_46_n_0
+                         LUT6 (Prop_lut6_I0_O)        0.124    10.951 f  u_vga/vga_r_OBUF[3]_inst_i_15/O
+                         net (fo=1, unplaced)         0.449    11.400    u_vga/vga_r_OBUF[3]_inst_i_15_n_0
+                         LUT6 (Prop_lut6_I4_O)        0.124    11.524 r  u_vga/vga_r_OBUF[3]_inst_i_4/O
+                         net (fo=9, unplaced)         0.460    11.984    u_vga/vga_r_OBUF[3]_inst_i_4_n_0
+                         LUT6 (Prop_lut6_I1_O)        0.124    12.108 r  u_vga/vga_b_OBUF[3]_inst_i_1/O
+                         net (fo=1, unplaced)         0.803    12.911    vga_b_OBUF[3]
+    D8                   OBUF (Prop_obuf_I_O)         3.552    16.462 r  vga_b_OBUF[3]_inst/O
+                         net (fo=0)                   0.000    16.462    vga_b[3]
     D8                                                                r  vga_b[3] (OUT)
   -------------------------------------------------------------------    -------------------
 
@@ -1567,8 +1567,8 @@ Slack:                    inf
                             (output port)
   Path Group:             (none)
   Path Type:              Max at Slow Process Corner
-  Data Path Delay:        13.516ns  (logic 6.092ns (45.074%)  route 7.424ns (54.926%))
-  Logic Levels:           11  (CARRY4=1 LUT4=1 LUT5=2 LUT6=6 OBUF=1)
+  Data Path Delay:        13.494ns  (logic 6.094ns (45.162%)  route 7.400ns (54.838%))
+  Logic Levels:           11  (CARRY4=1 LUT5=1 LUT6=8 OBUF=1)
   Clock Uncertainty:      0.025ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
     Total System Jitter     (TSJ):    0.050ns
     Total Input Jitter      (TIJ):    0.000ns
@@ -1584,34 +1584,34 @@ Slack:                    inf
     E3                   IBUF (Prop_ibuf_I_O)         1.482     1.482 r  clk_IBUF_inst/O
                          net (fo=1, unplaced)         0.803     2.285    clk_IBUF
                          BUFG (Prop_bufg_I_O)         0.096     2.381 r  clk_IBUF_BUFG_inst/O
-                         net (fo=803, unplaced)       0.584     2.965    u_fsm/clk_IBUF_BUFG
+                         net (fo=839, unplaced)       0.584     2.965    u_fsm/clk_IBUF_BUFG
                          FDRE                                         r  u_fsm/score_reg[7]/C
   -------------------------------------------------------------------    -------------------
                          FDRE (Prop_fdre_C_Q)         0.478     3.443 r  u_fsm/score_reg[7]/Q
-                         net (fo=17, unplaced)        1.021     4.464    u_fsm/led_OBUF[7]
+                         net (fo=17, unplaced)        1.021     4.464    u_fsm/FSM_onehot_state_reg[2]_0[7]
                          LUT6 (Prop_lut6_I0_O)        0.295     4.759 r  u_fsm/vga_r_OBUF[3]_inst_i_195/O
                          net (fo=1, unplaced)         0.000     4.759    u_fsm/vga_r_OBUF[3]_inst_i_195_n_0
                          CARRY4 (Prop_carry4_S[1]_O[2])
                                                       0.578     5.337 r  u_fsm/vga_r_OBUF[3]_inst_i_141/O[2]
-                         net (fo=7, unplaced)         0.979     6.316    u_hud/rem1000_out[3]
-                         LUT5 (Prop_lut5_I0_O)        0.301     6.617 r  vga_r_OBUF[3]_inst_i_149/O
-                         net (fo=4, unplaced)         0.756     7.373    u_fsm/vga_r_OBUF[3]_inst_i_155
-                         LUT6 (Prop_lut6_I0_O)        0.124     7.497 r  u_fsm/vga_r_OBUF[3]_inst_i_143/O
-                         net (fo=4, unplaced)         0.473     7.970    u_fsm/score_reg[4]_0
-                         LUT6 (Prop_lut6_I3_O)        0.124     8.094 r  u_fsm/vga_r_OBUF[3]_inst_i_73/O
-                         net (fo=16, unplaced)        0.503     8.597    u_vga/vga_r_OBUF[3]_inst_i_15_0
-                         LUT6 (Prop_lut6_I0_O)        0.124     8.721 r  u_vga/vga_r_OBUF[3]_inst_i_68/O
-                         net (fo=4, unplaced)         0.756     9.477    u_vga/vga_r_OBUF[3]_inst_i_68_n_0
-                         LUT4 (Prop_lut4_I1_O)        0.124     9.601 r  u_vga/vga_r_OBUF[3]_inst_i_27/O
-                         net (fo=1, unplaced)         0.732    10.333    u_vga/vga_r_OBUF[3]_inst_i_27_n_0
-                         LUT5 (Prop_lut5_I2_O)        0.148    10.481 r  u_vga/vga_r_OBUF[3]_inst_i_11/O
-                         net (fo=1, unplaced)         0.941    11.422    u_vga/vga_r_OBUF[3]_inst_i_11_n_0
-                         LUT6 (Prop_lut6_I0_O)        0.124    11.546 r  u_vga/vga_r_OBUF[3]_inst_i_4/O
-                         net (fo=9, unplaced)         0.460    12.006    u_vga/vga_r_OBUF[3]_inst_i_4_n_0
-                         LUT6 (Prop_lut6_I1_O)        0.124    12.130 r  u_vga/vga_r_OBUF[1]_inst_i_1/O
-                         net (fo=1, unplaced)         0.803    12.933    vga_r_OBUF[1]
-    B4                   OBUF (Prop_obuf_I_O)         3.548    16.481 r  vga_r_OBUF[1]_inst/O
-                         net (fo=0)                   0.000    16.481    vga_r[1]
+                         net (fo=7, unplaced)         0.979     6.316    u_fsm/rem1000_out[2]
+                         LUT5 (Prop_lut5_I0_O)        0.327     6.643 r  u_fsm/vga_r_OBUF[3]_inst_i_148/O
+                         net (fo=5, unplaced)         0.760     7.403    u_fsm/score_reg[4]_3
+                         LUT6 (Prop_lut6_I2_O)        0.124     7.527 r  u_fsm/vga_r_OBUF[3]_inst_i_197/O
+                         net (fo=1, unplaced)         0.732     8.259    u_vga/vga_r_OBUF[3]_inst_i_102_0
+                         LUT6 (Prop_lut6_I3_O)        0.124     8.383 f  u_vga/vga_r_OBUF[3]_inst_i_150/O
+                         net (fo=1, unplaced)         0.732     9.115    u_vga/vga_r_OBUF[3]_inst_i_150_n_0
+                         LUT6 (Prop_lut6_I0_O)        0.124     9.239 f  u_vga/vga_r_OBUF[3]_inst_i_102/O
+                         net (fo=1, unplaced)         0.732     9.971    u_vga/vga_r_OBUF[3]_inst_i_102_n_0
+                         LUT6 (Prop_lut6_I0_O)        0.124    10.095 f  u_vga/vga_r_OBUF[3]_inst_i_46/O
+                         net (fo=1, unplaced)         0.732    10.827    u_vga/vga_r_OBUF[3]_inst_i_46_n_0
+                         LUT6 (Prop_lut6_I0_O)        0.124    10.951 f  u_vga/vga_r_OBUF[3]_inst_i_15/O
+                         net (fo=1, unplaced)         0.449    11.400    u_vga/vga_r_OBUF[3]_inst_i_15_n_0
+                         LUT6 (Prop_lut6_I4_O)        0.124    11.524 r  u_vga/vga_r_OBUF[3]_inst_i_4/O
+                         net (fo=9, unplaced)         0.460    11.984    u_vga/vga_r_OBUF[3]_inst_i_4_n_0
+                         LUT6 (Prop_lut6_I1_O)        0.124    12.108 r  u_vga/vga_r_OBUF[1]_inst_i_1/O
+                         net (fo=1, unplaced)         0.803    12.911    vga_r_OBUF[1]
+    B4                   OBUF (Prop_obuf_I_O)         3.548    16.459 r  vga_r_OBUF[1]_inst/O
+                         net (fo=0)                   0.000    16.459    vga_r[1]
     B4                                                                r  vga_r[1] (OUT)
   -------------------------------------------------------------------    -------------------
 
@@ -1622,8 +1622,8 @@ Slack:                    inf
                             (output port)
   Path Group:             (none)
   Path Type:              Max at Slow Process Corner
-  Data Path Delay:        13.515ns  (logic 6.091ns (45.069%)  route 7.424ns (54.931%))
-  Logic Levels:           11  (CARRY4=1 LUT4=1 LUT5=2 LUT6=6 OBUF=1)
+  Data Path Delay:        13.493ns  (logic 6.093ns (45.157%)  route 7.400ns (54.843%))
+  Logic Levels:           11  (CARRY4=1 LUT5=1 LUT6=8 OBUF=1)
   Clock Uncertainty:      0.025ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
     Total System Jitter     (TSJ):    0.050ns
     Total Input Jitter      (TIJ):    0.000ns
@@ -1639,34 +1639,34 @@ Slack:                    inf
     E3                   IBUF (Prop_ibuf_I_O)         1.482     1.482 r  clk_IBUF_inst/O
                          net (fo=1, unplaced)         0.803     2.285    clk_IBUF
                          BUFG (Prop_bufg_I_O)         0.096     2.381 r  clk_IBUF_BUFG_inst/O
-                         net (fo=803, unplaced)       0.584     2.965    u_fsm/clk_IBUF_BUFG
+                         net (fo=839, unplaced)       0.584     2.965    u_fsm/clk_IBUF_BUFG
                          FDRE                                         r  u_fsm/score_reg[7]/C
   -------------------------------------------------------------------    -------------------
                          FDRE (Prop_fdre_C_Q)         0.478     3.443 r  u_fsm/score_reg[7]/Q
-                         net (fo=17, unplaced)        1.021     4.464    u_fsm/led_OBUF[7]
+                         net (fo=17, unplaced)        1.021     4.464    u_fsm/FSM_onehot_state_reg[2]_0[7]
                          LUT6 (Prop_lut6_I0_O)        0.295     4.759 r  u_fsm/vga_r_OBUF[3]_inst_i_195/O
                          net (fo=1, unplaced)         0.000     4.759    u_fsm/vga_r_OBUF[3]_inst_i_195_n_0
                          CARRY4 (Prop_carry4_S[1]_O[2])
                                                       0.578     5.337 r  u_fsm/vga_r_OBUF[3]_inst_i_141/O[2]
-                         net (fo=7, unplaced)         0.979     6.316    u_hud/rem1000_out[3]
-                         LUT5 (Prop_lut5_I0_O)        0.301     6.617 r  vga_r_OBUF[3]_inst_i_149/O
-                         net (fo=4, unplaced)         0.756     7.373    u_fsm/vga_r_OBUF[3]_inst_i_155
-                         LUT6 (Prop_lut6_I0_O)        0.124     7.497 r  u_fsm/vga_r_OBUF[3]_inst_i_143/O
-                         net (fo=4, unplaced)         0.473     7.970    u_fsm/score_reg[4]_0
-                         LUT6 (Prop_lut6_I3_O)        0.124     8.094 r  u_fsm/vga_r_OBUF[3]_inst_i_73/O
-                         net (fo=16, unplaced)        0.503     8.597    u_vga/vga_r_OBUF[3]_inst_i_15_0
-                         LUT6 (Prop_lut6_I0_O)        0.124     8.721 r  u_vga/vga_r_OBUF[3]_inst_i_68/O
-                         net (fo=4, unplaced)         0.756     9.477    u_vga/vga_r_OBUF[3]_inst_i_68_n_0
-                         LUT4 (Prop_lut4_I1_O)        0.124     9.601 r  u_vga/vga_r_OBUF[3]_inst_i_27/O
-                         net (fo=1, unplaced)         0.732    10.333    u_vga/vga_r_OBUF[3]_inst_i_27_n_0
-                         LUT5 (Prop_lut5_I2_O)        0.148    10.481 r  u_vga/vga_r_OBUF[3]_inst_i_11/O
-                         net (fo=1, unplaced)         0.941    11.422    u_vga/vga_r_OBUF[3]_inst_i_11_n_0
-                         LUT6 (Prop_lut6_I0_O)        0.124    11.546 r  u_vga/vga_r_OBUF[3]_inst_i_4/O
-                         net (fo=9, unplaced)         0.460    12.006    u_vga/vga_r_OBUF[3]_inst_i_4_n_0
-                         LUT6 (Prop_lut6_I1_O)        0.124    12.130 r  u_vga/vga_b_OBUF[0]_inst_i_1/O
-                         net (fo=1, unplaced)         0.803    12.933    vga_b_OBUF[0]
-    B7                   OBUF (Prop_obuf_I_O)         3.547    16.479 r  vga_b_OBUF[0]_inst/O
-                         net (fo=0)                   0.000    16.479    vga_b[0]
+                         net (fo=7, unplaced)         0.979     6.316    u_fsm/rem1000_out[2]
+                         LUT5 (Prop_lut5_I0_O)        0.327     6.643 r  u_fsm/vga_r_OBUF[3]_inst_i_148/O
+                         net (fo=5, unplaced)         0.760     7.403    u_fsm/score_reg[4]_3
+                         LUT6 (Prop_lut6_I2_O)        0.124     7.527 r  u_fsm/vga_r_OBUF[3]_inst_i_197/O
+                         net (fo=1, unplaced)         0.732     8.259    u_vga/vga_r_OBUF[3]_inst_i_102_0
+                         LUT6 (Prop_lut6_I3_O)        0.124     8.383 f  u_vga/vga_r_OBUF[3]_inst_i_150/O
+                         net (fo=1, unplaced)         0.732     9.115    u_vga/vga_r_OBUF[3]_inst_i_150_n_0
+                         LUT6 (Prop_lut6_I0_O)        0.124     9.239 f  u_vga/vga_r_OBUF[3]_inst_i_102/O
+                         net (fo=1, unplaced)         0.732     9.971    u_vga/vga_r_OBUF[3]_inst_i_102_n_0
+                         LUT6 (Prop_lut6_I0_O)        0.124    10.095 f  u_vga/vga_r_OBUF[3]_inst_i_46/O
+                         net (fo=1, unplaced)         0.732    10.827    u_vga/vga_r_OBUF[3]_inst_i_46_n_0
+                         LUT6 (Prop_lut6_I0_O)        0.124    10.951 f  u_vga/vga_r_OBUF[3]_inst_i_15/O
+                         net (fo=1, unplaced)         0.449    11.400    u_vga/vga_r_OBUF[3]_inst_i_15_n_0
+                         LUT6 (Prop_lut6_I4_O)        0.124    11.524 r  u_vga/vga_r_OBUF[3]_inst_i_4/O
+                         net (fo=9, unplaced)         0.460    11.984    u_vga/vga_r_OBUF[3]_inst_i_4_n_0
+                         LUT6 (Prop_lut6_I1_O)        0.124    12.108 r  u_vga/vga_b_OBUF[0]_inst_i_1/O
+                         net (fo=1, unplaced)         0.803    12.911    vga_b_OBUF[0]
+    B7                   OBUF (Prop_obuf_I_O)         3.547    16.458 r  vga_b_OBUF[0]_inst/O
+                         net (fo=0)                   0.000    16.458    vga_b[0]
     B7                                                                r  vga_b[0] (OUT)
   -------------------------------------------------------------------    -------------------
 
@@ -1677,8 +1677,8 @@ Slack:                    inf
                             (output port)
   Path Group:             (none)
   Path Type:              Max at Slow Process Corner
-  Data Path Delay:        13.514ns  (logic 6.090ns (45.067%)  route 7.424ns (54.933%))
-  Logic Levels:           11  (CARRY4=1 LUT4=1 LUT5=2 LUT6=6 OBUF=1)
+  Data Path Delay:        13.492ns  (logic 6.092ns (45.155%)  route 7.400ns (54.845%))
+  Logic Levels:           11  (CARRY4=1 LUT5=1 LUT6=8 OBUF=1)
   Clock Uncertainty:      0.025ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
     Total System Jitter     (TSJ):    0.050ns
     Total Input Jitter      (TIJ):    0.000ns
@@ -1694,34 +1694,34 @@ Slack:                    inf
     E3                   IBUF (Prop_ibuf_I_O)         1.482     1.482 r  clk_IBUF_inst/O
                          net (fo=1, unplaced)         0.803     2.285    clk_IBUF
                          BUFG (Prop_bufg_I_O)         0.096     2.381 r  clk_IBUF_BUFG_inst/O
-                         net (fo=803, unplaced)       0.584     2.965    u_fsm/clk_IBUF_BUFG
+                         net (fo=839, unplaced)       0.584     2.965    u_fsm/clk_IBUF_BUFG
                          FDRE                                         r  u_fsm/score_reg[7]/C
   -------------------------------------------------------------------    -------------------
                          FDRE (Prop_fdre_C_Q)         0.478     3.443 r  u_fsm/score_reg[7]/Q
-                         net (fo=17, unplaced)        1.021     4.464    u_fsm/led_OBUF[7]
+                         net (fo=17, unplaced)        1.021     4.464    u_fsm/FSM_onehot_state_reg[2]_0[7]
                          LUT6 (Prop_lut6_I0_O)        0.295     4.759 r  u_fsm/vga_r_OBUF[3]_inst_i_195/O
                          net (fo=1, unplaced)         0.000     4.759    u_fsm/vga_r_OBUF[3]_inst_i_195_n_0
                          CARRY4 (Prop_carry4_S[1]_O[2])
                                                       0.578     5.337 r  u_fsm/vga_r_OBUF[3]_inst_i_141/O[2]
-                         net (fo=7, unplaced)         0.979     6.316    u_hud/rem1000_out[3]
-                         LUT5 (Prop_lut5_I0_O)        0.301     6.617 r  vga_r_OBUF[3]_inst_i_149/O
-                         net (fo=4, unplaced)         0.756     7.373    u_fsm/vga_r_OBUF[3]_inst_i_155
-                         LUT6 (Prop_lut6_I0_O)        0.124     7.497 r  u_fsm/vga_r_OBUF[3]_inst_i_143/O
-                         net (fo=4, unplaced)         0.473     7.970    u_fsm/score_reg[4]_0
-                         LUT6 (Prop_lut6_I3_O)        0.124     8.094 r  u_fsm/vga_r_OBUF[3]_inst_i_73/O
-                         net (fo=16, unplaced)        0.503     8.597    u_vga/vga_r_OBUF[3]_inst_i_15_0
-                         LUT6 (Prop_lut6_I0_O)        0.124     8.721 r  u_vga/vga_r_OBUF[3]_inst_i_68/O
-                         net (fo=4, unplaced)         0.756     9.477    u_vga/vga_r_OBUF[3]_inst_i_68_n_0
-                         LUT4 (Prop_lut4_I1_O)        0.124     9.601 r  u_vga/vga_r_OBUF[3]_inst_i_27/O
-                         net (fo=1, unplaced)         0.732    10.333    u_vga/vga_r_OBUF[3]_inst_i_27_n_0
-                         LUT5 (Prop_lut5_I2_O)        0.148    10.481 r  u_vga/vga_r_OBUF[3]_inst_i_11/O
-                         net (fo=1, unplaced)         0.941    11.422    u_vga/vga_r_OBUF[3]_inst_i_11_n_0
-                         LUT6 (Prop_lut6_I0_O)        0.124    11.546 r  u_vga/vga_r_OBUF[3]_inst_i_4/O
-                         net (fo=9, unplaced)         0.460    12.006    u_vga/vga_r_OBUF[3]_inst_i_4_n_0
-                         LUT6 (Prop_lut6_I1_O)        0.124    12.130 r  u_vga/vga_g_OBUF[3]_inst_i_1/O
-                         net (fo=1, unplaced)         0.803    12.933    vga_g_OBUF[3]
-    A6                   OBUF (Prop_obuf_I_O)         3.546    16.479 r  vga_g_OBUF[3]_inst/O
-                         net (fo=0)                   0.000    16.479    vga_g[3]
+                         net (fo=7, unplaced)         0.979     6.316    u_fsm/rem1000_out[2]
+                         LUT5 (Prop_lut5_I0_O)        0.327     6.643 r  u_fsm/vga_r_OBUF[3]_inst_i_148/O
+                         net (fo=5, unplaced)         0.760     7.403    u_fsm/score_reg[4]_3
+                         LUT6 (Prop_lut6_I2_O)        0.124     7.527 r  u_fsm/vga_r_OBUF[3]_inst_i_197/O
+                         net (fo=1, unplaced)         0.732     8.259    u_vga/vga_r_OBUF[3]_inst_i_102_0
+                         LUT6 (Prop_lut6_I3_O)        0.124     8.383 f  u_vga/vga_r_OBUF[3]_inst_i_150/O
+                         net (fo=1, unplaced)         0.732     9.115    u_vga/vga_r_OBUF[3]_inst_i_150_n_0
+                         LUT6 (Prop_lut6_I0_O)        0.124     9.239 f  u_vga/vga_r_OBUF[3]_inst_i_102/O
+                         net (fo=1, unplaced)         0.732     9.971    u_vga/vga_r_OBUF[3]_inst_i_102_n_0
+                         LUT6 (Prop_lut6_I0_O)        0.124    10.095 f  u_vga/vga_r_OBUF[3]_inst_i_46/O
+                         net (fo=1, unplaced)         0.732    10.827    u_vga/vga_r_OBUF[3]_inst_i_46_n_0
+                         LUT6 (Prop_lut6_I0_O)        0.124    10.951 f  u_vga/vga_r_OBUF[3]_inst_i_15/O
+                         net (fo=1, unplaced)         0.449    11.400    u_vga/vga_r_OBUF[3]_inst_i_15_n_0
+                         LUT6 (Prop_lut6_I4_O)        0.124    11.524 r  u_vga/vga_r_OBUF[3]_inst_i_4/O
+                         net (fo=9, unplaced)         0.460    11.984    u_vga/vga_r_OBUF[3]_inst_i_4_n_0
+                         LUT6 (Prop_lut6_I1_O)        0.124    12.108 r  u_vga/vga_g_OBUF[3]_inst_i_1/O
+                         net (fo=1, unplaced)         0.803    12.911    vga_g_OBUF[3]
+    A6                   OBUF (Prop_obuf_I_O)         3.546    16.457 r  vga_g_OBUF[3]_inst/O
+                         net (fo=0)                   0.000    16.457    vga_g[3]
     A6                                                                r  vga_g[3] (OUT)
   -------------------------------------------------------------------    -------------------
 
@@ -1732,8 +1732,8 @@ Slack:                    inf
                             (output port)
   Path Group:             (none)
   Path Type:              Max at Slow Process Corner
-  Data Path Delay:        13.514ns  (logic 6.090ns (45.066%)  route 7.424ns (54.934%))
-  Logic Levels:           11  (CARRY4=1 LUT4=1 LUT5=2 LUT6=6 OBUF=1)
+  Data Path Delay:        13.492ns  (logic 6.092ns (45.154%)  route 7.400ns (54.846%))
+  Logic Levels:           11  (CARRY4=1 LUT5=1 LUT6=8 OBUF=1)
   Clock Uncertainty:      0.025ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
     Total System Jitter     (TSJ):    0.050ns
     Total Input Jitter      (TIJ):    0.000ns
@@ -1749,34 +1749,34 @@ Slack:                    inf
     E3                   IBUF (Prop_ibuf_I_O)         1.482     1.482 r  clk_IBUF_inst/O
                          net (fo=1, unplaced)         0.803     2.285    clk_IBUF
                          BUFG (Prop_bufg_I_O)         0.096     2.381 r  clk_IBUF_BUFG_inst/O
-                         net (fo=803, unplaced)       0.584     2.965    u_fsm/clk_IBUF_BUFG
+                         net (fo=839, unplaced)       0.584     2.965    u_fsm/clk_IBUF_BUFG
                          FDRE                                         r  u_fsm/score_reg[7]/C
   -------------------------------------------------------------------    -------------------
                          FDRE (Prop_fdre_C_Q)         0.478     3.443 r  u_fsm/score_reg[7]/Q
-                         net (fo=17, unplaced)        1.021     4.464    u_fsm/led_OBUF[7]
+                         net (fo=17, unplaced)        1.021     4.464    u_fsm/FSM_onehot_state_reg[2]_0[7]
                          LUT6 (Prop_lut6_I0_O)        0.295     4.759 r  u_fsm/vga_r_OBUF[3]_inst_i_195/O
                          net (fo=1, unplaced)         0.000     4.759    u_fsm/vga_r_OBUF[3]_inst_i_195_n_0
                          CARRY4 (Prop_carry4_S[1]_O[2])
                                                       0.578     5.337 r  u_fsm/vga_r_OBUF[3]_inst_i_141/O[2]
-                         net (fo=7, unplaced)         0.979     6.316    u_hud/rem1000_out[3]
-                         LUT5 (Prop_lut5_I0_O)        0.301     6.617 r  vga_r_OBUF[3]_inst_i_149/O
-                         net (fo=4, unplaced)         0.756     7.373    u_fsm/vga_r_OBUF[3]_inst_i_155
-                         LUT6 (Prop_lut6_I0_O)        0.124     7.497 r  u_fsm/vga_r_OBUF[3]_inst_i_143/O
-                         net (fo=4, unplaced)         0.473     7.970    u_fsm/score_reg[4]_0
-                         LUT6 (Prop_lut6_I3_O)        0.124     8.094 r  u_fsm/vga_r_OBUF[3]_inst_i_73/O
-                         net (fo=16, unplaced)        0.503     8.597    u_vga/vga_r_OBUF[3]_inst_i_15_0
-                         LUT6 (Prop_lut6_I0_O)        0.124     8.721 r  u_vga/vga_r_OBUF[3]_inst_i_68/O
-                         net (fo=4, unplaced)         0.756     9.477    u_vga/vga_r_OBUF[3]_inst_i_68_n_0
-                         LUT4 (Prop_lut4_I1_O)        0.124     9.601 r  u_vga/vga_r_OBUF[3]_inst_i_27/O
-                         net (fo=1, unplaced)         0.732    10.333    u_vga/vga_r_OBUF[3]_inst_i_27_n_0
-                         LUT5 (Prop_lut5_I2_O)        0.148    10.481 r  u_vga/vga_r_OBUF[3]_inst_i_11/O
-                         net (fo=1, unplaced)         0.941    11.422    u_vga/vga_r_OBUF[3]_inst_i_11_n_0
-                         LUT6 (Prop_lut6_I0_O)        0.124    11.546 r  u_vga/vga_r_OBUF[3]_inst_i_4/O
-                         net (fo=9, unplaced)         0.460    12.006    u_vga/vga_r_OBUF[3]_inst_i_4_n_0
-                         LUT6 (Prop_lut6_I1_O)        0.124    12.130 r  u_vga/vga_g_OBUF[2]_inst_i_1/O
-                         net (fo=1, unplaced)         0.803    12.933    vga_g_OBUF[2]
-    B6                   OBUF (Prop_obuf_I_O)         3.546    16.479 r  vga_g_OBUF[2]_inst/O
-                         net (fo=0)                   0.000    16.479    vga_g[2]
+                         net (fo=7, unplaced)         0.979     6.316    u_fsm/rem1000_out[2]
+                         LUT5 (Prop_lut5_I0_O)        0.327     6.643 r  u_fsm/vga_r_OBUF[3]_inst_i_148/O
+                         net (fo=5, unplaced)         0.760     7.403    u_fsm/score_reg[4]_3
+                         LUT6 (Prop_lut6_I2_O)        0.124     7.527 r  u_fsm/vga_r_OBUF[3]_inst_i_197/O
+                         net (fo=1, unplaced)         0.732     8.259    u_vga/vga_r_OBUF[3]_inst_i_102_0
+                         LUT6 (Prop_lut6_I3_O)        0.124     8.383 f  u_vga/vga_r_OBUF[3]_inst_i_150/O
+                         net (fo=1, unplaced)         0.732     9.115    u_vga/vga_r_OBUF[3]_inst_i_150_n_0
+                         LUT6 (Prop_lut6_I0_O)        0.124     9.239 f  u_vga/vga_r_OBUF[3]_inst_i_102/O
+                         net (fo=1, unplaced)         0.732     9.971    u_vga/vga_r_OBUF[3]_inst_i_102_n_0
+                         LUT6 (Prop_lut6_I0_O)        0.124    10.095 f  u_vga/vga_r_OBUF[3]_inst_i_46/O
+                         net (fo=1, unplaced)         0.732    10.827    u_vga/vga_r_OBUF[3]_inst_i_46_n_0
+                         LUT6 (Prop_lut6_I0_O)        0.124    10.951 f  u_vga/vga_r_OBUF[3]_inst_i_15/O
+                         net (fo=1, unplaced)         0.449    11.400    u_vga/vga_r_OBUF[3]_inst_i_15_n_0
+                         LUT6 (Prop_lut6_I4_O)        0.124    11.524 r  u_vga/vga_r_OBUF[3]_inst_i_4/O
+                         net (fo=9, unplaced)         0.460    11.984    u_vga/vga_r_OBUF[3]_inst_i_4_n_0
+                         LUT6 (Prop_lut6_I1_O)        0.124    12.108 r  u_vga/vga_g_OBUF[2]_inst_i_1/O
+                         net (fo=1, unplaced)         0.803    12.911    vga_g_OBUF[2]
+    B6                   OBUF (Prop_obuf_I_O)         3.546    16.457 r  vga_g_OBUF[2]_inst/O
+                         net (fo=0)                   0.000    16.457    vga_g[2]
     B6                                                                r  vga_g[2] (OUT)
   -------------------------------------------------------------------    -------------------
 
@@ -1787,8 +1787,8 @@ Slack:                    inf
                             (output port)
   Path Group:             (none)
   Path Type:              Max at Slow Process Corner
-  Data Path Delay:        13.491ns  (logic 6.067ns (44.973%)  route 7.424ns (55.027%))
-  Logic Levels:           11  (CARRY4=1 LUT4=1 LUT5=2 LUT6=6 OBUF=1)
+  Data Path Delay:        13.469ns  (logic 6.069ns (45.061%)  route 7.400ns (54.939%))
+  Logic Levels:           11  (CARRY4=1 LUT5=1 LUT6=8 OBUF=1)
   Clock Uncertainty:      0.025ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
     Total System Jitter     (TSJ):    0.050ns
     Total Input Jitter      (TIJ):    0.000ns
@@ -1804,34 +1804,34 @@ Slack:                    inf
     E3                   IBUF (Prop_ibuf_I_O)         1.482     1.482 r  clk_IBUF_inst/O
                          net (fo=1, unplaced)         0.803     2.285    clk_IBUF
                          BUFG (Prop_bufg_I_O)         0.096     2.381 r  clk_IBUF_BUFG_inst/O
-                         net (fo=803, unplaced)       0.584     2.965    u_fsm/clk_IBUF_BUFG
+                         net (fo=839, unplaced)       0.584     2.965    u_fsm/clk_IBUF_BUFG
                          FDRE                                         r  u_fsm/score_reg[7]/C
   -------------------------------------------------------------------    -------------------
                          FDRE (Prop_fdre_C_Q)         0.478     3.443 r  u_fsm/score_reg[7]/Q
-                         net (fo=17, unplaced)        1.021     4.464    u_fsm/led_OBUF[7]
+                         net (fo=17, unplaced)        1.021     4.464    u_fsm/FSM_onehot_state_reg[2]_0[7]
                          LUT6 (Prop_lut6_I0_O)        0.295     4.759 r  u_fsm/vga_r_OBUF[3]_inst_i_195/O
                          net (fo=1, unplaced)         0.000     4.759    u_fsm/vga_r_OBUF[3]_inst_i_195_n_0
                          CARRY4 (Prop_carry4_S[1]_O[2])
                                                       0.578     5.337 r  u_fsm/vga_r_OBUF[3]_inst_i_141/O[2]
-                         net (fo=7, unplaced)         0.979     6.316    u_hud/rem1000_out[3]
-                         LUT5 (Prop_lut5_I0_O)        0.301     6.617 r  vga_r_OBUF[3]_inst_i_149/O
-                         net (fo=4, unplaced)         0.756     7.373    u_fsm/vga_r_OBUF[3]_inst_i_155
-                         LUT6 (Prop_lut6_I0_O)        0.124     7.497 r  u_fsm/vga_r_OBUF[3]_inst_i_143/O
-                         net (fo=4, unplaced)         0.473     7.970    u_fsm/score_reg[4]_0
-                         LUT6 (Prop_lut6_I3_O)        0.124     8.094 r  u_fsm/vga_r_OBUF[3]_inst_i_73/O
-                         net (fo=16, unplaced)        0.503     8.597    u_vga/vga_r_OBUF[3]_inst_i_15_0
-                         LUT6 (Prop_lut6_I0_O)        0.124     8.721 r  u_vga/vga_r_OBUF[3]_inst_i_68/O
-                         net (fo=4, unplaced)         0.756     9.477    u_vga/vga_r_OBUF[3]_inst_i_68_n_0
-                         LUT4 (Prop_lut4_I1_O)        0.124     9.601 r  u_vga/vga_r_OBUF[3]_inst_i_27/O
-                         net (fo=1, unplaced)         0.732    10.333    u_vga/vga_r_OBUF[3]_inst_i_27_n_0
-                         LUT5 (Prop_lut5_I2_O)        0.148    10.481 r  u_vga/vga_r_OBUF[3]_inst_i_11/O
-                         net (fo=1, unplaced)         0.941    11.422    u_vga/vga_r_OBUF[3]_inst_i_11_n_0
-                         LUT6 (Prop_lut6_I0_O)        0.124    11.546 r  u_vga/vga_r_OBUF[3]_inst_i_4/O
-                         net (fo=9, unplaced)         0.460    12.006    u_vga/vga_r_OBUF[3]_inst_i_4_n_0
-                         LUT6 (Prop_lut6_I1_O)        0.124    12.130 r  u_vga/vga_b_OBUF[2]_inst_i_1/O
-                         net (fo=1, unplaced)         0.803    12.933    vga_b_OBUF[2]
-    D7                   OBUF (Prop_obuf_I_O)         3.523    16.456 r  vga_b_OBUF[2]_inst/O
-                         net (fo=0)                   0.000    16.456    vga_b[2]
+                         net (fo=7, unplaced)         0.979     6.316    u_fsm/rem1000_out[2]
+                         LUT5 (Prop_lut5_I0_O)        0.327     6.643 r  u_fsm/vga_r_OBUF[3]_inst_i_148/O
+                         net (fo=5, unplaced)         0.760     7.403    u_fsm/score_reg[4]_3
+                         LUT6 (Prop_lut6_I2_O)        0.124     7.527 r  u_fsm/vga_r_OBUF[3]_inst_i_197/O
+                         net (fo=1, unplaced)         0.732     8.259    u_vga/vga_r_OBUF[3]_inst_i_102_0
+                         LUT6 (Prop_lut6_I3_O)        0.124     8.383 f  u_vga/vga_r_OBUF[3]_inst_i_150/O
+                         net (fo=1, unplaced)         0.732     9.115    u_vga/vga_r_OBUF[3]_inst_i_150_n_0
+                         LUT6 (Prop_lut6_I0_O)        0.124     9.239 f  u_vga/vga_r_OBUF[3]_inst_i_102/O
+                         net (fo=1, unplaced)         0.732     9.971    u_vga/vga_r_OBUF[3]_inst_i_102_n_0
+                         LUT6 (Prop_lut6_I0_O)        0.124    10.095 f  u_vga/vga_r_OBUF[3]_inst_i_46/O
+                         net (fo=1, unplaced)         0.732    10.827    u_vga/vga_r_OBUF[3]_inst_i_46_n_0
+                         LUT6 (Prop_lut6_I0_O)        0.124    10.951 f  u_vga/vga_r_OBUF[3]_inst_i_15/O
+                         net (fo=1, unplaced)         0.449    11.400    u_vga/vga_r_OBUF[3]_inst_i_15_n_0
+                         LUT6 (Prop_lut6_I4_O)        0.124    11.524 r  u_vga/vga_r_OBUF[3]_inst_i_4/O
+                         net (fo=9, unplaced)         0.460    11.984    u_vga/vga_r_OBUF[3]_inst_i_4_n_0
+                         LUT6 (Prop_lut6_I1_O)        0.124    12.108 r  u_vga/vga_b_OBUF[2]_inst_i_1/O
+                         net (fo=1, unplaced)         0.803    12.911    vga_b_OBUF[2]
+    D7                   OBUF (Prop_obuf_I_O)         3.523    16.434 r  vga_b_OBUF[2]_inst/O
+                         net (fo=0)                   0.000    16.434    vga_b[2]
     D7                                                                r  vga_b[2] (OUT)
   -------------------------------------------------------------------    -------------------
 
@@ -1859,7 +1859,7 @@ Slack:                    inf
     E3                   IBUF (Prop_ibuf_I_O)         1.482     1.482 r  clk_IBUF_inst/O
                          net (fo=1, unplaced)         0.803     2.285    clk_IBUF
                          BUFG (Prop_bufg_I_O)         0.096     2.381 r  clk_IBUF_BUFG_inst/O
-                         net (fo=803, unplaced)       0.584     2.965    clk_IBUF_BUFG
+                         net (fo=839, unplaced)       0.584     2.965    clk_IBUF_BUFG
                          RAMB36E1                                     r  canvas_mem_reg_2_8/CLKBWRCLK
   -------------------------------------------------------------------    -------------------
                          RAMB36E1 (Prop_ramb36e1_CLKBWRCLK_CASCADEOUTB)

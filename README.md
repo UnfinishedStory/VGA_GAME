@@ -15,8 +15,8 @@
 | RTL 回归（Icarus Verilog 12） | **5/5 PASS** |
 | Python 素材工具链测试 | **8/8 OK** |
 | Vivado 2019.1 综合 + 实现 + 写比特流 | **成功**，`synth_design Complete!` / `write_bitstream Complete!` |
-| 100 MHz 建立/保持时间 | **WNS +0.361 ns / WHS +0.075 ns**，TNS=THS=0 |
-| 资源占用 | LUT 1244（1.96%）、FF 669（0.53%）、BRAM Tile **70/135（51.85%）**、DSP 0 |
+| 100 MHz 建立/保持时间 | **WNS +0.446 ns / WHS +0.120 ns**，TNS=THS=0 |
+| 资源占用 | LUT 1258（1.98%）、FF 705（0.56%）、BRAM Tile **70/135（51.85%）**、DSP 0 |
 | DRC | **0 violations** |
 | 已附带比特流 | [`artifacts/vga_game.bit`](artifacts/vga_game.bit)（3,825,893 bytes，SHA-256 见 [`SHA256SUMS.txt`](artifacts/SHA256SUMS.txt)） |
 | 实体板卡验证 | **尚未执行**（本机未操作实体开发板）；仿真的顶层图像/时序、真实 Vivado 布局布线与比特流生成均已完成 |
@@ -59,12 +59,16 @@
 
 板载按键与键盘可以同时使用，两路输入在顶层按位 OR 合并。方向键按住为连续电平，开火、开始、暂停为单拍事件。
 
+> 现场排查：先看屏幕是否出现 `SCORE 000` 与 `PRESS BTNU OR ENTER`（确认已烧录新版比特流）；A/D 只在 `PLAYING` 状态生效，START 状态先按 BTNU/Enter。按住 A 或 D 时看 **LED8/LED9**：不亮说明板载 USB HID 桥没有把该键扫描码送到 FPGA（检查键盘是否插在 `USB HOST` J5）；**LED10** 在收到任意有效 PS/2 帧后会亮约 150 ms，可作为“有没有收到键盘数据”的直接指示。LED8/LED9 亮但飞船不动时，再检查是否处于暂停（LED11）或 GAME_OVER。
+
 ### LED 显示
 
 | LED | 含义 |
 |---|---|
 | `LED[7:0]` | 当前分数，二进制（LED0 为最低位，如 5 分 = LED2+LED0 亮）；到 255 饱和 |
-| `LED[8..10]` | 恒为 0 |
+| `LED[8]` | 键盘方向诊断：按住 A/← 时亮（解码后的 `left_level`） |
+| `LED[9]` | 键盘方向诊断：按住 D/→ 时亮（解码后的 `right_level`） |
+| `LED[10]` | 键盘活动：收到任意有效 PS/2 帧后亮约 150 ms |
 | `LED[11]` | 暂停指示（PLAYING 且暂停时为 1） |
 | `LED[12]` | **render_overrun** 自检：画布未在消隐期内完成时置 1 并粘滞到复位；正常应始终熄灭 |
 | `LED[13]` | START / 等待开始 |
@@ -184,7 +188,7 @@ COE 像素字为 **RGBA4440**：`alpha[15], R[14:11], G[10:7], B[6:3], 低位[2:
 | [`rtl/canvas_writer.v`](rtl/canvas_writer.v) | 四 pass 合成 FSM、同步流水线、owner mask、逐像素碰撞、命中锁存 |
 | [`rtl/space_shooter_fsm.v`](rtl/space_shooter_fsm.v) | 对象寄存器与游戏 FSM、LFSR、生成/冷却/计分/结束/重开 |
 | [`rtl/key_debounce.v`](rtl/key_debounce.v) | 两级同步 + 计数消抖 + level/press/release_pulse |
-| [`rtl/ps2_keyboard.v`](rtl/ps2_keyboard.v) | PS/2 同步采样（奇校验与停止位）、Set-2 make/break 与 E0 扩展码解码；输出方向电平及开火/开始/暂停单拍事件 |
+| [`rtl/ps2_keyboard.v`](rtl/ps2_keyboard.v) | PS/2 同步采样 + 约 320 ns 去抖滤波、11-bit 帧接收（与 Digilent 参考一致不因奇偶/停止位拒收整帧）、Set-2 make/break 与 E0 扩展码解码；输出方向电平、动作单拍与 LED 活动指示 |
 | [`rtl/hud_overlay.v`](rtl/hud_overlay.v) | 纯组合屏幕空间 HUD：顶部 `SCORE nnn`，START/GAME_OVER/PAUSED 居中提示；不修改画布 |
 | [`rtl/obj_rom_player.v`](rtl/obj_rom_player.v) | 玩家 ROM，2048×16，1 拍同步读，由 COE 生成 |
 | [`rtl/obj_rom_enemy.v`](rtl/obj_rom_enemy.v) | 敌人 ROM，2048×16 |
@@ -233,7 +237,7 @@ XC7A100T 有 135 个 36 Kb Block RAM Tile，本设计占 **70 个（51.85%）**�
 
 - 所有 RTL 测试为自检式，不是只看波形：VGA 的 692,640 个像素时隙逐拍对比；writer 用独立黄金模型检查全部 120,000 个像素和 mask；FSM 检查首生/次生 tick、冷却边界、弹池满、重复 owner 计分、GAME_OVER/重开。
 - 顶层集成测试只加速 tick/消抖参数，保留真实 VGA 时序、真实 400×300 画布和真实 ROM；覆盖从按键→bullet→真实像素碰撞→分数→真实玩家碰撞→GAME_OVER→重开，以及 BTNC 暂停/键盘 P 恢复、Enter 重开、A/右方向键/Space 键盘控制、HUD 叠加。详见 [验证记录](docs/verification.md)。
-- 最终 Vivado 默认参数为准确 part `xc7a100tcsg324-1`：100 MHz 建立 WNS **+0.361 ns**、保持 WHS **+0.075 ns**，TNS/THS 均 0，DRC 0 违规。完整报告在 [`reports/`](reports/)。当前比特流已包含暂停/HUD/外接键盘改动。
+- 最终 Vivado 默认参数为准确 part `xc7a100tcsg324-1`：100 MHz 建立 WNS **+0.446 ns**、保持 WHS **+0.120 ns**，TNS/THS 均 0，DRC 0 违规。完整报告在 [`reports/`](reports/)。当前比特流已包含暂停/HUD/外接键盘改动及 PS/2 输入滤波/LED 诊断。
 - **未做实体上板测试**：本机没有操作真实 Nexys A7 的显示器/按键；比特流由 Vivado 实际写出，可直接烧录验证。若上板遇到现象，请把 LED/屏幕具体表现告诉我。
 
 ## 常见问题

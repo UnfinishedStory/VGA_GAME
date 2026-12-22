@@ -195,13 +195,13 @@ bullet_hit[j]= bullet_pixel.alpha & mask.valid    (对子弹 j 的任意不透�
 ## 7. 复位、按键与 LED
 
 - `cpu_resetn`（板上丝印 `CPU_RESETN`）低有效，经两级同步器产生全设计同步高有效复位。按键均经 `key_debounce` 两级同步 + 10 ms 计数消抖；输出 `level`、`press`、`release_pulse`，其中 `release_pulse` 避免使用 Verilog 关键字命名。`BTNC` 是独立暂停键，`BTNU` 保持开始/重开。
-- `LED[7:0]` 二进制分数，`LED[8..10]=0`，`LED[11]` 为暂停指示，`LED[12]` 为粘滞的 `render_overrun` 自检（正常应熄灭），`LED[13]=START`、`LED[14]=PLAYING`、`LED[15]=GAME_OVER`。
+- `LED[7:0]` 二进制分数；`LED[8]/[9]` 镜像键盘解码后的左/右方向电平，`LED[10]` 为键盘任意有效帧触发、约 150 ms 的活动灯；`LED[11]` 为暂停指示，`LED[12]` 为粘滞的 `render_overrun` 自检（正常应熄灭），`LED[13]=START`、`LED[14]=PLAYING`、`LED[15]=GAME_OVER`。
 
 ### 7.1 暂停、屏幕 HUD 与外接键盘
 
 - **暂停**：顶层 `paused` 只允许在 `ST_PLAYING` 时置位。`BTNC` 消抖后的 `press` 或键盘 `P/Esc` 的单拍脉冲先写入 `pause_pending`，在调度器 `SCH_IDLE` 才真正翻转 `paused`；因此已经开始的渲染一定先完成。暂停期间不启动 writer、不累加 `pending_ticks`、不产生 `game_step`；再按一次清除 `paused`，从当前 frozen 画面继续，不补跑暂停期间的 tick。
 - **屏幕 HUD**：`hud_overlay.v` 是 VGA 驱动后的组合叠加层，输入为与 `active_video`/`canvas_rdata` 同拍对齐的 `screen_x`/`screen_y`、`game_state`、`paused`、`score`。顶部显示 `SCORE nnn`；START/GAME_OVER/PAUSED 时显示英文提示。它不写 `canvas_mem`/mask，也不占场消隐写入预算。
-- **外接 USB 键盘**：键盘插在 Nexys A7 的 `USB HOST`（J5）；板载 USB HID host 把报告转成 PS/2 Set 2，`PS2_CLK=F4`、`PS2_DATA=B2` 进 FPGA。`ps2_keyboard.v` 用 100 MHz 时钟同步两线、下降沿采样 11-bit 帧（起始位、8 数据、奇校验、停止位），再解码 Set-2 make/break 与 `E0` 扩展码。输出 `left_level/right_level` 与 `fire_press/start_press/pause_press` 单拍事件，顶层与板载按键 OR 合并。键位：`A/D` 或 `←/→` 移动，`Space/J` 开火，`Enter` 开始/重开，`P/Esc` 暂停。
+- **外接 USB 键盘**：键盘插在 Nexys A7 的 `USB HOST`（J5）；板载 USB HID host 把报告转成 PS/2 Set 2，`PS2_CLK=F4`、`PS2_DATA=B2` 进 FPGA。`ps2_keyboard.v` 用 100 MHz 时钟同步两线，并做约 320 ns 数字去抖滤波（等同于 Digilent 参考设计的 debouncer，避免把一次边沿的抖动计成多次时钟）；之后在下降沿采样 11-bit 帧。为兼容板载 USB-HID 桥，11 位都按时钟推入但不校验收发方向/奇偶位（Digilent 原版 `PS2Receiver` 同样不校验），第 11 个时钟后直接提交 8-bit 扫描码。随后解码 Set-2 make/break 与 `E0` 扩展码。输出 `left_level/right_level`、`fire_press/start_press/pause_press` 单拍与 LED10 活动指示，顶层与板载按键 OR 合并。`LED[8]/[9]` 直接镜像解码后的左/右方向电平，`LED[10]` 在收到任意帧后亮约 150 ms，便于现场判断是输入端没收到还是游戏逻辑问题。键位：`A/D` 或 `←/→` 移动，`Space/J` 开火，`Enter` 开始/重开，`P/Esc` 暂停。
 
 ## 8. 资源映射（Vivado 2019.1，XC7A100T-1CSG324C）
 
@@ -217,6 +217,6 @@ bullet_hit[j]= bullet_pixel.alpha & mask.valid    (对子弹 j 的任意不透�
 | `u_rom_bullet` | 512×16 | 1 RAMB18 |
 | 合计 | — | **69 RAMB36 + 2 RAMB18 = 70/135 Block RAM Tile（51.85%）** |
 
-四块 ROM 的 `rom_style="block"` 被 Vivado 采纳，全部映射到 Block RAM。加入暂停、HUD 和键盘解码后其余逻辑为 1244 LUT、669 FF、0 DSP；BRAM 仍为 70/135；精确结果见 `reports/post_impl_utilization.rpt` 和 `reports/post_impl_timing.rpt`。
+四块 ROM 的 `rom_style="block"` 被 Vivado 采纳，全部映射到 Block RAM。加入暂停、HUD、键盘解码及 PS/2 滤波/诊断后其余逻辑为 1258 LUT、705 FF、0 DSP；BRAM 仍为 70/135；精确结果见 `reports/post_impl_utilization.rpt` 和 `reports/post_impl_timing.rpt`。
 
 该设计在 XC7A100T 上有约 48% 的 BRAM 余量，默认参数无需降配。若移植到更小器件，优先方案见 [Vivado 指南的降配表](vivado_guide.md#5-资源余量与降配方案)。

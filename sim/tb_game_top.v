@@ -271,6 +271,8 @@ module tb_game_top;
         wait_clocks(10);
         check(dut.u_keyboard.right_level === 1'b1,
               "extended Right arrow make sets right_level");
+        check(led[9] === 1'b1 && led[10] === 1'b1,
+              "LED9/10 show keyboard Right arrow and activity");
         ps2_byte(8'hE0);
         ps2_byte(8'hF0);
         ps2_byte(8'h74);
@@ -282,11 +284,13 @@ module tb_game_top;
         @(negedge clk); #1;
         check(dut.u_keyboard.left_level === 1'b1,
               "keyboard A make holds left_level");
+        check(led[8] === 1'b1, "LED8 shows keyboard A level");
         ps2_byte(8'hF0);
         ps2_byte(8'h1C);
         wait_clocks(10);
         check(dut.u_keyboard.left_level === 1'b0,
               "keyboard A break clears left_level");
+        check(led[8] === 1'b0, "LED8 clears after keyboard A release");
         ps2_byte(8'h29);
         ps2_byte(8'hF0);
         ps2_byte(8'h29);
