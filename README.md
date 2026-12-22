@@ -181,6 +181,8 @@ COE 像素字为 **RGBA4440**：`alpha[15], R[14:11], G[10:7], B[6:3], 低位[2:
 | [`docs/`](docs/) | 架构、Vivado/IP/上板指南、验证记录、图片 |
 | [`docs/VGA_GAME_原理与展示_详细版.pptx`](docs/VGA_GAME_原理与展示_详细版.pptx) | **44 页详细讲解 PPT（16:9，可编辑）**：VGA 时序、三层架构、四遍合成、像素级碰撞、帧调度、游戏规则、验证与 Vivado 实测；每页含讲者备注 |
 | [`docs/VGA_GAME_原理与展示_详细版_预览.pdf`](docs/VGA_GAME_原理与展示_详细版_预览.pdf) | 与 PPT 同版式源的 44 页快速预览（方便手机/无 PowerPoint 环境查看；正式编辑请用 PPTX） |
+| [`docs/VGA_GAME_课程汇报_简洁版.pptx`](docs/VGA_GAME_课程汇报_简洁版.pptx) | **15 页教师汇报版（16:9，可编辑）**：课程任务、总体方案、关键原理、验证与实现、问题改进与下一步计划；语言正式、每页含讲者备注，封面临时留了姓名/教师填写栏 |
+| [`docs/VGA_GAME_课程汇报_简洁版_预览.pdf`](docs/VGA_GAME_课程汇报_简洁版_预览.pdf) | 与简洁版 PPT 同版式源的 15 页快速预览（非 PowerPoint 导出） |
 
 ## Vivado IP 核要点
 
