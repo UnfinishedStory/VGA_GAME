@@ -94,20 +94,20 @@ Vivado 2019.1 在 speed grade -1、100 MHz 时钟下的最终结果为：
 
 | 指标 | 结果 |
 |---|---:|
-| WNS（建立） | **+0.334 ns**（MET） |
+| WNS（建立） | **+0.361 ns**（MET） |
 | TNS | 0.000 ns，0 failing endpoints |
-| WHS（保持） | **+0.128 ns**（MET） |
+| WHS（保持） | **+0.075 ns**（MET） |
 | THS | 0.000 ns |
-| LUT | 917（约 1.45%） |
-| FF | 589（约 0.46%） |
+| LUT | 1244（约 1.96%） |
+| FF | 669（约 0.53%） |
 | Block RAM Tile | 70 / 135（51.85%） |
 | DSP | 0 |
 | DRC violations | 0 |
 
-以上数值来自加入 mask 读地址隔离后的最终一轮构建；`docs/verification.md` 另存有复现记录。`report_methodology` 只余两类非阻塞提示：
+以上数值来自加入暂停/HUD/外接键盘后的最新一轮构建；`docs/verification.md` 另存有复现记录。`report_methodology` 只余两类非阻塞提示：
 
 - `SYNTH-6`：某些 BRAM 未合并可选输出寄存器，提示可通过额外寄存器改善 BRAM 时序，不是错误，也不影响功能。
-- `TIMING-18`：30 个 VGA/LED 输出端口没有设置外部输出延迟。它们接的是电阻网络 VGA DAC/LED，不是同步接收器，故有意不设板外时序；5 个异步按键/复位输入端已加 `set_false_path`，在 RTL 内两级同步/消抖。
+- `TIMING-18`：VGA/LED 输出端口没有设置外部输出延迟。它们接的是电阻网络 VGA DAC/LED，不是同步接收器，故有意不设板外时序；复位、5 个异步按键以及 `PS2_CLK`/`PS2_DATA` 共 8 个异步输入端已加 `set_false_path`，在 RTL 内两级同步/消抖。
 
 ## 5. 资源余量与降配方案
 
@@ -138,13 +138,19 @@ Vivado 2019.1 在 speed grade -1、100 MHz 时钟下的最终结果为：
 | KEY1 右移 | `BTNR` / M17 | 低有效；按住连续右移 |
 | KEY2 开火 | `BTND` / P18 | 低有效；每次按下发一发（受冷却/池限制） |
 | KEY3 开始/重开 | `BTNU` / M18 | 低有效；START/GAME_OVER 时有效 |
+| 暂停/继续 | `BTNC` / N17 | 低有效；PLAYING 中按一次暂停，再按一次继续 |
+| 外接键盘 PS/2 时钟 | `PS2_CLK` / F4 | 来自板载 USB HID Host（J5），异步输入、两级同步 |
+| 外接键盘 PS/2 数据 | `PS2_DATA` / B2 | 同上 |
 | VGA R[3:0] | A3, B4, C5, A4 | RGB444 高位到低位 |
 | VGA G[3:0] | C6, A5, B6, A6 | RGB444 |
 | VGA B[3:0] | B7, C7, D7, D8 | RGB444 |
 | VGA HS / VS | B11 / B12 | 正极性，直接接 VGA 连接器 |
 | LED[7:0] | H17, K15, J13, N14, R18, V17, U17, U16 | 二进制分数 |
+| LED[11] | T16 | 暂停指示（PLAYING 且暂停时为 1） |
 | LED[13:12] | V14 / V15 | START / `render_overrun` |
 | LED[15:14] | V11 / V12 | GAME_OVER / PLAYING |
+
+> 注意：外接键盘必须插在 `USB HOST`（J5），不是 PROG/UART 口。`LED[11]` 使用板载 LED11（T16），与原有状态 LED 不冲突。
 
 模板未使用的 UART 引脚（C4=FPGA 输入 `UART_TXD_IN`，D4=FPGA 输出 `UART_RXD_OUT`）以注释形式留在 XDC 中，需要时可自行扩展。
 
@@ -162,7 +168,8 @@ set_property PROGRAM.FILE {artifacts/vga_game.bit} [get_hw_devices xc7a100t_0]
 program_hw_devices [get_hw_devices xc7a100t_0]
 ```
 
-4. 预期：显示黑屏极短时间后出现星空与底部玩家飞船；LED13（START）亮。按 `BTNU` 开始，LED14 亮；`BTNL/BTNR` 左右移动，`BTND` 发射，击中敌人后 LED[7:0] 显示二进制分数。被敌人撞到后 LED15 亮、玩家消失；再按 `BTNU` 重开、分数清零。
-5. 若想读出二进制分数：LED[7:0] 中 LED0 是最低位。例如分数 5 → LED2 与 LED0 亮。
+4. 预期：显示黑屏极短时间后出现星空、底部玩家飞船与顶部 `SCORE 000`；LED13（START）亮、屏幕中央显示 `PRESS BTNU OR ENTER`。按 `BTNU` 或 `Enter` 开始，LED14 亮；`BTNL/BTNR` 左右移动，`BTND` 或 `Space/J` 发射，击中敌人后屏幕分数加 1（同时 LED[7:0] 保留二进制分数）。被敌人撞到后 LED15 亮、玩家消失、屏幕显示 `GAME OVER`；再按 `BTNU` 或 `Enter` 重开、分数清零。
+5. 暂停：PLAYING 中按 `BTNC` 或键盘 `P/Esc`，屏幕中央显示 `PAUSED`、LED11 亮，场景冻结；再按同一键继续。若想读出二进制分数：LED[7:0] 中 LED0 是最低位。例如分数 5 → LED2 与 LED0 亮。
+6. 外接键盘：把 USB 键盘插到板上 `USB HOST`（J5）接口；板上 USB HID host 会自动枚举并把扫描码经 F4/B2 送给 FPGA，无需另外的 USB IP 或仿真器。
 
 本仓库的仿真和 Vivado 实现均已完成；实体板卡验证取决于你实际的显示器/下载线和按钮操作，交付时无法代替上板确认。若任何 VGA 同步/LED 现象与预期不同，把上板现象告诉我，我会按具体现象继续排查。

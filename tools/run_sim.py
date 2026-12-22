@@ -71,10 +71,12 @@ TESTS = [
             "rtl/vga_driver.v",
             "rtl/space_shooter_fsm.v",
             "rtl/canvas_writer.v",
+            "rtl/ps2_keyboard.v",
+            "rtl/hud_overlay.v",
             "rtl/game_top.v",
             "sim/tb_game_top.v",
         ],
-        "description": "end-to-end: black start, real buttons, real renderer collision, LEDs, game over, restart",
+        "description": "end-to-end: black start, buttons + PS/2 keyboard, pause, HUD/score, real renderer collision, LEDs, game over, restart",
     },
 ]
 

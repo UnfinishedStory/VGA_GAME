@@ -2,6 +2,6 @@ VGA_GAME Vivado build summary
 part: xc7a100tcsg324-1
 synth status: synth_design Complete!
 impl  status: write_bitstream Complete!
-WNS(ns): 0.334
-WHS(ns): 0.128
+WNS(ns): 0.361
+WHS(ns): 0.075
 bitstream: artifacts/vga_game.bit

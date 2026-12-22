@@ -7,46 +7,46 @@
       "name": "key_debounce",
       "top": "tb_key_debounce",
       "status": "PASS",
-      "seconds": 0.254,
+      "seconds": 0.103,
       "detail": "",
       "description": "synchronizer / 4-sample debounce / one-clock press and release pulses",
-      "log": "reports/sim/key_debounce.log"
+      "log": "build/sim/key_debounce.log"
     },
     {
       "name": "vga_driver",
       "top": "tb_vga_driver",
       "status": "PASS",
-      "seconds": 4.042,
+      "seconds": 4.447,
       "detail": "",
       "description": "one complete 692,640-pixel frame: sync, blanking, field marker, 2x zoom, RGB alignment",
-      "log": "reports/sim/vga_driver.log"
+      "log": "build/sim/vga_driver.log"
     },
     {
       "name": "canvas_writer",
       "top": "tb_canvas_writer",
       "status": "PASS",
-      "seconds": 10.227,
+      "seconds": 10.483,
       "detail": "",
       "description": "golden 120k-pixel composite, alpha, priority, pixel-exact collisions, worst-case timing",
-      "log": "reports/sim/canvas_writer.log"
+      "log": "build/sim/canvas_writer.log"
     },
     {
       "name": "space_shooter_fsm",
       "top": "tb_space_shooter_fsm",
       "status": "PASS",
-      "seconds": 0.111,
+      "seconds": 0.126,
       "detail": "",
       "description": "movement, clamping, firing/cooldown/pool, spawn, scoring, game over, restart",
-      "log": "reports/sim/space_shooter_fsm.log"
+      "log": "build/sim/space_shooter_fsm.log"
     },
     {
       "name": "game_top",
       "top": "tb_game_top",
       "status": "PASS",
-      "seconds": 41.935,
+      "seconds": 80.915,
       "detail": "",
-      "description": "end-to-end: black start, real buttons, real renderer collision, LEDs, game over, restart",
-      "log": "reports/sim/game_top.log"
+      "description": "end-to-end: black start, buttons + PS/2 keyboard, pause, HUD/score, real renderer collision, LEDs, game over, restart",
+      "log": "build/sim/game_top.log"
     }
   ]
 }

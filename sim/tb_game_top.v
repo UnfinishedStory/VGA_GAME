@@ -17,6 +17,8 @@ module tb_game_top;
     always #5 clk = ~clk;
     reg rst_n = 1'b0;
     reg key_left_n = 1'b1, key_right_n = 1'b1, key_fire_n = 1'b1, key_start_n = 1'b1;
+    reg key_pause_n = 1'b1;
+    reg ps2_clk = 1'b1, ps2_data = 1'b1;
     wire [3:0] vga_r, vga_g, vga_b;
     wire vga_hs, vga_vs;
     wire [15:0] led;
@@ -28,6 +30,7 @@ module tb_game_top;
         .clk(clk), .rst_n(rst_n),
         .key_left_n(key_left_n), .key_right_n(key_right_n),
         .key_fire_n(key_fire_n), .key_start_n(key_start_n),
+        .key_pause_n(key_pause_n), .ps2_clk(ps2_clk), .ps2_data(ps2_data),
         .vga_r(vga_r), .vga_g(vga_g), .vga_b(vga_b),
         .vga_hs(vga_hs), .vga_vs(vga_vs), .led(led)
     );
@@ -75,6 +78,48 @@ module tb_game_top;
         end
     endtask
 
+    task press_pause;
+        begin
+            @(negedge clk); key_pause_n = 1'b0;
+            wait_clocks(30);
+            key_pause_n = 1'b1;
+            wait_clocks(15);
+        end
+    endtask
+
+    // Bit-bang one PS/2 frame bit at a 1 MHz PS/2-like clock rate.  Data is
+    // changed while clock is high and held stable through the falling edge;
+    // the DUT synchronizes both lines to the 100 MHz clock internally.
+    task ps2_bit;
+        input value;
+        begin
+            ps2_data = value;
+            #250;
+            ps2_clk = 1'b0;
+            #500;
+            ps2_clk = 1'b1;
+            #250;
+        end
+    endtask
+
+    task ps2_byte;
+        input [7:0] b;
+        reg p;
+        integer k;
+        begin
+            p = ~^b;                 // odd parity
+            ps2_bit(1'b0);           // start
+            for (k = 0; k < 8; k = k + 1)
+                ps2_bit(b[k]);       // LSB first
+            ps2_bit(p);              // parity
+            ps2_bit(1'b1);           // stop
+            #1000;
+        end
+    endtask
+
+    reg [8:0] pause_left;
+    reg [4:0] pause_anim;
+
     // Watchdog: an uninterrupted top-level simulation should finish well inside
     // this window; a failure of the scheduler would otherwise hang forever.
     initial begin
@@ -112,6 +157,12 @@ module tb_game_top;
         check(dut.u_fsm.p_valid === 1'b1 && dut.u_fsm.b_valid[0] === 1'b0,
               "new game has player and no bullets");
 
+        // HUD overlay is active on the top status bar and bypasses canvas RGB.
+        wait (dut.vga_active === 1'b1 && dut.vga_screen_x == 10'd16 && dut.vga_screen_y == 10'd20);
+        @(negedge clk); #1;
+        check(dut.hud_active === 1'b1 && dut.vga_rgb_out == dut.hud_rgb,
+              "HUD score bar overlays the visible image");
+
         // KEY2 fires a real bullet. It is spawned by a real 60 Hz-style game_step
         // after the next render; the faster tick makes pending_ticks stay saturated.
         press_fire;
@@ -144,6 +195,37 @@ module tb_game_top;
         check(dut.canvas_mem[254*400 + 199] === 12'hBFF,
               "canvas pixel at bullet0 core is 0xBFF after render");
 
+        // -----------------------------------------------------------------
+        // Pause via BTNC, remain frozen for > one accelerated tick period,
+        // check no tick/write occurs, then resume through keyboard P.
+        // -----------------------------------------------------------------
+        wait (dut.sched_state == 2'd0 && dut.writer_busy === 1'b0);
+        @(negedge clk); #1;
+        press_pause;
+        wait (dut.paused === 1'b1);
+        @(negedge clk); #1;
+        check(dut.game_state == ST_PLAYING && led[14] === 1'b1,
+              "pause keeps the game in PLAYING");
+        check(led[11] === 1'b1, "LED11 indicates paused");
+        check(dut.u_hud.banner_mode == 2'd3, "HUD selects the PAUSED banner");
+        pause_left = dut.u_fsm.p_left;
+        pause_anim = dut.u_fsm.anim_tick;
+        wait_clocks(650_000);
+        check(dut.paused === 1'b1 && dut.sched_state == 2'd0 && dut.writer_busy === 1'b0,
+              "paused scheduler remains idle and does not write");
+        check(dut.u_fsm.p_left == pause_left && dut.u_fsm.anim_tick == pause_anim,
+              "paused game consumes no game_step");
+        check(dut.pending_ticks == 2'd0,
+              "frame_tick does not accumulate while paused");
+        // Keyboard P make/break resumes the game.
+        ps2_byte(8'h4D);
+        ps2_byte(8'hF0);
+        ps2_byte(8'h4D);
+        wait (dut.paused === 1'b0);
+        @(negedge clk); #1;
+        check(led[11] === 1'b0 && led[14] === 1'b1,
+              "keyboard P resumes PLAYING and clears the pause LED");
+
         // Inject an enemy that truly overlaps the player (enemy top=250). Let the
         // real renderer detect it and the FSM declare GAME_OVER.
         wait (dut.sched_state == 2'd0 && dut.writer_busy === 1'b0);
@@ -160,10 +242,13 @@ module tb_game_top;
         check(dut.score == 8'd1, "game over preserves the score");
         check(dut.render_overrun === 1'b0, "game-over render fits in blanking");
 
-        // Press KEY3 again during GAME_OVER: next game_step must restart cleanly.
+        // Press Enter on the USB keyboard during GAME_OVER: next game_step
+        // must restart cleanly through the external-keyboard path.
         wait (dut.sched_state == 2'd0 && dut.writer_busy === 1'b0);
         @(negedge clk); #1;
-        press_start;
+        ps2_byte(8'h5A);
+        ps2_byte(8'hF0);
+        ps2_byte(8'h5A);
         wait (dut.game_state == ST_PLAYING);
         @(negedge clk); #1;
         check(dut.score == 8'd0 && led[7:0] == 8'd0, "restart clears score");
@@ -175,11 +260,46 @@ module tb_game_top;
             check(dut.u_fsm.e_valid[i] === 1'b0, "restart clears enemies");
         for (i = 0; i < 4; i = i + 1)
             check(dut.u_fsm.b_valid[i] === 1'b0, "restart clears bullets");
+
+        // -----------------------------------------------------------------
+        // External USB keyboard (through the PS/2 host bridge):
+        // extended Right arrow level, A movement, and Space fire.
+        // -----------------------------------------------------------------
+        wait (dut.sched_state == 2'd0 && dut.writer_busy === 1'b0);
+        ps2_byte(8'hE0);
+        ps2_byte(8'h74);
+        wait_clocks(10);
+        check(dut.u_keyboard.right_level === 1'b1,
+              "extended Right arrow make sets right_level");
+        ps2_byte(8'hE0);
+        ps2_byte(8'hF0);
+        ps2_byte(8'h74);
+        wait_clocks(10);
+        check(dut.u_keyboard.right_level === 1'b0,
+              "extended Right arrow break clears right_level");
+        ps2_byte(8'h1C);  // A make
+        wait (dut.u_fsm.p_left < 9'd184);
+        @(negedge clk); #1;
+        check(dut.u_keyboard.left_level === 1'b1,
+              "keyboard A make holds left_level");
+        ps2_byte(8'hF0);
+        ps2_byte(8'h1C);
+        wait_clocks(10);
+        check(dut.u_keyboard.left_level === 1'b0,
+              "keyboard A break clears left_level");
+        ps2_byte(8'h29);
+        ps2_byte(8'hF0);
+        ps2_byte(8'h29);
+        wait (dut.u_fsm.b_valid[0] === 1'b1);
+        @(negedge clk); #1;
+        check(dut.u_fsm.b_valid[0] === 1'b1,
+              "keyboard Space fires a bullet");
+
         check(dut.render_overrun === 1'b0 && led[12] === 1'b0,
               "no render overrun occurred during the whole test");
 
         if (errors == 0)
-            $display("PASS: tb_game_top (reset/black, KEY3 start, KEY2 fire, real pixel hit/score, real player hit/game over, KEY3 restart)");
+            $display("PASS: tb_game_top (BTNU start, BTND fire, real hit/score, BTNC pause + keyboard P resume, Enter restart, HUD, A/Right-arrow/Space keyboard controls)");
         else
             $display("FAIL: tb_game_top errors=%0d", errors);
         $finish;

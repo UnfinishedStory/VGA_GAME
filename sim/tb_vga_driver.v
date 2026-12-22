@@ -25,6 +25,7 @@ module tb_vga_driver;
     wire hsync, vsync, active_video, field_active;
     wire [11:0] rgb;
     wire [16:0] canvas_raddr;
+    wire [9:0] screen_x, screen_y;
     reg  [11:0] canvas_rdata;
     reg  [11:0] mem [0:119999];
 
@@ -32,7 +33,8 @@ module tb_vga_driver;
         .clk(clk), .rst(rst), .pix_ce(pix_ce), .video_enable(1'b1),
         .hsync(hsync), .vsync(vsync), .active_video(active_video),
         .field_active(field_active), .rgb(rgb),
-        .canvas_raddr(canvas_raddr), .canvas_rdata(canvas_rdata)
+        .canvas_raddr(canvas_raddr), .canvas_rdata(canvas_rdata),
+        .screen_x(screen_x), .screen_y(screen_y)
     );
 
     // Same one-clock synchronous read behaviour as game_top.v.
@@ -98,6 +100,9 @@ module tb_vga_driver;
                 if (active_video !== exp_active) fail("active_video window mismatch");
                 if (field_active !== exp_field) fail("field_active blank-window marker mismatch");
                 if (rgb !== exp_rgb) fail("RGB mismatch (zoom/address/pipeline)");
+                if (exp_active && (screen_x !== (h_ref - H_SYNC - H_BACK) ||
+                                   screen_y !== (v_ref - V_SYNC - V_BACK)))
+                    fail("screen_x/screen_y not aligned with active video pixel");
                 if (prev_field && !exp_field) field_falls = field_falls + 1;
                 prev_field = exp_field;
                 if (exp_hs) hsync_ticks = hsync_ticks + 1;

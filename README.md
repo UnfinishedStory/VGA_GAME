@@ -15,8 +15,8 @@
 | RTL 回归（Icarus Verilog 12） | **5/5 PASS** |
 | Python 素材工具链测试 | **8/8 OK** |
 | Vivado 2019.1 综合 + 实现 + 写比特流 | **成功**，`synth_design Complete!` / `write_bitstream Complete!` |
-| 100 MHz 建立/保持时间 | **WNS +0.334 ns / WHS +0.128 ns**，TNS=THS=0 |
-| 资源占用 | LUT 917（1.45%）、FF 589（0.46%）、BRAM Tile **70/135（51.85%）**、DSP 0 |
+| 100 MHz 建立/保持时间 | **WNS +0.361 ns / WHS +0.075 ns**，TNS=THS=0 |
+| 资源占用 | LUT 1244（1.96%）、FF 669（0.53%）、BRAM Tile **70/135（51.85%）**、DSP 0 |
 | DRC | **0 violations** |
 | 已附带比特流 | [`artifacts/vga_game.bit`](artifacts/vga_game.bit)（3,825,893 bytes，SHA-256 见 [`SHA256SUMS.txt`](artifacts/SHA256SUMS.txt)） |
 | 实体板卡验证 | **尚未执行**（本机未操作实体开发板）；仿真的顶层图像/时序、真实 Vivado 布局布线与比特流生成均已完成 |
@@ -25,7 +25,13 @@
 
 ## 游戏内容与操作
 
-玩家驾驶屏幕底部的蓝色飞船，在星空中左右移动并向上发射等离子子弹；红色敌机不断从顶部随机位置生成并下降。子弹与敌人按**像素级透明轮廓**判定碰撞：命中后子弹和敌人同时消失并加 1 分。玩家飞船的任一不透明像素被敌人不透明像素覆盖即游戏结束。
+玩家驾驶屏幕底部的蓝色飞船，在星空中左右移动并向上发射等离子子弹；红色敌机不断从顶部随机位置生成并下降。子弹与敌人按**像素级透明轮廓**判定碰撞：命中后子弹和敌人同时消失并加 1 分。玩家飞船的任一不透明像素被敌人不透明像素覆盖即游戏结束。游戏支持暂停/继续，并在屏幕上直接显示分数与操作提示。
+
+### 屏幕 HUD（新增）
+
+- 顶部状态栏实时显示 `SCORE nnn`（三位十进制，来自 8-bit 分数）。
+- START、GAME_OVER、暂停时在画面中央显示提示：`STELLAR PATROL / PRESS BTNU OR ENTER`、`GAME OVER / PRESS BTNU OR ENTER`、`PAUSED / PRESS BTNC OR P`。
+- HUD 是在 VGA 输出端叠加的屏幕空间图层，不写画布，也不占用场消隐写入预算；原来的画布、碰撞与帧调度逻辑不变。
 
 ### 按键（Nexys A7 实物丝印对应）
 
@@ -35,22 +41,37 @@
 | KEY1 | **BTNR** | M17 | 按住右移，可连续移动 |
 | KEY2 | **BTND** | P18 | 按一次发射一发；7 tick 冷却 + 4 发弹池 |
 | KEY3 | **BTNU** | M18 | START 界面开始 / GAME_OVER 后重新开始 |
+| 暂停 | **BTNC** | N17 | PLAYING 中按一次暂停，再按一次继续；暂停时场景冻结 |
 | 复位 | **CPU_RESETN** | C12 | 低有效，回 START 并清空全部游戏状态与自检故障位 |
 
 > Nexys A7 板面没有印“KEY0/1/2”，它们分别对应上表的 `BTNL/BTNR/BTND`；开始键额外映射到 `BTNU`。
+
+### 外接键盘（新增）
+
+把 **USB 键盘接到 Nexys A7 的 `USB HOST`（J5）接口**。板载 USB HID Host 芯片会把键盘报告转换为 PS/2 Scan Code Set 2，经 `PS2_CLK`（F4）/`PS2_DATA`（B2）送入 FPGA；FPGA 内由 `rtl/ps2_keyboard.v` 同步采样并解码，不需要在 FPGA 内实现 USB 协议栈。
+
+| 键盘键 | 功能 |
+|---|---|
+| `A` / `D` 或 `←` / `→` | 左移 / 右移（按住生效） |
+| `Space` 或 `J` | 开火 |
+| `Enter` | 开始 / 重新开始 |
+| `P` 或 `Esc` | 暂停 / 继续 |
+
+板载按键与键盘可以同时使用，两路输入在顶层按位 OR 合并。方向键按住为连续电平，开火、开始、暂停为单拍事件。
 
 ### LED 显示
 
 | LED | 含义 |
 |---|---|
 | `LED[7:0]` | 当前分数，二进制（LED0 为最低位，如 5 分 = LED2+LED0 亮）；到 255 饱和 |
-| `LED[8..11]` | 恒为 0 |
+| `LED[8..10]` | 恒为 0 |
+| `LED[11]` | 暂停指示（PLAYING 且暂停时为 1） |
 | `LED[12]` | **render_overrun** 自检：画布未在消隐期内完成时置 1 并粘滞到复位；正常应始终熄灭 |
 | `LED[13]` | START / 等待开始 |
 | `LED[14]` | PLAYING / 游戏进行中 |
 | `LED[15]` | GAME_OVER / 游戏结束 |
 
-上电后的极小瞬间 VGA 为黑屏，第一帧完整画布在消隐期画完后才打开显示。看到星空与底部蓝色飞船、LED13 亮即处于 START，按 **BTNU** 开始（LED14 亮）。游戏结束后玩家飞船消失、对象冻结、LED15 亮；再按 **BTNU** 清零重开。
+上电后的极小瞬间 VGA 为黑屏，第一帧完整画布在消隐期画完后才打开显示。看到星空与底部蓝色飞船、顶部 `SCORE 000` 和中央提示、LED13 亮即处于 START，按 **BTNU** 或键盘 **Enter** 开始（LED14 亮）。PLAYING 中按 **BTNC** 或 **P/Esc** 暂停，画面显示 `PAUSED`、LED11 亮；再按一次继续。游戏结束后显示 `GAME OVER`、LED15 亮；再按 **BTNU** 或 **Enter** 清零重开。
 
 ### 玩法参数
 
@@ -73,7 +94,7 @@
 vivado -mode batch -source vivado/build.tcl -nojournal -nolog -tclargs -jobs 6
 ```
 
-脚本自动建立 `build/vivado_project/vga_game.xpr`，加入 9 个 RTL 文件与约束，做综合、实现、写比特流，把报告写到 `build/reports/`，并复制最终文件到 `artifacts/vga_game.bit`。没有需要手工生成的 IP 核。
+脚本自动建立 `build/vivado_project/vga_game.xpr`，加入 11 个 RTL 文件与约束，做综合、实现、写比特流，把报告写到 `build/reports/`，并复制最终文件到 `artifacts/vga_game.bit`。没有需要手工生成的 IP 核。
 
 想用 GUI 查看：先运行脚本，然后打开 `build/vivado_project/vga_game.xpr`。也可以按 [Vivado 指南](docs/vivado_guide.md) 手工新建工程或生成可选 IP。
 
@@ -158,11 +179,13 @@ COE 像素字为 **RGBA4440**：`alpha[15], R[14:11], G[10:7], B[6:3], 低位[2:
 
 | 路径 | 说明 |
 |---|---|
-| [`rtl/game_top.v`](rtl/game_top.v) | 顶层：复位/时钟使能、60 Hz tick、帧调度器、画布/掩码 BRAM、VGA/writer/FSM/ROM 实例化、LED |
+| [`rtl/game_top.v`](rtl/game_top.v) | 顶层：复位/时钟使能、60 Hz tick、帧调度器、暂停控制、键盘/按键合并、画布/掩码 BRAM、VGA/writer/FSM/ROM 实例化、HUD 与 LED |
 | [`rtl/vga_driver.v`](rtl/vga_driver.v) | 1040×666 时序、正极性同步、2 倍坐标映射、RGB 对齐、场消隐标记 |
 | [`rtl/canvas_writer.v`](rtl/canvas_writer.v) | 四 pass 合成 FSM、同步流水线、owner mask、逐像素碰撞、命中锁存 |
 | [`rtl/space_shooter_fsm.v`](rtl/space_shooter_fsm.v) | 对象寄存器与游戏 FSM、LFSR、生成/冷却/计分/结束/重开 |
 | [`rtl/key_debounce.v`](rtl/key_debounce.v) | 两级同步 + 计数消抖 + level/press/release_pulse |
+| [`rtl/ps2_keyboard.v`](rtl/ps2_keyboard.v) | PS/2 同步采样（奇校验与停止位）、Set-2 make/break 与 E0 扩展码解码；输出方向电平及开火/开始/暂停单拍事件 |
+| [`rtl/hud_overlay.v`](rtl/hud_overlay.v) | 纯组合屏幕空间 HUD：顶部 `SCORE nnn`，START/GAME_OVER/PAUSED 居中提示；不修改画布 |
 | [`rtl/obj_rom_player.v`](rtl/obj_rom_player.v) | 玩家 ROM，2048×16，1 拍同步读，由 COE 生成 |
 | [`rtl/obj_rom_enemy.v`](rtl/obj_rom_enemy.v) | 敌人 ROM，2048×16 |
 | [`rtl/obj_rom_bullet.v`](rtl/obj_rom_bullet.v) | 子弹 ROM，512×16 |
@@ -209,8 +232,8 @@ XC7A100T 有 135 个 36 Kb Block RAM Tile，本设计占 **70 个（51.85%）**�
 ## 验证、时序与可重复性
 
 - 所有 RTL 测试为自检式，不是只看波形：VGA 的 692,640 个像素时隙逐拍对比；writer 用独立黄金模型检查全部 120,000 个像素和 mask；FSM 检查首生/次生 tick、冷却边界、弹池满、重复 owner 计分、GAME_OVER/重开。
-- 顶层集成测试只加速 tick/消抖参数，保留真实 VGA 时序、真实 400×300 画布和真实 ROM；覆盖从按键→bullet→真实像素碰撞→LED 分数→真实玩家碰撞→GAME_OVER→重开。详见 [验证记录](docs/verification.md)。
-- 最终 Vivado 默认参数为准确 part `xc7a100tcsg324-1`：100 MHz 建立 WNS **+0.334 ns**、保持 WHS **+0.128 ns**，TNS/THS 均 0，DRC 0 违规。完整报告在 [`reports/`](reports/)。
+- 顶层集成测试只加速 tick/消抖参数，保留真实 VGA 时序、真实 400×300 画布和真实 ROM；覆盖从按键→bullet→真实像素碰撞→分数→真实玩家碰撞→GAME_OVER→重开，以及 BTNC 暂停/键盘 P 恢复、Enter 重开、A/右方向键/Space 键盘控制、HUD 叠加。详见 [验证记录](docs/verification.md)。
+- 最终 Vivado 默认参数为准确 part `xc7a100tcsg324-1`：100 MHz 建立 WNS **+0.361 ns**、保持 WHS **+0.075 ns**，TNS/THS 均 0，DRC 0 违规。完整报告在 [`reports/`](reports/)。当前比特流已包含暂停/HUD/外接键盘改动。
 - **未做实体上板测试**：本机没有操作真实 Nexys A7 的显示器/按键；比特流由 Vivado 实际写出，可直接烧录验证。若上板遇到现象，请把 LED/屏幕具体表现告诉我。
 
 ## 常见问题
@@ -219,7 +242,7 @@ XC7A100T 有 135 个 36 Kb Block RAM Tile，本设计占 **70 个（51.85%）**�
 2. **为什么 60 Hz 和 72 Hz 不一致还能稳定？** 60 Hz 只是游戏逻辑节拍；画布只在 72.19 Hz 帧消隐的 1.3776 ms 里更新完，之后整帧显示，因此不要求两者同频。若改成 16.67 ms 整帧写入，会撕裂；本设计没有这么做。
 3. **`active_video` 为什么不能用来检测场消隐？** 它在每行行消隐都会下降。顶层的调度用 `field_active`，每帧只在最后一个可见像素后下降一次；这是顶层集成测试抓到的真实易错点，已覆盖在 `tb_vga_driver`。
 4. **COE 里 alpha 和低位怎么放？** bit15=alpha，bit14:11=R，bit10:7=G，bit6:3=B，bit2:0=0。`png_to_coe.py` 会处理 8→4 bit（取高半字节）及 alpha 阈值；透明像素直接为 0。
-5. **找不到 KEY0/KEY1/KEY2？** 板上没有这个丝印；KEY0=BTNL，KEY1=BTNR，KEY2=BTND，开始/重开=BTNU，复位=CPU_RESETN。见上文引脚表。
+5. **找不到 KEY0/KEY1/KEY2？** 板上没有这个丝印；KEY0=BTNL，KEY1=BTNR，KEY2=BTND，开始/重开=BTNU，暂停=BTNC，复位=CPU_RESETN。见上文引脚表。**外接键盘没反应？** 确认键盘插在 `USB HOST`（J5）而不是 PROG/UART 口；键盘模块使用 F4/B2 引脚，插上后不需要额外驱动。
 6. **LED12 亮了？** 表示自定义修改后 `render_overrun=1`（画布未在消隐期完成）。原版在回归和实现中不会亮；若改过参数，先重跑 `tb_canvas_writer` 与 `tb_game_top`，保证最坏渲染 <137,760 周期，再按 CPU_RESETN 清故障位。
 7. **能改难度/速度/槽位数吗？** 移动/子弹/敌人速度、初位、冷却和生成间隔集中在 `space_shooter_fsm.v` 的 `localparam` 与逻辑中；`N_ENEMIES<=8`、`N_BULLETS<=4` 受固定 owner 位宽约束。改槽位数还要同步检查顶层/writer 的参数和时序预算。
 

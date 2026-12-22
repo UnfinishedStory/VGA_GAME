@@ -39,11 +39,11 @@ python tools/run_sim.py
 
 | 测试平台 | 耗时（本机） | 检查内容与实测输出 |
 |---|---:|---|
-| `tb_key_debounce` | 0.25 s | 两级同步；小于 4 个采样的抖动不产生 press；一次干净按下恰好 1 个单拍 press、1 个单拍 release；复位/重复按下正常。`press pulses=3, release pulses=2` |
-| `tb_vga_driver` | 4.04 s | 完整 **692,640** 像素时隙逐拍对照参考坐标：`ticks=692640 active=480000 hsync_high=79920 vsync_high=6240`；`field_falls=1`；行=2080 个 clk100、帧=1,385,280 个 clk100；每像素 RGB 与 2 倍放大后的画布数据一致；消隐期为 0；正极性同步。 |
-| `tb_canvas_writer` | 10.23 s | 独立黄金模型逐像素检查全部 120,000 个 RGB + mask（不是抽样）：背景覆盖/清零；8 敌人+玩家+4 子弹+3 子弹碰撞场景的 alpha/优先级/sign；重复 owner 两次命中；包围盒重叠 160 像素但 0 个不透明重合的负例不误报。**最坏密集场景 130,248 周期 < 空白预算 137,760，余量 7,512 周期（75.12 µs）**。 |
-| `tb_space_shooter_fsm` | 0.11 s | 复位/START、KEY3 开始；左右移动与 0..368 限位、双键抵消；动画面 `sign` 位；连续开火冷却（第 1 发后第 9 个逻辑拍才可发第 2 发）；4 发池满后不再新增；子弹上移/失效；敌人第 21 tick 首生、第 76 tick 第二只、逐 tick 下移、到 `top=268` 后下一 tick 离场；单杀 +1；重复 owner 两颗子弹只加 1；两个敌人 +2；玩家命中进 GAME_OVER、同时命中计分仍生效、GAME_OVER 忽略操作、START 重开清零。 |
-| `tb_game_top` | 41.93 s | 使用**真实** VGA 时序、**真实** 400×300 画布、**真实** canonical COE ROM 和真实 writer/FSM；只把测试实例的消抖改成 8 拍、`FRAME_TICK_CYCLES` 改为 500,000（加速并故意让 `pending_ticks` 饱和）。验证：首帧未完成前 VGA 黑屏；按板级按钮（KEY3）开始；按 KEY2 发射；注入对象后由真实像素管线检测子弹—敌人碰撞，分数变 1、LED 更新、两者移除、画布核心像素=0xBFF；再由真实渲染检测玩家—敌人碰撞 → GAME_OVER/LED15；再按 KEY3 重开清空全部对象和分数。全程 `render_overrun=0`。 |
+| `tb_key_debounce` | 0.10 s | 两级同步；小于 4 个采样的抖动不产生 press；一次干净按下恰好 1 个单拍 press、1 个单拍 release；复位/重复按下正常。`press pulses=3, release pulses=2` |
+| `tb_vga_driver` | 4.45 s | 完整 **692,640** 像素时隙逐拍对照参考坐标：`ticks=692640 active=480000 hsync_high=79920 vsync_high=6240`；`field_falls=1`；行=2080 个 clk100、帧=1,385,280 个 clk100；每像素 RGB 与 2 倍放大后的画布数据一致；消隐期为 0；正极性同步；新增 `screen_x/screen_y` 与 active_video 同拍对齐检查通过。 |
+| `tb_canvas_writer` | 10.48 s | 独立黄金模型逐像素检查全部 120,000 个 RGB + mask（不是抽样）：背景覆盖/清零；8 敌人+玩家+4 子弹+3 子弹碰撞场景的 alpha/优先级/sign；重复 owner 两次命中；包围盒重叠 160 像素但 0 个不透明重合的负例不误报。**最坏密集场景 130,248 周期 < 空白预算 137,760，余量 7,512 周期（75.12 µs）**。 |
+| `tb_space_shooter_fsm` | 0.13 s | 复位/START、KEY3 开始；左右移动与 0..368 限位、双键抵消；动画面 `sign` 位；连续开火冷却（第 1 发后第 9 个逻辑拍才可发第 2 发）；4 发池满后不再新增；子弹上移/失效；敌人第 21 tick 首生、第 76 tick 第二只、逐 tick 下移、到 `top=268` 后下一 tick 离场；单杀 +1；重复 owner 两颗子弹只加 1；两个敌人 +2；玩家命中进 GAME_OVER、同时命中计分仍生效、GAME_OVER 忽略操作、START 重开清零。 |
+| `tb_game_top` | 80.91 s | 使用**真实** VGA 时序、**真实** 400×300 画布、**真实** canonical COE ROM 和真实 writer/FSM；只把测试实例的消抖改成 8 拍、`FRAME_TICK_CYCLES` 改为 500,000（加速并故意让 `pending_ticks` 饱和）。验证：首帧未完成前 VGA 黑屏；BTNU 开始；BTND 发射；注入对象后由真实像素管线检测子弹—敌人碰撞，分数变 1、LED 更新、两者移除、画布核心像素=0xBFF；BTNC 暂停后等待超过一个 tick 周期，确认 `paused` 期间 writer 保持 idle、`pending_ticks=0`、玩家位置/动画计数不变，LED11 与 HUD 暂停提示有效；键盘 P make/break 恢复；再用真实渲染检测玩家—敌人碰撞 → GAME_OVER/LED15；键盘 Enter 重开清空全部对象和分数；最后以 PS/2 帧注入 E0 74、A、Space 验证扩展右方向键电平、A 连续左移和开火。全程 `render_overrun=0`。 |
 
 `tb_game_top` 的 500,000 周期 tick 只用于缩短仿真。**真实默认参数**是 `FRAME_TICK_CYCLES=1,666,667`（100 MHz/1,666,667=59.999988 Hz），与 VGA 的 72.1876 Hz 独立；调度器按 `pending_ticks` 每场消隐最多渲染一次并提交碰撞后消费一个 tick。Icarus 全默认 60 Hz 多秒仿真没有运行（需要上亿周期，耗时不成比例）；默认参数、计数器和 60 Hz 下 `pending_ticks` 的 0/1 变化由 RTL/代码审查与加速实例的饱和压力测试覆盖，真实上板行为需按上板清单确认。
 
@@ -64,17 +64,17 @@ vivado -mode batch -source vivado/build.tcl -nojournal -nolog -tclargs -jobs 6
 | 器件 | `xc7a100tcsg324-1` |
 | Synthesis | `synth_design Complete!` |
 | Implementation → write_bitstream | `write_bitstream Complete!`，`Bitgen Completed Successfully` |
-| 建立时间 | **WNS = +0.334 ns**，TNS = 0.000 ns，0 failing endpoints（3913 个端点） |
-| 保持时间 | **WHS = +0.128 ns**，THS = 0.000 ns，0 failing endpoints |
-| 最差路径摘要 | `u_writer/pipe_waddr_reg[16]` → `canvas_mem_reg_0_3/ENARDEN`，0.334 ns slack；所有用户时序约束满足 |
-| Slice LUT | 917 / 63,400（1.45%） |
-| Slice FF | 589 / 126,800（0.46%） |
+| 建立时间 | **WNS = +0.361 ns**，TNS = 0.000 ns，0 failing endpoints（4092 个端点） |
+| 保持时间 | **WHS = +0.075 ns**，THS = 0.000 ns，0 failing endpoints |
+| 最差路径摘要 | 建立：`u_writer/pipe_waddr_reg[0]_rep__0/C` → `canvas_mem_reg_2_7/ADDRARDADDR[0]`，0.361 ns slack；保持：`u_key_left/key_sync_reg[1]/C` → `u_key_left/stable_level_reg/D`，0.075 ns slack；所有用户时序约束满足 |
+| Slice LUT | 1244 / 63,400（1.96%） |
+| Slice FF | 669 / 126,800（0.53%） |
 | Block RAM Tile | 70 / 135（51.85%）：69 RAMB36E1 + 2 RAMB18E1 |
 | DSP | 0 / 240 |
 | `report_drc` | **Violations found: 0** |
-| `report_methodology` | 无 Error/Critical Warning；30 条 SYNTH-6（BRAM 可选输出寄存器提示）与 30 条 TIMING-18（VGA/LED 外部 I/O 无输出延迟） |
+| `report_methodology` | 无 Error/Critical Warning；37 条 SYNTH-6（BRAM 可选输出寄存器提示）与 30 条 TIMING-18（VGA/LED 外部 I/O 无输出延迟） |
 
-最终一轮把 `canvas_writer.mask_raddr` 在非玩家/非子弹读周期强制为 0，切断了 `e_slot`/`b_slot` 描述符多路器到 mask BRAM 读地址的长组合路径；WNS 从首轮默认实现的 +0.104 ns 提高到 **+0.334 ns**。`report_timing` 的另一末端 `b_slot → mask ENBWREN` 仍有 +0.392 ns，DRC 清零。
+更早一轮把 `canvas_writer.mask_raddr` 在非玩家/非子弹读周期强制为 0，切断了 `e_slot`/`b_slot` 描述符多路器到 mask BRAM 读地址的长组合路径（当时 WNS 从 +0.104 ns 提高到 +0.334 ns）。加入暂停/HUD/外接键盘后重新布局布线，最新结果为 WNS **+0.361 ns**、WHS **+0.075 ns**，DRC 仍为 0；`report_timing` 的第二条建立路径 slack 为 +0.392 ns。
 
 Vivado 的 `report_clock_utilization`、功耗、最小延迟等完整报告也在 `reports/`。本环境没有连接/操作实体 Nexys A7 板卡，因此没有宣称板上已完成显示验证；比特流由官方 Vivado 对确切 part 生成，等待你上板测试。
 

@@ -25,11 +25,21 @@ set_property -dict { PACKAGE_PIN C12   IOSTANDARD LVCMOS33 } [get_ports { rst_n 
 #   KEY1 = BTNR : move right
 #   KEY2 = BTND : fire
 #   KEY3 = BTNU : start / restart
+#   BTNC          : pause / resume
 # -----------------------------------------------------------------------------
 set_property -dict { PACKAGE_PIN P17   IOSTANDARD LVCMOS33 } [get_ports { key_left_n  }] ; # BTNL / KEY0
 set_property -dict { PACKAGE_PIN M17   IOSTANDARD LVCMOS33 } [get_ports { key_right_n }] ; # BTNR / KEY1
 set_property -dict { PACKAGE_PIN P18   IOSTANDARD LVCMOS33 } [get_ports { key_fire_n  }] ; # BTND / KEY2
 set_property -dict { PACKAGE_PIN M18   IOSTANDARD LVCMOS33 } [get_ports { key_start_n }] ; # BTNU / KEY3
+set_property -dict { PACKAGE_PIN N17   IOSTANDARD LVCMOS33 } [get_ports { key_pause_n }] ; # BTNC
+
+# -----------------------------------------------------------------------------
+# USB HID host bridge (J5 "USB HOST") -> PS/2 scan-code interface.
+# Plug a USB keyboard into J5. The on-board USB HID host converts the keyboard
+# reports into PS/2 Scan Code Set 2 on these two FPGA pins.
+# -----------------------------------------------------------------------------
+set_property -dict { PACKAGE_PIN F4    IOSTANDARD LVCMOS33 } [get_ports { ps2_clk }]
+set_property -dict { PACKAGE_PIN B2    IOSTANDARD LVCMOS33 } [get_ports { ps2_data }]
 
 # -----------------------------------------------------------------------------
 # VGA connector -- 12-bit resistor-ladder DAC, RGB444
@@ -87,4 +97,4 @@ set_property -dict { PACKAGE_PIN V11   IOSTANDARD LVCMOS33 } [get_ports { led[15
 # they are intentionally left without an output delay (their timing is visible
 # in the 50 MHz pixel timing tested by simulation).
 # -----------------------------------------------------------------------------
-set_false_path -from [get_ports { rst_n key_left_n key_right_n key_fire_n key_start_n }]
+set_false_path -from [get_ports { rst_n key_left_n key_right_n key_fire_n key_start_n key_pause_n ps2_clk ps2_data }]
