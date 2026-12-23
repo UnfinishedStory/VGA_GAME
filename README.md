@@ -208,6 +208,8 @@ COE 像素字为 **RGBA4440**：`alpha[15], R[14:11], G[10:7], B[6:3], 低位[2:
 | [`artifacts/vga_game.bit`](artifacts/vga_game.bit) | 本机 Vivado 2019.1 生成的最终比特流（校验值见 `artifacts/SHA256SUMS.txt`） |
 | [`reports/`](reports/) | 最终 Vivado 报告摘录与仿真回归日志 |
 | [`docs/`](docs/) | 架构、Vivado/IP/上板指南、验证记录、图片 |
+| [`docs/verilog_code_explained.md`](docs/verilog_code_explained.md) | **Verilog 代码详解（Markdown，约 100 KB / 2,000+ 行）**：13 章逐模块、逐段讲解全部手写 RTL，含帧调度、像素碰撞、PS/2 键盘、HUD、调试与修改指南 |
+| [`docs/VGA_GAME_Verilog代码详解.docx`](docs/VGA_GAME_Verilog代码详解.docx) | 上述代码详解的 Word 排版版：封面、目录、章节分页、代码灰底、表格、页眉页脚，适合直接打印或提交 |
 | [`docs/VGA_GAME_原理与展示_详细版.pptx`](docs/VGA_GAME_原理与展示_详细版.pptx) | **44 页详细讲解 PPT（16:9，可编辑）**：VGA 时序、三层架构、四遍合成、像素级碰撞、帧调度、游戏规则、验证与 Vivado 实测；每页含讲者备注 |
 | [`docs/VGA_GAME_原理与展示_详细版_预览.pdf`](docs/VGA_GAME_原理与展示_详细版_预览.pdf) | 与 PPT 同版式源的 44 页快速预览（方便手机/无 PowerPoint 环境查看；正式编辑请用 PPTX） |
 | [`docs/VGA_GAME_课程汇报_简洁版.pptx`](docs/VGA_GAME_课程汇报_简洁版.pptx) | **15 页教师汇报版（16:9，可编辑）**：课程任务、总体方案、关键原理、验证与实现、问题改进与下一步计划；语言正式、每页含讲者备注，封面临时留了姓名/教师填写栏 |
