@@ -11,12 +11,14 @@
 //      clear pass is needed, which is what makes the full frame fit in blanking.
 //   2. Enemies  : alpha=1 pixels overwrite canvas and write {owner[2:0], valid=1}
 //                  into the per-pixel enemy coverage RAM.
-//   3. Power-ups : alpha=1 pixels overwrite canvas (16x16 badges).
-//   4. Player   : alpha=1 pixels overwrite canvas and set a bit in the player
+//   3. Boss     : one 32x32 sprite drawn above enemies (fixed position).
+//   4. Power-ups : alpha=1 pixels overwrite canvas (16x16 badges).
+//   5. Player   : alpha=1 pixels overwrite canvas and set a bit in the player
 //                  coverage RAM. If an opaque player pixel reads a valid enemy
 //                  owner from the enemy mask, hit_player is set.
-//   5. Helper   : wingman sprite drawn above the player (player ROM reused).
-//   6. Bullets  : alpha=1 pixels overwrite canvas. If an opaque bullet pixel
+//   6. Helper   : wingman sprite drawn above the player (player ROM reused).
+//   7. Darts    : up to 4 small seeker sprites.
+//   8. Bullets  : alpha=1 pixels overwrite canvas. If an opaque bullet pixel
 //                  reads a valid enemy owner, hit_bullets[slot]=1 and the first
 //                  such owner is recorded in hit_owners[slot].
 //   7. Enemy bullets: alpha=1 pixels overwrite canvas. If an opaque enemy-bullet
@@ -34,8 +36,9 @@
 // pixel address per clock and write the previous pixel while the next is read.
 // After the last address is issued, two quiet clocks drain the pipeline and let
 // the last pixel write complete.  Worst case work:
-//   120000 background + 8*1024 enemy + 2*256 power-up + 1024 player
-//   + 1024 helper + 8*256 bullet + 4*256 enemy bullet = 133824 issues
+//   120000 background + 8*1024 enemy + 1024 boss + 2*256 power-up
+//   + 1024 player + 1024 helper + 4*256 dart + 8*256 bullet
+//   + 6*256 enemy bullet = 136384 issues
 // plus <= ~20 drain/scan clocks.  The measured figure is asserted in the testbench
 // and is far below 137,760 clocks.  If every enemy/bullet slot is invalid the
 // scanner skips it in one clock.
@@ -49,7 +52,8 @@ module canvas_writer #(
     parameter integer N_ENEMIES = 8,
     parameter integer N_BULLETS = 4,
     parameter integer N_EBULLETS = 4,
-    parameter integer N_POWERUPS = 2
+    parameter integer N_POWERUPS = 2,
+    parameter integer N_DARTS = 4
 ) (
     input  wire                         clk,
     input  wire                         rst,
@@ -62,8 +66,10 @@ module canvas_writer #(
     input  wire [N_BULLETS*40-1:0]      bullets_desc,
     input  wire [N_EBULLETS*40-1:0]     ebullets_desc,
     input  wire [N_POWERUPS*40-1:0]     powerups_desc,
-    input  wire [N_POWERUPS*2-1:0]      powerup_types,
+    input  wire [N_POWERUPS*3-1:0]      powerup_types,
     input  wire [39:0]                  helper_desc,
+    input  wire [39:0]                  boss_desc,
+    input  wire [N_DARTS*40-1:0]        darts_desc,
 
     // Synchronous sprite ROM read ports (one-clock latency)
     output wire [12:0]                  bg_rom_addr,
@@ -76,8 +82,12 @@ module canvas_writer #(
     input  wire [15:0]                  bullet_rom_data,
     output wire [8:0]                   ebullet_rom_addr,
     input  wire [15:0]                  ebullet_rom_data,
-    output wire [10:0]                  powerup_rom_addr,
+    output wire [11:0]                  powerup_rom_addr,
     input  wire [15:0]                  powerup_rom_data,
+    output wire [10:0]                  boss_rom_addr,
+    input  wire [15:0]                  boss_rom_data,
+    output wire [8:0]                   dart_rom_addr,
+    input  wire [15:0]                  dart_rom_data,
 
     // Canvas BRAM write port (12-bit RGB444)
     output wire                         canvas_we,
@@ -113,26 +123,30 @@ module canvas_writer #(
     // -------------------------------------------------------------------------
     // State and counter declarations
     // -------------------------------------------------------------------------
-    localparam [2:0] S_IDLE   = 3'd0;
-    localparam [2:0] S_BG     = 3'd1;
-    localparam [2:0] S_ENEMY  = 3'd2;
-    localparam [2:0] S_PLAYER = 3'd3;
-    localparam [2:0] S_BULLET = 3'd4;
-    localparam [2:0] S_EBULLET = 3'd5;
-    localparam [2:0] S_POWERUP = 3'd6;
-    localparam [2:0] S_HELPER  = 3'd7;
+    localparam [3:0] S_IDLE    = 4'd0;
+    localparam [3:0] S_BG      = 4'd1;
+    localparam [3:0] S_ENEMY   = 4'd2;
+    localparam [3:0] S_BOSS    = 4'd8;
+    localparam [3:0] S_POWERUP = 4'd6;
+    localparam [3:0] S_PLAYER  = 4'd3;
+    localparam [3:0] S_HELPER  = 4'd7;
+    localparam [3:0] S_DART    = 4'd9;
+    localparam [3:0] S_BULLET  = 4'd4;
+    localparam [3:0] S_EBULLET = 4'd5;
 
-    localparam [2:0] K_BG      = 3'd0;
-    localparam [2:0] K_ENEMY   = 3'd1;
-    localparam [2:0] K_PLAYER  = 3'd2;
-    localparam [2:0] K_BULLET  = 3'd3;
-    localparam [2:0] K_EBULLET = 3'd4;
-    localparam [2:0] K_POWERUP = 3'd5;
-    localparam [2:0] K_HELPER  = 3'd6;
+    localparam [3:0] K_BG      = 4'd0;
+    localparam [3:0] K_ENEMY   = 4'd1;
+    localparam [3:0] K_PLAYER  = 4'd2;
+    localparam [3:0] K_BULLET  = 4'd3;
+    localparam [3:0] K_EBULLET = 4'd4;
+    localparam [3:0] K_POWERUP = 4'd5;
+    localparam [3:0] K_HELPER  = 4'd6;
+    localparam [3:0] K_BOSS    = 4'd7;
+    localparam [3:0] K_DART    = 4'd8;
 
     localparam [16:0] CANVAS_PIXELS = 17'd120000;
 
-    reg [2:0]  state;
+    reg [3:0]  state;
     reg        work_done;
 
     // Background scan counters (tile address uses low six bits of x/y).
@@ -161,9 +175,16 @@ module canvas_writer #(
     // Helper scan: one 32x32 sprite using the player ROM.
     reg [4:0]  h_ox, h_oy;
 
+    // Boss scan: one 32x32 sprite.
+    reg [4:0]  boss_ox, boss_oy;
+
+    // Dart scan: up to 4 slots, each 16x16.
+    reg [2:0]  d_slot;
+    reg [3:0]  d_ox, d_oy;
+
     // One-stage read pipeline metadata (aligned with ROM / mask output data).
     reg        pipe_valid;
-    reg [2:0]  pipe_kind;
+    reg [3:0]  pipe_kind;
     reg [16:0] pipe_waddr;
     reg [2:0]  pipe_slot;
 
@@ -183,6 +204,7 @@ module canvas_writer #(
     reg [39:0]  b_desc;
     reg [39:0]  eb_desc;
     reg [39:0]  pu_desc;
+    reg [39:0]  d_desc;
     always @(*) begin
         if (e_slot < N_ENEMIES)
             e_desc = enemies_desc[e_slot*40 +: 40];
@@ -200,6 +222,10 @@ module canvas_writer #(
             pu_desc = powerups_desc[pu_slot*40 +: 40];
         else
             pu_desc = 40'd0;
+        if (d_slot < N_DARTS)
+            d_desc = darts_desc[d_slot*40 +: 40];
+        else
+            d_desc = 40'd0;
     end
 
     wire [8:0]  e_left      = e_desc[8:0];
@@ -221,13 +247,23 @@ module canvas_writer #(
     wire [8:0]  pu_top      = pu_desc[17:9];
     wire        pu_valid    = pu_desc[36];
     wire        pu_sign     = pu_desc[37];
-    wire [1:0]  pu_type     = (pu_slot < N_POWERUPS) ?
-                              powerup_types[pu_slot*2 +: 2] : 2'd0;
+    wire [2:0]  pu_type     = (pu_slot < N_POWERUPS) ?
+                              powerup_types[pu_slot*3 +: 3] : 3'd0;
 
     wire [8:0]  h_left      = helper_desc[8:0];
     wire [8:0]  h_top       = helper_desc[17:9];
     wire        h_valid     = helper_desc[36];
     wire        h_sign      = helper_desc[37];
+
+    wire [8:0]  boss_left   = boss_desc[8:0];
+    wire [8:0]  boss_top    = boss_desc[17:9];
+    wire        boss_valid  = boss_desc[36];
+    wire        boss_sign   = boss_desc[37];
+
+    wire [8:0]  d_left      = d_desc[8:0];
+    wire [8:0]  d_top       = d_desc[17:9];
+    wire        d_valid     = d_desc[36];
+    wire        d_sign      = d_desc[37];
 
     // y * 400 = y * 256 + y * 128 + y * 16 (17 bits holds 0..119999).
     function [17:0] row_base;
@@ -251,6 +287,10 @@ module canvas_writer #(
     wire [17:0] eb_pix_full = eb_obj_base + row_base({5'd0, eb_oy}) + {5'd0, eb_ox};
     wire [17:0] pu_pix_full = pu_obj_base + row_base({5'd0, pu_oy}) + {5'd0, pu_ox};
     wire [17:0] h_pix_full  = h_obj_base + row_base({4'd0, h_oy}) + {4'd0, h_ox};
+    wire [17:0] boss_obj_base = row_base(boss_top) + {9'd0, boss_left};
+    wire [17:0] d_obj_base    = row_base(d_top) + {9'd0, d_left};
+    wire [17:0] boss_pix_full = boss_obj_base + row_base({4'd0, boss_oy}) + {9'd0, boss_ox};
+    wire [17:0] d_pix_full    = d_obj_base + row_base({5'd0, d_oy}) + {5'd0, d_ox};
 
     // -------------------------------------------------------------------------
     // ROM address generation (combinational; address = {sign, y_offset, x_offset})
@@ -261,6 +301,8 @@ module canvas_writer #(
     assign bullet_rom_addr = {b_sign, b_oy[3:0], b_ox[3:0]};
     assign ebullet_rom_addr = {eb_sign, eb_oy[3:0], eb_ox[3:0]};
     assign powerup_rom_addr = {pu_type, pu_sign, pu_oy[3:0], pu_ox[3:0]};
+    assign boss_rom_addr    = {boss_sign, boss_oy[4:0], boss_ox[4:0]};
+    assign dart_rom_addr    = {d_sign, d_oy[3:0], d_ox[3:0]};
     // The helper reuses the player ROM's read port; the pass state selects
     // which sprite address is presented.
     assign player_rom_addr = (state == S_HELPER && !work_done && h_valid)
@@ -271,7 +313,7 @@ module canvas_writer #(
     // Issue logic (combinational): exactly one pixel address per active clock.
     // -------------------------------------------------------------------------
     reg        issue_en;
-    reg [2:0]  issue_kind;
+    reg [3:0]  issue_kind;
     reg [16:0] issue_waddr;
     reg [2:0]  issue_slot;
 
@@ -296,6 +338,13 @@ module canvas_writer #(
                     issue_slot  = e_slot;
                 end
             end
+            S_BOSS: begin
+                if (!work_done && boss_valid) begin
+                    issue_en    = 1'b1;
+                    issue_kind  = K_BOSS;
+                    issue_waddr = boss_pix_full[16:0];
+                end
+            end
             S_PLAYER: begin
                 if (!work_done && p_valid) begin
                     issue_en    = 1'b1;
@@ -317,7 +366,7 @@ module canvas_writer #(
                     issue_en    = 1'b1;
                     issue_kind  = K_EBULLET;
                     issue_waddr = eb_pix_full[16:0];
-                    issue_slot  = {1'b0, eb_slot[1:0]};
+                    issue_slot  = eb_slot;
                 end
             end
             S_POWERUP: begin
@@ -332,6 +381,13 @@ module canvas_writer #(
                     issue_en    = 1'b1;
                     issue_kind  = K_HELPER;
                     issue_waddr = h_pix_full[16:0];
+                end
+            end
+            S_DART: begin
+                if (!work_done && d_valid) begin
+                    issue_en    = 1'b1;
+                    issue_kind  = K_DART;
+                    issue_waddr = d_pix_full[16:0];
                 end
             end
             default: begin
@@ -389,6 +445,8 @@ module canvas_writer #(
             K_EBULLET: pipe_pixel = ebullet_rom_data;
             K_POWERUP: pipe_pixel = powerup_rom_data;
             K_HELPER: pipe_pixel = player_rom_data;
+            K_BOSS: pipe_pixel = boss_rom_data;
+            K_DART: pipe_pixel = dart_rom_data;
             default:  pipe_pixel = 16'd0;
         endcase
     end
@@ -400,6 +458,8 @@ module canvas_writer #(
     wire        pipe_is_ebullet = (pipe_kind == K_EBULLET);
     wire        pipe_is_powerup = (pipe_kind == K_POWERUP);
     wire        pipe_is_helper = (pipe_kind == K_HELPER);
+    wire        pipe_is_boss = (pipe_kind == K_BOSS);
+    wire        pipe_is_dart = (pipe_kind == K_DART);
 
     // Background is always opaque (invalid background descriptor fills black);
     // every other sprite is written only when alpha (bit 15) is one.
@@ -457,6 +517,11 @@ module canvas_writer #(
             pu_oy        <= 4'd0;
             h_ox         <= 5'd0;
             h_oy         <= 5'd0;
+            boss_ox      <= 5'd0;
+            boss_oy      <= 5'd0;
+            d_slot       <= 3'd0;
+            d_ox         <= 4'd0;
+            d_oy         <= 4'd0;
         end else begin
             done <= 1'b0;   // one-clock pulse by default
 
@@ -511,6 +576,11 @@ module canvas_writer #(
                         pu_oy       <= 4'd0;
                         h_ox        <= 5'd0;
                         h_oy        <= 5'd0;
+                        boss_ox     <= 5'd0;
+                        boss_oy     <= 5'd0;
+                        d_slot      <= 3'd0;
+                        d_ox        <= 4'd0;
+                        d_oy        <= 4'd0;
                     end
                 end
 
@@ -567,6 +637,30 @@ module canvas_writer #(
                             end else begin
                                 e_ox <= e_ox + 5'd1;
                             end
+                        end
+                    end else if (!pipe_valid) begin
+                        state     <= S_BOSS;
+                        work_done <= 1'b0;
+                        boss_ox   <= 5'd0;
+                        boss_oy   <= 5'd0;
+                    end
+                end
+
+                // -------------------------------------------------------------
+                // Boss: one fixed 32x32 sprite, skipped when inactive.
+                // -------------------------------------------------------------
+                S_BOSS: begin
+                    if (!work_done) begin
+                        if (!boss_valid) begin
+                            work_done <= 1'b1;
+                        end else if (boss_ox == 5'd31) begin
+                            boss_ox <= 5'd0;
+                            if (boss_oy == 5'd31)
+                                work_done <= 1'b1;
+                            else
+                                boss_oy <= boss_oy + 5'd1;
+                        end else begin
+                            boss_ox <= boss_ox + 5'd1;
                         end
                     end else if (!pipe_valid) begin
                         state     <= S_POWERUP;
@@ -652,6 +746,43 @@ module canvas_writer #(
                                 h_oy <= h_oy + 5'd1;
                         end else begin
                             h_ox <= h_ox + 5'd1;
+                        end
+                    end else if (!pipe_valid) begin
+                        state     <= S_DART;
+                        work_done <= 1'b0;
+                        d_slot    <= 3'd0;
+                        d_ox      <= 4'd0;
+                        d_oy      <= 4'd0;
+                    end
+                end
+
+                // -------------------------------------------------------------
+                // Darts: skip invalid slot in one clock; valid = 16x16.
+                // -------------------------------------------------------------
+                S_DART: begin
+                    if (!work_done) begin
+                        if (!d_valid) begin
+                            d_ox <= 4'd0;
+                            d_oy <= 4'd0;
+                            if (d_slot == (N_DARTS - 1))
+                                work_done <= 1'b1;
+                            else
+                                d_slot <= d_slot + 3'd1;
+                        end else begin
+                            if (d_ox == 4'd15) begin
+                                d_ox <= 4'd0;
+                                if (d_oy == 4'd15) begin
+                                    d_oy <= 4'd0;
+                                    if (d_slot == (N_DARTS - 1))
+                                        work_done <= 1'b1;
+                                    else
+                                        d_slot <= d_slot + 3'd1;
+                                end else begin
+                                    d_oy <= d_oy + 4'd1;
+                                end
+                            end else begin
+                                d_ox <= d_ox + 4'd1;
+                            end
                         end
                     end else if (!pipe_valid) begin
                         state     <= S_BULLET;

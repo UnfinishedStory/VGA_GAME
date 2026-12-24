@@ -81,8 +81,9 @@ module game_top #(
 
     localparam integer N_ENEMIES = 8;
     localparam integer N_BULLETS = 8;
-    localparam integer N_EBULLETS = 4;
+    localparam integer N_EBULLETS = 6;
     localparam integer N_POWERUPS = 2;
+    localparam integer N_DARTS = 4;
     localparam integer CANVAS_WIDTH  = 400;
     localparam integer CANVAS_HEIGHT = 300;
     localparam integer CANVAS_PIXELS = CANVAS_WIDTH * CANVAS_HEIGHT; // 120000
@@ -292,7 +293,16 @@ module game_top #(
     // -------------------------------------------------------------------------
     wire [1:0]  game_state;
     wire [7:0]  score;
-    wire [2:0]  health;
+    wire [3:0]  health;
+    wire [3:0]  shield_count;
+    wire        laser_active;
+    wire [8:0]  laser_center;
+    wire [5:0]  laser_halfw;
+    wire        boss_active;
+    wire [5:0]  boss_hp;
+    wire [1:0]  boss_laser_state;
+    wire [8:0]  boss_laser_left;
+    wire [8:0]  boss_laser_right;
     wire        hard_mode;
     wire [39:0] bg_desc_live;
     wire [39:0] player_desc_live;
@@ -300,8 +310,10 @@ module game_top #(
     wire [N_BULLETS*40-1:0] bullets_desc_live;
     wire [N_EBULLETS*40-1:0] ebullets_desc_live;
     wire [N_POWERUPS*40-1:0] powerups_desc_live;
-    wire [N_POWERUPS*2-1:0] powerup_types_live;
+    wire [N_POWERUPS*3-1:0] powerup_types_live;
     wire [39:0] helper_desc_live;
+    wire [39:0] boss_desc_live;
+    wire [N_DARTS*40-1:0] darts_desc_live;
 
     // Collision hand-off registers (captured when writer_done pulses).
     reg                         hit_player_q;
@@ -332,7 +344,8 @@ module game_top #(
         .N_ENEMIES(N_ENEMIES),
         .N_BULLETS(N_BULLETS),
         .N_EBULLETS(N_EBULLETS),
-        .N_POWERUPS(N_POWERUPS)
+        .N_POWERUPS(N_POWERUPS),
+        .N_DARTS(N_DARTS)
     ) u_fsm (
         .clk(clk),
         .rst(rst),
@@ -351,12 +364,23 @@ module game_top #(
         .state(game_state),
         .score(score),
         .health(health),
+        .shield_count(shield_count),
         .hard_mode(hard_mode),
+        .laser_active(laser_active),
+        .laser_center(laser_center),
+        .laser_halfw(laser_halfw),
+        .boss_active(boss_active),
+        .boss_hp(boss_hp),
+        .boss_laser_state(boss_laser_state),
+        .boss_laser_left(boss_laser_left),
+        .boss_laser_right(boss_laser_right),
         .bg_desc(bg_desc_live),
         .player_desc(player_desc_live),
+        .boss_desc(boss_desc_live),
         .enemies_desc(enemies_desc_live),
         .bullets_desc(bullets_desc_live),
         .ebullets_desc(ebullets_desc_live),
+        .darts_desc(darts_desc_live),
         .powerups_desc(powerups_desc_live),
         .powerup_types(powerup_types_live),
         .helper_desc(helper_desc_live)
@@ -370,13 +394,17 @@ module game_top #(
     wire [10:0] player_rom_addr;
     wire [8:0]  bullet_rom_addr;
     wire [8:0]  ebullet_rom_addr;
-    wire [10:0] powerup_rom_addr;
+    wire [11:0] powerup_rom_addr;
+    wire [10:0] boss_rom_addr;
+    wire [8:0]  dart_rom_addr;
     wire [15:0] bg_rom_data;
     wire [15:0] enemy_rom_data;
     wire [15:0] player_rom_data;
     wire [15:0] bullet_rom_data;
     wire [15:0] ebullet_rom_data;
     wire [15:0] powerup_rom_data;
+    wire [15:0] boss_rom_data;
+    wire [15:0] dart_rom_data;
 
     obj_rom_background u_rom_bg    (.clk(clk), .addr(bg_rom_addr),     .dout(bg_rom_data));
     obj_rom_enemy      u_rom_enemy (.clk(clk), .addr(enemy_rom_addr),  .dout(enemy_rom_data));
@@ -384,6 +412,8 @@ module game_top #(
     obj_rom_bullet     u_rom_bullet(.clk(clk), .addr(bullet_rom_addr), .dout(bullet_rom_data));
     obj_rom_ebullet    u_rom_ebullet(.clk(clk), .addr(ebullet_rom_addr), .dout(ebullet_rom_data));
     obj_rom_powerup    u_rom_powerup(.clk(clk), .addr(powerup_rom_addr), .dout(powerup_rom_data));
+    obj_rom_boss       u_rom_boss   (.clk(clk), .addr(boss_rom_addr),    .dout(boss_rom_data));
+    obj_rom_dart       u_rom_dart   (.clk(clk), .addr(dart_rom_addr),    .dout(dart_rom_data));
 
     // -------------------------------------------------------------------------
     // Canvas composer
@@ -401,7 +431,8 @@ module game_top #(
         .N_ENEMIES(N_ENEMIES),
         .N_BULLETS(N_BULLETS),
         .N_EBULLETS(N_EBULLETS),
-        .N_POWERUPS(N_POWERUPS)
+        .N_POWERUPS(N_POWERUPS),
+        .N_DARTS(N_DARTS)
     ) u_writer (
         .clk(clk),
         .rst(rst),
@@ -414,6 +445,8 @@ module game_top #(
         .powerups_desc(powerups_desc_live),
         .powerup_types(powerup_types_live),
         .helper_desc(helper_desc_live),
+        .boss_desc(boss_desc_live),
+        .darts_desc(darts_desc_live),
         .bg_rom_addr(bg_rom_addr),
         .bg_rom_data(bg_rom_data),
         .enemy_rom_addr(enemy_rom_addr),
@@ -426,6 +459,10 @@ module game_top #(
         .ebullet_rom_data(ebullet_rom_data),
         .powerup_rom_addr(powerup_rom_addr),
         .powerup_rom_data(powerup_rom_data),
+        .boss_rom_addr(boss_rom_addr),
+        .boss_rom_data(boss_rom_data),
+        .dart_rom_addr(dart_rom_addr),
+        .dart_rom_data(dart_rom_data),
         .canvas_we(canvas_we),
         .canvas_waddr(canvas_waddr),
         .canvas_wdata(canvas_wdata),
@@ -603,6 +640,15 @@ module game_top #(
         .paused(paused),
         .score(score),
         .health(health),
+        .shield_count(shield_count),
+        .laser_active(laser_active),
+        .laser_center(laser_center),
+        .laser_halfw(laser_halfw),
+        .boss_active(boss_active),
+        .boss_hp(boss_hp),
+        .boss_laser_state(boss_laser_state),
+        .boss_laser_left(boss_laser_left),
+        .boss_laser_right(boss_laser_right),
         .hard_mode(hard_mode),
         .hud_active(hud_active),
         .hud_rgb(hud_rgb)
