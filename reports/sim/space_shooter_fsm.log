@@ -1,9 +1,22 @@
 $ iverilog ...
-<repo>\rtl\space_shooter_fsm.v:142: warning: @* is sensitive to all 4 words in array 'b_valid'.
-<repo>\rtl\space_shooter_fsm.v:171: warning: @* is sensitive to all 4 words in array 'b_valid'.
-<repo>\rtl\space_shooter_fsm.v:186: warning: @* is sensitive to all 8 words in array 'e_valid'.
+<repo>\rtl\space_shooter_fsm.v:205: warning: @* is sensitive to all 4 words in array 'b_valid'.
+<repo>\rtl\space_shooter_fsm.v:238: warning: @* is sensitive to all 4 words in array 'b_valid'.
+<repo>\rtl\space_shooter_fsm.v:262: warning: @* is sensitive to all 8 words in array 'e_valid'.
+<repo>\rtl\space_shooter_fsm.v:277: warning: @* is sensitive to all 2 words in array 'pu_valid'.
+<repo>\rtl\space_shooter_fsm.v:296: warning: @* is sensitive to all 2 words in array 'pu_valid'.
+<repo>\rtl\space_shooter_fsm.v:297: warning: @* is sensitive to all 2 words in array 'pu_right'.
+<repo>\rtl\space_shooter_fsm.v:297: warning: @* is sensitive to all 2 words in array 'pu_left'.
+<repo>\rtl\space_shooter_fsm.v:298: warning: @* is sensitive to all 2 words in array 'pu_bottom'.
+<repo>\rtl\space_shooter_fsm.v:298: warning: @* is sensitive to all 2 words in array 'pu_top'.
+<repo>\rtl\space_shooter_fsm.v:300: warning: @* is sensitive to all 2 words in array 'pu_type'.
+<repo>\rtl\space_shooter_fsm.v:317: warning: @* is sensitive to all 8 words in array 'e_valid'.
+<repo>\rtl\space_shooter_fsm.v:321: warning: @* is sensitive to all 4 words in array 'eb_valid'.
+<repo>\rtl\space_shooter_fsm.v:343: warning: @* is sensitive to all 8 words in array 'e_valid'.
+<repo>\rtl\space_shooter_fsm.v:343: warning: @* is sensitive to all 8 words in array 'e_top'.
+<repo>\rtl\space_shooter_fsm.v:356: warning: @* is sensitive to all 4 words in array 'eb_valid'.
+<repo>\rtl\space_shooter_fsm.v:373: warning: @* is sensitive to all 8 words in array 'e_valid'.
 
 $ vvp ...
 tb_space_shooter_fsm: start
-PASS: tb_space_shooter_fsm (movement, fire/cooldown/pool, spawn, scoring, game over, restart)
-<repo>\sim\tb_space_shooter_fsm.v:353: $finish called at 15321000 (1ps)
+PASS: tb_space_shooter_fsm (movement, fire/cooldown/pool, spawn, scoring, game over, restart, hard mode 5HP, power-ups)
+<repo>\sim\tb_space_shooter_fsm.v:608: $finish called at 40221000 (1ps)

@@ -41,7 +41,11 @@ module vga_driver #(
     output reg         field_active,   // 1 from start of line 29 until end of the last active line
     output wire [11:0] rgb,            // 12-bit RGB444, zero during blanking / video off
     output wire [16:0] canvas_raddr,   // BRAM read address for the pixel being timed
-    input  wire [11:0] canvas_rdata    // BRAM output corresponding to canvas_raddr
+    input  wire [11:0] canvas_rdata,   // BRAM output corresponding to canvas_raddr
+    // Registered screen-space coordinates aligned with active_video/rgb.
+    // They are used only by the optional HUD overlay and do not affect timing.
+    output reg  [9:0]  screen_x,       // 0..799 while active (h_offset >> 0)
+    output reg  [9:0]  screen_y        // 0..599 while active (v_offset)
 );
 
     localparam [10:0] H_SYNC_START   = 11'd0;
@@ -106,12 +110,16 @@ module vga_driver #(
             vsync        <= 1'b0;
             active_video <= 1'b0;
             field_active <= 1'b0;
+            screen_x     <= 10'd0;
+            screen_y     <= 10'd0;
         end else if (pix_ce) begin
             // Positive polarity: HS/VS are HIGH during their sync intervals.
             hsync        <= (h_cnt >= H_SYNC_START) && (h_cnt < H_SYNC_END);
             vsync        <= (v_cnt < V_SYNC_END);
             active_video <= h_active_now && v_active_now;
             field_active <= field_active_now;
+            screen_x     <= h_offset[9:0];
+            screen_y     <= v_offset;
 
             if (h_cnt == H_LAST) begin
                 h_cnt <= 11'd0;

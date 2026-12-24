@@ -1,13 +1,13 @@
 Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-| Tool Version : Vivado v.2019.1 (win64) Build 2552052 Fri May 24 14:49:42 MDT 2019
-| Date         : Mon Dec 21 14:23:51 2026
-| Host         : <local build machine>
-| Command      : report_utilization -hierarchical -file <repo>/build/reports/post_synth_utilization_hier.rpt
+---------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2019.1 (lin64) Build 2552052 Fri May 24 14:47:09 MDT 2019
+| Date         : Thu Dec 24 15:59:54 2026
+| Host         : VM14883-kwx running 64-bit Ubuntu 24.04.4 LTS
+| Command      : report_utilization -hierarchical -file /home/ubuntu/vga_game_hard/build/reports/post_synth_utilization_hier.rpt
 | Design       : game_top
 | Device       : 7a100tcsg324-1
 | Design State : Synthesized
----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------
 
 Utilization Design Information
 
@@ -18,22 +18,27 @@ Table of Contents
 1. Utilization by Hierarchy
 ---------------------------
 
-+----------------+--------------------+------------+------------+---------+------+-----+--------+--------+--------------+
-|    Instance    |       Module       | Total LUTs | Logic LUTs | LUTRAMs | SRLs | FFs | RAMB36 | RAMB18 | DSP48 Blocks |
-+----------------+--------------------+------------+------------+---------+------+-----+--------+--------+--------------+
-| game_top       |              (top) |        911 |        911 |       0 |    0 | 588 |     69 |      2 |            0 |
-|   (game_top)   |              (top) |         26 |         26 |       0 |    0 |  56 |     64 |      0 |            0 |
-|   u_fsm        |  space_shooter_fsm |        412 |        412 |       0 |    0 | 264 |      0 |      0 |            0 |
-|   u_key_fire   |       key_debounce |          9 |          9 |       0 |    0 |  24 |      0 |      0 |            0 |
-|   u_key_left   |     key_debounce_0 |          9 |          9 |       0 |    0 |  23 |      0 |      0 |            0 |
-|   u_key_right  |     key_debounce_1 |          8 |          8 |       0 |    0 |  23 |      0 |      0 |            0 |
-|   u_key_start  |     key_debounce_2 |          9 |          9 |       0 |    0 |  24 |      0 |      0 |            0 |
-|   u_rom_bg     | obj_rom_background |          0 |          0 |       0 |    0 |   0 |      3 |      1 |            0 |
-|   u_rom_bullet |     obj_rom_bullet |          0 |          0 |       0 |    0 |   0 |      0 |      1 |            0 |
-|   u_rom_enemy  |      obj_rom_enemy |          0 |          0 |       0 |    0 |   0 |      1 |      0 |            0 |
-|   u_rom_player |     obj_rom_player |          0 |          0 |       0 |    0 |   0 |      1 |      0 |            0 |
-|   u_vga        |         vga_driver |        123 |        123 |       0 |    0 |  25 |      0 |      0 |            0 |
-|   u_writer     |      canvas_writer |        318 |        318 |       0 |    0 | 149 |      0 |      0 |            0 |
-+----------------+--------------------+------------+------------+---------+------+-----+--------+--------+--------------+
++-----------------+--------------------+------------+------------+---------+------+------+--------+--------+--------------+
+|     Instance    |       Module       | Total LUTs | Logic LUTs | LUTRAMs | SRLs |  FFs | RAMB36 | RAMB18 | DSP48 Blocks |
++-----------------+--------------------+------------+------------+---------+------+------+--------+--------+--------------+
+| game_top        |              (top) |       2526 |       2526 |       0 |    0 | 1186 |     74 |      3 |            0 |
+|   (game_top)    |              (top) |         31 |         31 |       0 |    0 |   88 |     68 |      0 |            0 |
+|   u_fsm         |  space_shooter_fsm |       1410 |       1410 |       0 |    0 |  654 |      0 |      0 |            0 |
+|   u_hud         |        hud_overlay |         54 |         54 |       0 |    0 |    0 |      0 |      0 |            0 |
+|   u_key_fire    |       key_debounce |          9 |          9 |       0 |    0 |   24 |      0 |      0 |            0 |
+|   u_key_left    |     key_debounce_0 |          8 |          8 |       0 |    0 |   23 |      0 |      0 |            0 |
+|   u_key_pause   |     key_debounce_1 |          9 |          9 |       0 |    0 |   24 |      0 |      0 |            0 |
+|   u_key_right   |     key_debounce_2 |          8 |          8 |       0 |    0 |   23 |      0 |      0 |            0 |
+|   u_key_start   |     key_debounce_3 |          9 |          9 |       0 |    0 |   24 |      0 |      0 |            0 |
+|   u_keyboard    |       ps2_keyboard |         54 |         54 |       0 |    0 |   71 |      0 |      0 |            0 |
+|   u_rom_bg      | obj_rom_background |          0 |          0 |       0 |    0 |    0 |      3 |      1 |            0 |
+|   u_rom_bullet  |     obj_rom_bullet |          0 |          0 |       0 |    0 |    0 |      0 |      1 |            0 |
+|   u_rom_ebullet |    obj_rom_ebullet |          0 |          0 |       0 |    0 |    0 |      0 |      1 |            0 |
+|   u_rom_enemy   |      obj_rom_enemy |          0 |          0 |       0 |    0 |    0 |      1 |      0 |            0 |
+|   u_rom_player  |     obj_rom_player |          0 |          0 |       0 |    0 |    0 |      1 |      0 |            0 |
+|   u_rom_powerup |    obj_rom_powerup |          0 |          0 |       0 |    0 |    0 |      1 |      0 |            0 |
+|   u_vga         |         vga_driver |        365 |        365 |       0 |    0 |   45 |      0 |      0 |            0 |
+|   u_writer      |      canvas_writer |        585 |        585 |       0 |    0 |  210 |      0 |      0 |            0 |
++-----------------+--------------------+------------+------------+---------+------+------+--------+--------+--------------+
 
 

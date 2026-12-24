@@ -14,7 +14,13 @@
 //        v                    |   | collision    | descriptor snapshots
 //   space_shooter_fsm --------+   +-----------> game object registers
 //        ^
-//   key_debounce x4  (KEY0 left, KEY1 right, KEY2 fire, KEY3 start/restart)
+//   key_debounce x5  (KEY0 left, KEY1 right, KEY2 fire, KEY3 start/restart,
+//                     KEY_C pause/resume)
+//   PS/2 keyboard via the Nexys A7 USB-HID host bridge (J5 "USB HOST")
+//   optional HUD overlay + pause/start prompts added on the VGA output path
+//   Keyboard M: toggle EASY/HARD mode on START / GAME_OVER (latched at start)
+//     HARD adds enemy fire, 5 player HP, 1 HP lost per enemy/enemy-bolt hit
+//     and 1 HP lost per enemy that escapes below the bottom edge.
 //
 // Clocking: the whole design runs on the 100 MHz board clock.  `pix_ce` is a
 // registered clock enable that pulses every other cycle, so the VGA advances at
@@ -27,8 +33,8 @@
 //     uses vga_driver.field_active instead.  field_active falls once per frame,
 //     right after the last visible pixel (line 628, x=983).  canvas_writer starts
 //     on that falling edge and has 137,760 clk100 cycles before the next active
-//     pixel.  The worst case is 130,240 pixel issues + pipeline overhead; the
-//     measured dense render takes 130,248 clocks, leaving >7,500 clocks margin.
+//     pixel.  The worst case is 131,264 pixel issues + pipeline overhead; the
+//     measured dense render takes 131,274 clocks, leaving >6,400 clocks margin.
 //   * While the writer is busy, game_step/apply_hit are held off, so descriptors
 //     cannot change during a render.
 //   * The writer's done pulse commits hit masks. Next clock the FSM applies them;
@@ -41,7 +47,8 @@
 //
 // LED map:
 //   LED[7:0]  score in binary (saturating at 255)
-//   LED[11:8] 0
+//   LED[8]    keyboard left level, LED[9] right level, LED[10] PS/2 activity
+//   LED[11]   paused (PLAYING sub-mode; on-screen PAUSED + keyboard P/BTNC too)
 //   LED[12]   render_overrun sticky fault (should always stay off)
 //   LED[13]   ST_START
 //   LED[14]   ST_PLAYING
@@ -53,10 +60,17 @@ module game_top #(
 ) (
     input  wire        clk,          // 100 MHz, E3
     input  wire        rst_n,        // CPU_RESETN, C12, active-low
-    input  wire        key_left_n,   // BTNL / KEY0, active-low
-    input  wire        key_right_n,  // BTNR / KEY1, active-low
-    input  wire        key_fire_n,   // BTND / KEY2, active-low
-    input  wire        key_start_n,  // BTNU / KEY3, start & restart, active-low
+    // Nexys A7 user pushbuttons BTN* are ACTIVE-HIGH (pressing a button drives
+    // the FPGA pin HIGH).  The legacy _n port names are kept for constraints /
+    // existing testbench compatibility; each input is inverted below before
+    // entering key_debounce, which expects an active-low raw pin.
+    input  wire        key_left_n,   // BTNL / KEY0 (active-high pin, legacy name)
+    input  wire        key_right_n,  // BTNR / KEY1 (active-high pin, legacy name)
+    input  wire        key_fire_n,   // BTND / KEY2 (active-high pin, legacy name)
+    input  wire        key_start_n,  // BTNU / KEY3, start & restart (active-high pin)
+    input  wire        key_pause_n,  // BTNC, pause / resume (active-high pin)
+    input  wire        ps2_clk,      // USB-HID host bridge PS/2 clock, F4
+    input  wire        ps2_data,     // USB-HID host bridge PS/2 data, B2
     output wire [3:0]  vga_r,        // RGB444 red
     output wire [3:0]  vga_g,        // RGB444 green
     output wire [3:0]  vga_b,        // RGB444 blue
@@ -66,7 +80,9 @@ module game_top #(
 );
 
     localparam integer N_ENEMIES = 8;
-    localparam integer N_BULLETS = 4;
+    localparam integer N_BULLETS = 8;
+    localparam integer N_EBULLETS = 4;
+    localparam integer N_POWERUPS = 2;
     localparam integer CANVAS_WIDTH  = 400;
     localparam integer CANVAS_HEIGHT = 300;
     localparam integer CANVAS_PIXELS = CANVAS_WIDTH * CANVAS_HEIGHT; // 120000
@@ -125,23 +141,50 @@ module game_top #(
     wire key_right_level, key_right_press_unused, key_right_release_unused;
     wire key_fire_press,  key_fire_level_unused,  key_fire_release_unused;
     wire key_start_press, key_start_level_unused, key_start_release_unused;
+    wire key_pause_press, key_pause_level_unused, key_pause_release_unused;
 
     key_debounce #(.DEBOUNCE_CYCLES(DEBOUNCE_CYCLES)) u_key_left (
-        .clk(clk), .rst(rst), .key_n(key_left_n),
+        .clk(clk), .rst(rst), .key_n(~key_left_n),
         .level(key_left_level), .press(key_left_press_unused), .release_pulse(key_left_release_unused)
     );
     key_debounce #(.DEBOUNCE_CYCLES(DEBOUNCE_CYCLES)) u_key_right (
-        .clk(clk), .rst(rst), .key_n(key_right_n),
+        .clk(clk), .rst(rst), .key_n(~key_right_n),
         .level(key_right_level), .press(key_right_press_unused), .release_pulse(key_right_release_unused)
     );
     key_debounce #(.DEBOUNCE_CYCLES(DEBOUNCE_CYCLES)) u_key_fire (
-        .clk(clk), .rst(rst), .key_n(key_fire_n),
+        .clk(clk), .rst(rst), .key_n(~key_fire_n),
         .level(key_fire_level_unused), .press(key_fire_press), .release_pulse(key_fire_release_unused)
     );
     key_debounce #(.DEBOUNCE_CYCLES(DEBOUNCE_CYCLES)) u_key_start (
-        .clk(clk), .rst(rst), .key_n(key_start_n),
+        .clk(clk), .rst(rst), .key_n(~key_start_n),
         .level(key_start_level_unused), .press(key_start_press), .release_pulse(key_start_release_unused)
     );
+    key_debounce #(.DEBOUNCE_CYCLES(DEBOUNCE_CYCLES)) u_key_pause (
+        .clk(clk), .rst(rst), .key_n(~key_pause_n),
+        .level(key_pause_level_unused), .press(key_pause_press), .release_pulse(key_pause_release_unused)
+    );
+
+    // -------------------------------------------------------------------------
+    // External keyboard through the USB-HID host bridge.
+    // The on-board buttons and keyboard are OR-ed: either source can control
+    // the game.  Keyboard make/break event logic is in ps2_keyboard.
+    // -------------------------------------------------------------------------
+    wire kb_left_level, kb_right_level;
+    wire kb_fire_press, kb_start_press, kb_pause_press, kb_mode_press, kb_activity_led;
+    ps2_keyboard u_keyboard (
+        .clk(clk), .rst(rst),
+        .ps2_clk(ps2_clk), .ps2_data(ps2_data),
+        .left_level(kb_left_level), .right_level(kb_right_level),
+        .fire_press(kb_fire_press), .start_press(kb_start_press), .pause_press(kb_pause_press),
+        .mode_press(kb_mode_press),
+        .activity_led(kb_activity_led)
+    );
+    wire left_level  = key_left_level | kb_left_level;
+    wire right_level = key_right_level | kb_right_level;
+    wire fire_press  = key_fire_press | kb_fire_press;
+    wire start_press = key_start_press | kb_start_press;
+    wire pause_press = key_pause_press | kb_pause_press;
+    wire mode_press  = kb_mode_press;
 
     // -------------------------------------------------------------------------
     // VGA timing and canvas display path
@@ -152,6 +195,10 @@ module game_top #(
     wire        vga_active;
     wire        vga_field_active;
     wire        display_ready;
+    wire [9:0]  vga_screen_x, vga_screen_y;
+    wire        hud_active;
+    wire [11:0] hud_rgb;
+    wire [11:0] vga_rgb_out;
 
     vga_driver u_vga (
         .clk(clk),
@@ -164,12 +211,17 @@ module game_top #(
         .field_active(vga_field_active),
         .rgb(vga_rgb),
         .canvas_raddr(canvas_raddr),
-        .canvas_rdata(canvas_rdata)
+        .canvas_rdata(canvas_rdata),
+        .screen_x(vga_screen_x),
+        .screen_y(vga_screen_y)
     );
 
-    assign vga_r = vga_rgb[11:8];
-    assign vga_g = vga_rgb[7:4];
-    assign vga_b = vga_rgb[3:0];
+    // The HUD is an overlay on the video output only; the canvas contents and
+    // the 130,248-cycle vertical-blanking write budget are left untouched.
+    assign vga_rgb_out = (vga_active && display_ready && hud_active) ? hud_rgb : vga_rgb;
+    assign vga_r = vga_rgb_out[11:8];
+    assign vga_g = vga_rgb_out[7:4];
+    assign vga_b = vga_rgb_out[3:0];
 
     // -------------------------------------------------------------------------
     // 双端口画布 BRAM：Port A 由 VGA 读，Port B 由 canvas_writer 写。
@@ -215,19 +267,48 @@ module game_top #(
     end
 
     // -------------------------------------------------------------------------
+    // 玩家覆盖掩码 BRAM：1 bit/像素，玩家 pass 写入，敌弹 pass 读取。
+    // 用于困难模式下敌机子弹与玩家的像素级碰撞判定。
+    // -------------------------------------------------------------------------
+    (* ram_style = "block" *) reg player_mask_mem [0:CANVAS_PIXELS-1];
+    wire        pmask_re;
+    wire [16:0] pmask_raddr;
+    reg         pmask_rdata;
+    wire        pmask_we;
+    wire [16:0] pmask_waddr;
+    wire        pmask_wdata;
+
+    always @(posedge clk) begin
+        if (pmask_re)
+            pmask_rdata <= player_mask_mem[pmask_raddr];
+    end
+    always @(posedge clk) begin
+        if (pmask_we)
+            player_mask_mem[pmask_waddr] <= pmask_wdata;
+    end
+
+    // -------------------------------------------------------------------------
     // Game object state machine and its live descriptors
     // -------------------------------------------------------------------------
     wire [1:0]  game_state;
     wire [7:0]  score;
+    wire [2:0]  health;
+    wire        hard_mode;
     wire [39:0] bg_desc_live;
     wire [39:0] player_desc_live;
     wire [N_ENEMIES*40-1:0] enemies_desc_live;
     wire [N_BULLETS*40-1:0] bullets_desc_live;
+    wire [N_EBULLETS*40-1:0] ebullets_desc_live;
+    wire [N_POWERUPS*40-1:0] powerups_desc_live;
+    wire [N_POWERUPS*2-1:0] powerup_types_live;
+    wire [39:0] helper_desc_live;
 
     // Collision hand-off registers (captured when writer_done pulses).
     reg                         hit_player_q;
     reg [N_BULLETS-1:0]         hit_bullets_q;
     reg [N_BULLETS*3-1:0]       hit_owners_q;
+    reg [N_ENEMIES-1:0]         hit_enemies_q;
+    reg [N_EBULLETS-1:0]        hit_ebullets_q;
 
     // Scheduler-generated single-cycle events for the FSM.
     reg  [1:0] sched_state;
@@ -238,15 +319,20 @@ module game_top #(
 
     reg [1:0] pending_ticks;    // saturating 0..3, 60 Hz ticks not yet consumed
     reg       init_pending;     // draw the first canvas after reset
-    reg       start_latched;    // edge-latched BTNU start/restart event
-    reg       fire_latched;     // edge-latched BTND fire event
+    reg       start_latched;    // edge-latched start/restart event
+    reg       fire_latched;     // edge-latched fire event
+    reg       mode_latched;     // edge-latched keyboard M mode-toggle event
+    reg       paused;           // 1 = freeze PLAYING (no ticks, no game_step)
+    reg       pause_pending;    // pause/resume request waiting for scheduler IDLE
 
     wire fsm_apply = (sched_state == SCH_APPLY);
     wire fsm_step  = (sched_state == SCH_STEP) && (pending_ticks != 2'd0);
 
     space_shooter_fsm #(
         .N_ENEMIES(N_ENEMIES),
-        .N_BULLETS(N_BULLETS)
+        .N_BULLETS(N_BULLETS),
+        .N_EBULLETS(N_EBULLETS),
+        .N_POWERUPS(N_POWERUPS)
     ) u_fsm (
         .clk(clk),
         .rst(rst),
@@ -254,17 +340,26 @@ module game_top #(
         .apply_hit(fsm_apply),
         .start_button(start_latched),
         .fire_button(fire_latched),
-        .key_left(key_left_level),
-        .key_right(key_right_level),
+        .mode_toggle(mode_latched),
+        .key_left(left_level),
+        .key_right(right_level),
         .hit_player(hit_player_q),
         .hit_bullets(hit_bullets_q),
         .hit_owners(hit_owners_q),
+        .hit_enemies(hit_enemies_q),
+        .hit_ebullets(hit_ebullets_q),
         .state(game_state),
         .score(score),
+        .health(health),
+        .hard_mode(hard_mode),
         .bg_desc(bg_desc_live),
         .player_desc(player_desc_live),
         .enemies_desc(enemies_desc_live),
-        .bullets_desc(bullets_desc_live)
+        .bullets_desc(bullets_desc_live),
+        .ebullets_desc(ebullets_desc_live),
+        .powerups_desc(powerups_desc_live),
+        .powerup_types(powerup_types_live),
+        .helper_desc(helper_desc_live)
     );
 
     // -------------------------------------------------------------------------
@@ -274,15 +369,21 @@ module game_top #(
     wire [10:0] enemy_rom_addr;
     wire [10:0] player_rom_addr;
     wire [8:0]  bullet_rom_addr;
+    wire [8:0]  ebullet_rom_addr;
+    wire [10:0] powerup_rom_addr;
     wire [15:0] bg_rom_data;
     wire [15:0] enemy_rom_data;
     wire [15:0] player_rom_data;
     wire [15:0] bullet_rom_data;
+    wire [15:0] ebullet_rom_data;
+    wire [15:0] powerup_rom_data;
 
     obj_rom_background u_rom_bg    (.clk(clk), .addr(bg_rom_addr),     .dout(bg_rom_data));
     obj_rom_enemy      u_rom_enemy (.clk(clk), .addr(enemy_rom_addr),  .dout(enemy_rom_data));
     obj_rom_player     u_rom_player(.clk(clk), .addr(player_rom_addr), .dout(player_rom_data));
     obj_rom_bullet     u_rom_bullet(.clk(clk), .addr(bullet_rom_addr), .dout(bullet_rom_data));
+    obj_rom_ebullet    u_rom_ebullet(.clk(clk), .addr(ebullet_rom_addr), .dout(ebullet_rom_data));
+    obj_rom_powerup    u_rom_powerup(.clk(clk), .addr(powerup_rom_addr), .dout(powerup_rom_data));
 
     // -------------------------------------------------------------------------
     // Canvas composer
@@ -293,10 +394,14 @@ module game_top #(
     wire writer_hit_player;
     wire [N_BULLETS-1:0]   writer_hit_bullets;
     wire [N_BULLETS*3-1:0] writer_hit_owners;
+    wire [N_ENEMIES-1:0]   writer_hit_enemies;
+    wire [N_EBULLETS-1:0]  writer_hit_ebullets;
 
     canvas_writer #(
         .N_ENEMIES(N_ENEMIES),
-        .N_BULLETS(N_BULLETS)
+        .N_BULLETS(N_BULLETS),
+        .N_EBULLETS(N_EBULLETS),
+        .N_POWERUPS(N_POWERUPS)
     ) u_writer (
         .clk(clk),
         .rst(rst),
@@ -305,6 +410,10 @@ module game_top #(
         .player_desc(player_desc_live),
         .enemies_desc(enemies_desc_live),
         .bullets_desc(bullets_desc_live),
+        .ebullets_desc(ebullets_desc_live),
+        .powerups_desc(powerups_desc_live),
+        .powerup_types(powerup_types_live),
+        .helper_desc(helper_desc_live),
         .bg_rom_addr(bg_rom_addr),
         .bg_rom_data(bg_rom_data),
         .enemy_rom_addr(enemy_rom_addr),
@@ -313,6 +422,10 @@ module game_top #(
         .player_rom_data(player_rom_data),
         .bullet_rom_addr(bullet_rom_addr),
         .bullet_rom_data(bullet_rom_data),
+        .ebullet_rom_addr(ebullet_rom_addr),
+        .ebullet_rom_data(ebullet_rom_data),
+        .powerup_rom_addr(powerup_rom_addr),
+        .powerup_rom_data(powerup_rom_data),
         .canvas_we(canvas_we),
         .canvas_waddr(canvas_waddr),
         .canvas_wdata(canvas_wdata),
@@ -322,11 +435,19 @@ module game_top #(
         .mask_we(mask_we),
         .mask_waddr(mask_waddr),
         .mask_wdata(mask_wdata),
+        .pmask_re(pmask_re),
+        .pmask_raddr(pmask_raddr),
+        .pmask_rdata(pmask_rdata),
+        .pmask_we(pmask_we),
+        .pmask_waddr(pmask_waddr),
+        .pmask_wdata(pmask_wdata),
         .busy(writer_busy),
         .done(writer_done),
         .hit_player(writer_hit_player),
         .hit_bullets(writer_hit_bullets),
-        .hit_owners(writer_hit_owners)
+        .hit_owners(writer_hit_owners),
+        .hit_enemies(writer_hit_enemies),
+        .hit_ebullets(writer_hit_ebullets)
     );
 
     // -------------------------------------------------------------------------
@@ -343,6 +464,7 @@ module game_top #(
     // pending_ticks is deliberately NOT cleared here: one tick is consumed after
     // the render's collisions have been applied.
     assign writer_start = (sched_state == SCH_IDLE) && blank_start &&
+                          !paused && !pause_pending &&
                           (init_pending || (pending_ticks != 2'd0));
 
     always @(posedge clk) begin
@@ -359,15 +481,42 @@ module game_top #(
         if (rst) begin
             start_latched <= 1'b0;
             fire_latched  <= 1'b0;
+            mode_latched  <= 1'b0;
         end else if (fsm_step) begin
             // 同一沿到来的新按键优先保留，供下一拍消费。
-            start_latched <= key_start_press;
-            fire_latched  <= key_fire_press;
+            start_latched <= start_press;
+            fire_latched  <= fire_press;
+            mode_latched  <= mode_press;
         end else begin
-            if (key_start_press)
+            if (start_press)
                 start_latched <= 1'b1;
-            if (key_fire_press)
+            if (fire_press)
                 fire_latched <= 1'b1;
+            if (mode_press)
+                mode_latched <= 1'b1;
+        end
+    end
+
+    // -------------------------------------------------------------------------
+    // Pause/resume control (BTNC or keyboard P/Esc).
+    // The request is latched and applied only when the scheduler is IDLE, so
+    // a frame that is already being rendered always completes. While paused
+    // frame_tick does not accumulate and game_step is never asserted.
+    // -------------------------------------------------------------------------
+    always @(posedge clk) begin
+        if (rst) begin
+            paused        <= 1'b0;
+            pause_pending <= 1'b0;
+        end else if (game_state != ST_PLAYING) begin
+            paused        <= 1'b0;
+            pause_pending <= 1'b0;
+        end else begin
+            if (pause_press)
+                pause_pending <= 1'b1;
+            if (sched_state == SCH_IDLE && pause_pending) begin
+                paused        <= ~paused;
+                pause_pending <= 1'b0;
+            end
         end
     end
 
@@ -384,21 +533,27 @@ module game_top #(
             hit_player_q    <= 1'b0;
             hit_bullets_q   <= {N_BULLETS{1'b0}};
             hit_owners_q    <= {(N_BULLETS*3){1'b0}};
+            hit_enemies_q   <= {N_ENEMIES{1'b0}};
+            hit_ebullets_q  <= {N_EBULLETS{1'b0}};
         end else begin
             // Saturating pending-tick counter. A tick arriving on the same clock
             // that one is consumed leaves the count unchanged.
-            case ({frame_tick, fsm_step})
-                2'b10: begin
-                    if (pending_ticks != 2'd3)
-                        pending_ticks <= pending_ticks + 2'd1;
-                end
-                2'b01: begin
-                    pending_ticks <= pending_ticks - 2'd1;
-                end
-                default: begin
-                    pending_ticks <= pending_ticks;
-                end
-            endcase
+            if (paused || pause_pending) begin
+                pending_ticks <= 2'd0;
+            end else begin
+                case ({frame_tick, fsm_step})
+                    2'b10: begin
+                        if (pending_ticks != 2'd3)
+                            pending_ticks <= pending_ticks + 2'd1;
+                    end
+                    2'b01: begin
+                        pending_ticks <= pending_ticks - 2'd1;
+                    end
+                    default: begin
+                        pending_ticks <= pending_ticks;
+                    end
+                endcase
+            end
 
             // Fault monitor: writer must never still be busy once active video
             // begins. LED[12] is sticky until CPU_RESETN is pressed.
@@ -418,6 +573,8 @@ module game_top #(
                         hit_player_q  <= writer_hit_player;
                         hit_bullets_q <= writer_hit_bullets;
                         hit_owners_q  <= writer_hit_owners;
+                        hit_enemies_q <= writer_hit_enemies;
+                        hit_ebullets_q<= writer_hit_ebullets;
                         display_ready_r <= 1'b1;
                         sched_state <= SCH_APPLY;
                     end
@@ -436,10 +593,31 @@ module game_top #(
     end
 
     // -------------------------------------------------------------------------
+    // Optional on-screen HUD: score, start/game-over prompts, paused banner.
+    // It runs after the VGA driver and overlays only screen pixels.
+    // -------------------------------------------------------------------------
+    hud_overlay u_hud (
+        .screen_x(vga_screen_x),
+        .screen_y(vga_screen_y),
+        .game_state(game_state),
+        .paused(paused),
+        .score(score),
+        .health(health),
+        .hard_mode(hard_mode),
+        .hud_active(hud_active),
+        .hud_rgb(hud_rgb)
+    );
+
+    // -------------------------------------------------------------------------
     // Board LEDs
     // -------------------------------------------------------------------------
     assign led[7:0]  = score;
-    assign led[11:8] = 4'b0000;
+    // Keyboard diagnostics: LED8/9 mirror decoded A/D levels, LED10 pulses on
+    // any received PS/2 frame (~150 ms stretch).
+    assign led[8]    = kb_left_level;
+    assign led[9]    = kb_right_level;
+    assign led[10]   = kb_activity_led;
+    assign led[11]   = paused;
     assign led[12]   = render_overrun;
     assign led[13]   = (game_state == ST_START);
     assign led[14]   = (game_state == ST_PLAYING);

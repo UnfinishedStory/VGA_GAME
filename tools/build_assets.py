@@ -42,6 +42,8 @@ ASSETS = (
     ("player", 32, 32, 2, "obj_rom_player"),
     ("enemy", 32, 32, 2, "obj_rom_enemy"),
     ("bullet", 16, 16, 2, "obj_rom_bullet"),
+    ("ebullet", 16, 16, 2, "obj_rom_ebullet"),
+    ("powerup", 16, 16, 8, "obj_rom_powerup"),
     ("background", 64, 64, 2, "obj_rom_background"),
 )
 

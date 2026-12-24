@@ -15,17 +15,47 @@
 | RTL 回归（Icarus Verilog 12） | **5/5 PASS** |
 | Python 素材工具链测试 | **8/8 OK** |
 | Vivado 2019.1 综合 + 实现 + 写比特流 | **成功**，`synth_design Complete!` / `write_bitstream Complete!` |
-| 100 MHz 建立/保持时间 | **WNS +0.334 ns / WHS +0.128 ns**，TNS=THS=0 |
-| 资源占用 | LUT 917（1.45%）、FF 589（0.46%）、BRAM Tile **70/135（51.85%）**、DSP 0 |
+| 100 MHz 建立/保持时间 | **WNS +0.095 ns / WHS +0.117 ns**，TNS=THS=0 |
+| 资源占用 | LUT 2524（3.98%）、FF 1186（0.94%）、BRAM Tile **75.5/135（55.93%）**、DSP 0 |
 | DRC | **0 violations** |
-| 已附带比特流 | [`artifacts/vga_game.bit`](artifacts/vga_game.bit)（3,825,893 bytes，SHA-256 见 [`SHA256SUMS.txt`](artifacts/SHA256SUMS.txt)） |
+| 已附带比特流 | [`artifacts/vga_game.bit`](artifacts/vga_game.bit)（3,825,893 bytes，SHA-256 `32a0d405…cabe225`，见 [`SHA256SUMS.txt`](artifacts/SHA256SUMS.txt)） |
 | 实体板卡验证 | **尚未执行**（本机未操作实体开发板）；仿真的顶层图像/时序、真实 Vivado 布局布线与比特流生成均已完成 |
 
 仓库地址：<https://github.com/UnfinishedStory/VGA_GAME>
 
 ## 游戏内容与操作
 
-玩家驾驶屏幕底部的蓝色飞船，在星空中左右移动并向上发射等离子子弹；红色敌机不断从顶部随机位置生成并下降。子弹与敌人按**像素级透明轮廓**判定碰撞：命中后子弹和敌人同时消失并加 1 分。玩家飞船的任一不透明像素被敌人不透明像素覆盖即游戏结束。
+玩家驾驶屏幕底部的蓝色飞船，在星空中左右移动并向上发射等离子子弹；红色敌机不断从顶部随机位置生成并下降。子弹与敌人按**像素级透明轮廓**判定碰撞：命中后子弹和敌人同时消失并加 1 分。玩家飞船的任一不透明像素被敌人不透明像素覆盖即游戏结束。游戏支持暂停/继续，并在屏幕上直接显示分数与操作提示。
+
+### 难度模式（新增）
+
+用外接 USB 键盘上的 **`M`** 键切换难度（仅在 `START` / `GAME_OVER` 界面有效），该选择在**开始新游戏时锁存**，游戏中途按 `M` 不会改变当前这一局；复位后默认为 `EASY`。
+
+| 模式 | 规则 |
+|---|---|
+| `EASY`（默认） | 原版规则：只有玩家能开火；敌机越过底线不扣血不扣分；玩家被敌机命中即立刻 `GAME OVER` |
+| `HARD` | 敌机也会向下发射子弹（攻击频率已减半）；玩家有 **5 HP**，被敌机或敌机子弹的任一不透明像素命中扣 1 HP 并移除该敌机/子弹，每只敌机越过底部边线扣 1 HP；HP 降到 0 时 `GAME OVER`。得分仍只由击毁敌机增加，不受扣血影响；困难模式还会掉落增益道具 |
+
+`HUD` 顶部实时显示当前模式 `MODE EASY` / `MODE HARD` 与 `HP n`（仅困难模式显示）。困难模式的敌机子弹 16×16，每 60 Hz tick 下移 3 画布像素，最多同时 4 发；开火间隔从 **88 tick（0 分）缩短到 40 tick（12 分及以上）**（约为上一版 44→20 的一半），敌机槽位或子弹槽位已满时等待下一 tick 重试。
+
+### 增益道具（困难模式，新增）
+
+道具为 16×16 随机徽章，从屏幕顶部垂直下落（每 tick 1 画布像素），玩家机身包围盒触碰后立即获得并消耗：
+
+| 类型 | 图标 | 效果 |
+|---|---|---|
+| 多弹道 | 青色三发 | 一次开火同时发射 3 发平行子弹（左/中/右间隔 8 画布像素），持续 600 tick ≈ 10 s |
+| 高攻速 | 琥珀色闪电 | 开火冷却从 7 tick 缩短到 2 tick，持续 600 tick ≈ 10 s |
+| 回血 | 绿色十字 | 立即恢复 1 HP（上限 5；HP 已满时道具仍会消耗） |
+| 帮手 | 紫色小飞船 | 在玩家右侧上方（靠右边界时翻到左侧）召唤僚机，持续 600 tick ≈ 10 s；僚机每 12 tick 自动向上发射一发子弹，并占用玩家子弹池 |
+
+掉落规则：困难模式**开局即从顶部掉落 1 个**；之后**每获得 10 分**（10、20、…、250）再掉落 1 个；同屏最多 2 个未拾取道具，槽位满时等待空位再掉落。道具在简单模式不会生成。
+
+### 屏幕 HUD（新增）
+
+- 顶部状态栏实时显示 `SCORE nnn`（三位十进制，来自 8-bit 分数）、困难模式的 `HP n`，右侧显示 `MODE EASY` / `MODE HARD`。
+- START、GAME_OVER、暂停时在画面中央显示提示：`STELLAR PATROL / PRESS BTNU OR ENTER`、`GAME OVER / PRESS BTNU OR ENTER`、`PAUSED / PRESS BTNC OR P`。
+- HUD 是在 VGA 输出端叠加的屏幕空间图层，不写画布，也不占用场消隐写入预算；原来的画布、碰撞与帧调度逻辑不变。
 
 ### 按键（Nexys A7 实物丝印对应）
 
@@ -35,30 +65,54 @@
 | KEY1 | **BTNR** | M17 | 按住右移，可连续移动 |
 | KEY2 | **BTND** | P18 | 按一次发射一发；7 tick 冷却 + 4 发弹池 |
 | KEY3 | **BTNU** | M18 | START 界面开始 / GAME_OVER 后重新开始 |
+| 暂停 | **BTNC** | N17 | PLAYING 中按一次暂停，再按一次继续；暂停时场景冻结 |
 | 复位 | **CPU_RESETN** | C12 | 低有效，回 START 并清空全部游戏状态与自检故障位 |
 
 > Nexys A7 板面没有印“KEY0/1/2”，它们分别对应上表的 `BTNL/BTNR/BTND`；开始键额外映射到 `BTNU`。
+>
+> **电平说明**：除 `CPU_RESETN` 低有效外，Nexys A7 的 `BTN*` 用户按键均为**高有效**（按下 = 1）。顶层把引脚取反后送入原 `key_debounce`，因此 `key_*_n` 端口名只是历史命名。
+
+### 外接键盘（新增）
+
+把 **USB 键盘接到 Nexys A7 的 `USB HOST`（J5）接口**。板载 USB HID Host 芯片会把键盘报告转换为 PS/2 Scan Code Set 2，经 `PS2_CLK`（F4）/`PS2_DATA`（B2）送入 FPGA；FPGA 内由 `rtl/ps2_keyboard.v` 同步采样并解码，不需要在 FPGA 内实现 USB 协议栈。
+
+| 键盘键 | 功能 |
+|---|---|
+| `A` / `D` 或 `←` / `→` | 左移 / 右移（按住生效） |
+| `Space` 或 `J` | 开火 |
+| `Enter` | 开始 / 重新开始 |
+| `P` 或 `Esc` | 暂停 / 继续 |
+| `M` | 在 START / GAME_OVER 界面切换 EASY / HARD；开始新局时锁存 |
+
+板载按键与键盘可以同时使用，两路输入在顶层按位 OR 合并。方向键按住为连续电平，开火、开始、暂停为单拍事件。
+
+> 现场排查：先看屏幕是否出现 `SCORE 000` 与 `PRESS BTNU OR ENTER`（确认已烧录新版比特流）；A/D 只在 `PLAYING` 状态生效，START 状态先按 BTNU/Enter。按住 A 或 D 时看 **LED8/LED9**：不亮说明板载 USB HID 桥没有把该键扫描码送到 FPGA（检查键盘是否插在 `USB HOST` J5）；**LED10** 在收到任意有效 PS/2 帧后会亮约 150 ms，可作为“有没有收到键盘数据”的直接指示。LED8/LED9 亮但飞船不动时，再检查是否处于暂停（LED11）或 GAME_OVER。
 
 ### LED 显示
 
 | LED | 含义 |
 |---|---|
 | `LED[7:0]` | 当前分数，二进制（LED0 为最低位，如 5 分 = LED2+LED0 亮）；到 255 饱和 |
-| `LED[8..11]` | 恒为 0 |
+| `LED[8]` | 键盘方向诊断：按住 A/← 时亮（解码后的 `left_level`） |
+| `LED[9]` | 键盘方向诊断：按住 D/→ 时亮（解码后的 `right_level`） |
+| `LED[10]` | 键盘活动：收到任意有效 PS/2 帧后亮约 150 ms |
+| `LED[11]` | 暂停指示（PLAYING 且暂停时为 1） |
 | `LED[12]` | **render_overrun** 自检：画布未在消隐期内完成时置 1 并粘滞到复位；正常应始终熄灭 |
 | `LED[13]` | START / 等待开始 |
 | `LED[14]` | PLAYING / 游戏进行中 |
 | `LED[15]` | GAME_OVER / 游戏结束 |
 
-上电后的极小瞬间 VGA 为黑屏，第一帧完整画布在消隐期画完后才打开显示。看到星空与底部蓝色飞船、LED13 亮即处于 START，按 **BTNU** 开始（LED14 亮）。游戏结束后玩家飞船消失、对象冻结、LED15 亮；再按 **BTNU** 清零重开。
+上电后的极小瞬间 VGA 为黑屏，第一帧完整画布在消隐期画完后才打开显示。看到星空与底部蓝色飞船、顶部 `SCORE 000` 和中央提示、LED13 亮即处于 START，按 **BTNU** 或键盘 **Enter** 开始（LED14 亮）。PLAYING 中按 **BTNC** 或 **P/Esc** 暂停，画面显示 `PAUSED`、LED11 亮；再按一次继续。游戏结束后显示 `GAME OVER`、LED15 亮；再按 **BTNU** 或 **Enter** 清零重开。
 
 ### 玩法参数
 
 - 玩家 32×32 画布像素；每 60 Hz tick 水平移动 4 画布像素（屏幕 8 像素），限位 `x=0..368`；左右同按抵消。
-- 子弹 16×16，每 tick 上移 6 画布像素；从玩家正上方 `top=252` 出发；最多 4 发同时存在。
-- 敌人 32×32，共 8 个槽位；每 tick 下移 1 画布像素，走到底部后离场（不扣分）。
+- 玩家子弹 16×16，每 tick 上移 6 画布像素；从玩家正上方 `top=252` 出发；最多 8 发同时存在（多弹道/帮手共享此池）。
+- 敌人 32×32，共 8 个槽位；每 tick 下移 1 画布像素，走到底部后离场（EASY 不扣血；HARD 每只扣 1 HP）。
 - 新局 0.35 s（第 21 个 tick）后出现第一只敌人；相邻敌人生成间隔约 `max(25, 55 - 2×score)` tick，随分数从 55 tick 缩短到 25 tick（约 0.92 s → 0.42 s）。
 - 分数只统计被子弹击杀的敌人；同一敌人被多颗子弹同帧命中只加 1 分；游戏结束时分数保留显示在 LED[7:0]。
+- 困难模式中，玩家初始 5 HP；敌机/敌机子弹命中扣 1 HP 并消失，敌机越过底线扣 1 HP；HP 为 0 时结束游戏。敌机子弹每 tick 下移 3 画布像素，最多 4 发，开火间隔从 88 tick（0 分）缩短到 40 tick（12 分及以上）；碰撞同样按不透明像素判定。
+- 困难模式增益道具：开局 1 个、每 10 分 1 个，从顶部下落；多弹道/高攻速/帮手持续 600 tick，回血 +1 HP（上限 5）；同屏最多 2 个未拾取道具。
 
 ## 快速上手
 
@@ -73,7 +127,7 @@
 vivado -mode batch -source vivado/build.tcl -nojournal -nolog -tclargs -jobs 6
 ```
 
-脚本自动建立 `build/vivado_project/vga_game.xpr`，加入 9 个 RTL 文件与约束，做综合、实现、写比特流，把报告写到 `build/reports/`，并复制最终文件到 `artifacts/vga_game.bit`。没有需要手工生成的 IP 核。
+脚本自动建立 `build/vivado_project/vga_game.xpr`，加入 13 个 RTL 文件与约束，做综合、实现、写比特流，把报告写到 `build/reports/`，并复制最终文件到 `artifacts/vga_game.bit`。没有需要手工生成的 IP 核。
 
 想用 GUI 查看：先运行脚本，然后打开 `build/vivado_project/vga_game.xpr`。也可以按 [Vivado 指南](docs/vivado_guide.md) 手工新建工程或生成可选 IP。
 
@@ -91,8 +145,8 @@ python -m unittest discover -s tools -p "test_*.py" -v
 ```text
 PASS key_debounce
 PASS vga_driver        完整 692,640 像素时隙逐拍核对；帧=1,385,280 个 clk100
-PASS canvas_writer     最坏 130,248 周期 < 消隐 137,760 周期，余量 7,512 周期
-PASS space_shooter_fsm 移动/开火/弹池/生成/重复命中只加 1 分/结束/重开
+PASS canvas_writer     最坏 133,838 周期 < 消隐 137,760 周期，余量 3,922 周期
+PASS space_shooter_fsm 移动/开火/弹池/生成/重复命中只加 1 分/结束/重开/困难模式/增益道具
 PASS game_top          黑屏启动、真实按键、真实像素碰撞、LED、重开
 ```
 
@@ -134,7 +188,7 @@ COE 像素字为 **RGBA4440**：`alpha[15], R[14:11], G[10:7], B[6:3], 低位[2:
 
 ```text
  60 Hz frame_tick ──> 帧调度器 ──> canvas_writer ──写──> 画布 BRAM 400×300 RGB444
-                          ▲              │                + 敌人 owner mask BRAM
+                          ▲              │                + 敌人 owner mask / 玩家 mask BRAM
                           │              │ 读 ROM (1 拍)
                     space_shooter_fsm <──┘ 像素碰撞结果
                           │
@@ -143,12 +197,12 @@ COE 像素字为 **RGBA4440**：`alpha[15], R[14:11], G[10:7], B[6:3], 低位[2:
  VGA 读画布 BRAM ──> vga_driver (1040×666 @ 50 MHz) ──> 800×600 @ 72.1876 Hz
 ```
 
-- **画布**：400×300 RGB444（120,000×12 bit），VGA 读、游戏逻辑写；VGA 坐标右移 1 位得到 2 倍放大。另有 120,000×4 bit 的 owner mask 记录敌人覆盖。
-- **对象**：背景（64×64 可平铺星图）、玩家、最多 8 个敌人、最多 4 发子弹；每对象保留 `left/top/right/bottom/valid/sign/priority`，使用 16 位 RGBA4440 ROM，地址为 `{sign, y_offset, x_offset}`。合成顺序为 背景 → 敌人 → 玩家 → 子弹，只有 `alpha=1` 才覆盖。
-- **核心游戏 FSM**：START / PLAYING / GAME_OVER；管理移动、开火、生成、计分、结束与重开。
-- **刷写 FSM**：背景 pass 同时充当清屏（每个像素必写），随后敌人/玩家/子弹；全部像素吞吐 1 pixel/clock（一级同步 ROM 流水线）。最坏 130,240 个像素 issue，实测 130,248 个 100 MHz 周期，小于 66 行场消隐加前后沿的 **137,760** 个周期（1.3776 ms）。
+- **画布**：400×300 RGB444（120,000×12 bit），VGA 读、游戏逻辑写；VGA 坐标右移 1 位得到 2 倍放大。另有 120,000×4 bit 的 owner mask 记录敌人覆盖，以及 120,000×1 bit 的玩家 mask 记录玩家覆盖。
+- **对象**：背景（64×64 可平铺星图）、玩家、最多 8 个敌人、最多 8 发玩家子弹、最多 4 发敌机子弹、最多 2 个未拾取增益道具，以及困难模式的可选僚机帮手；每对象保留 `left/top/right/bottom/valid/sign/priority`，使用 16 位 RGBA4440 ROM（道具另带 2-bit 类型，ROM 地址为 `{type, sign, y_offset, x_offset}`）。合成顺序为 背景 → 敌人 → 道具 → 玩家 → 帮手 → 玩家子弹 → 敌机子弹，只有 `alpha=1` 才覆盖。
+- **核心游戏 FSM**：START / PLAYING / GAME_OVER；管理移动、开火、生成、计分、结束与重开；困难模式下管理敌机开火、5 HP 扣血与越线扣血，并在开局时锁存键盘 `M` 选择的模式。
+- **刷写 FSM**：背景 pass 同时充当清屏（每个像素必写），随后敌人/道具/玩家/帮手/玩家子弹/敌机子弹；全部像素吞吐 1 pixel/clock（一级同步 ROM 流水线）。最坏 133,824 个像素 issue，实测 133,838 个 100 MHz 周期，小于 66 行场消隐加前后沿的 **137,760** 个周期（1.3776 ms）。
 - **无撕裂**：writer 仅在每帧最后一个可见像素之后的 `field_active` 下降沿启动；`RENDER` 期间冻结对象、禁止 `game_step`，`done` 后先 APPLY 碰撞，再 STEP 消费 60 Hz tick。VGA 72.1876 Hz 与游戏 60 Hz 解耦，单缓冲已足够，不需要双份显存。
-- **像素级碰撞**：敌人 pass 将 `{valid, enemy_id}` 写入覆盖掩码；玩家/子弹 pass 对同一像素读 mask，只有精灵 `alpha=1` 且 mask 有效才命中。不是包围盒近似；透明边缘不会误判。
+- **像素级碰撞**：敌人 pass 将 `{valid, enemy_id}` 写入覆盖掩码；玩家/玩家子弹 pass 对同一像素读 enemy mask，只有精灵 `alpha=1` 且 mask 有效才命中；玩家 pass 还写入玩家 mask，敌机子弹 pass 读取它，敌机子弹与玩家同样按不透明像素判定。不是包围盒近似；透明边缘不会误判。
 - **单时钟域**：整个设计跑在板载 100 MHz；`pix_ce` 每两拍使能一次形成 50 MHz 像素节拍，避免逻辑分频时钟和跨时钟域。VGA 时序助记：行 `120+64+800+56=1040`，场 `6+23+600+37=666`，同步均正极性。
 - **60 Hz tick**：`1,666,667` 个 100 MHz 周期 → 59.999988 Hz；与 50 MHz 像素时钟及 72.19 Hz 刷新率都独立。
 
@@ -158,18 +212,22 @@ COE 像素字为 **RGBA4440**：`alpha[15], R[14:11], G[10:7], B[6:3], 低位[2:
 
 | 路径 | 说明 |
 |---|---|
-| [`rtl/game_top.v`](rtl/game_top.v) | 顶层：复位/时钟使能、60 Hz tick、帧调度器、画布/掩码 BRAM、VGA/writer/FSM/ROM 实例化、LED |
+| [`rtl/game_top.v`](rtl/game_top.v) | 顶层：复位/时钟使能、60 Hz tick、帧调度器、暂停控制、键盘/按键合并、画布/掩码 BRAM、VGA/writer/FSM/ROM 实例化、HUD 与 LED |
 | [`rtl/vga_driver.v`](rtl/vga_driver.v) | 1040×666 时序、正极性同步、2 倍坐标映射、RGB 对齐、场消隐标记 |
-| [`rtl/canvas_writer.v`](rtl/canvas_writer.v) | 四 pass 合成 FSM、同步流水线、owner mask、逐像素碰撞、命中锁存 |
-| [`rtl/space_shooter_fsm.v`](rtl/space_shooter_fsm.v) | 对象寄存器与游戏 FSM、LFSR、生成/冷却/计分/结束/重开 |
+| [`rtl/canvas_writer.v`](rtl/canvas_writer.v) | 七 pass 合成 FSM（背景/敌人/道具/玩家/帮手/玩家子弹/敌机子弹）、同步流水线、敌人 owner mask 与玩家 mask、逐像素碰撞、命中锁存 |
+| [`rtl/space_shooter_fsm.v`](rtl/space_shooter_fsm.v) | 对象寄存器与游戏 FSM、LFSR、生成/冷却/计分/结束/重开；困难模式（敌机开火、5 HP 扣血、越线扣血）、增益道具与僚机、模式锁存 |
 | [`rtl/key_debounce.v`](rtl/key_debounce.v) | 两级同步 + 计数消抖 + level/press/release_pulse |
+| [`rtl/ps2_keyboard.v`](rtl/ps2_keyboard.v) | PS/2 同步采样 + 约 320 ns 去抖滤波、11-bit 帧接收（与 Digilent 参考一致不因奇偶/停止位拒收整帧）、Set-2 make/break 与 E0 扩展码解码；输出方向电平、动作单拍与 LED 活动指示 |
+| [`rtl/hud_overlay.v`](rtl/hud_overlay.v) | 纯组合屏幕空间 HUD：顶部 `SCORE nnn`、`HP n` 与 `MODE EASY/HARD`，START/GAME_OVER/PAUSED 居中提示；不修改画布 |
 | [`rtl/obj_rom_player.v`](rtl/obj_rom_player.v) | 玩家 ROM，2048×16，1 拍同步读，由 COE 生成 |
 | [`rtl/obj_rom_enemy.v`](rtl/obj_rom_enemy.v) | 敌人 ROM，2048×16 |
 | [`rtl/obj_rom_bullet.v`](rtl/obj_rom_bullet.v) | 子弹 ROM，512×16 |
+| [`rtl/obj_rom_ebullet.v`](rtl/obj_rom_ebullet.v) | 敌机子弹 ROM，512×16（由 `assets/coe/ebullet.coe` 生成） |
+| [`rtl/obj_rom_powerup.v`](rtl/obj_rom_powerup.v) | 增益道具 ROM，2048×16（4 种类型 × 2 帧动画，由 `assets/coe/powerup.coe` 生成） |
 | [`rtl/obj_rom_background.v`](rtl/obj_rom_background.v) | 背景图块 ROM，8192×16 |
 | [`constraints/nexys_a7.xdc`](constraints/nexys_a7.xdc) | Nexys A7-100T 时钟、复位、4 键、VGA、16 LED 约束，CFGBVS/CONFIG_VOLTAGE，异步输入 false path |
-| [`assets/png/`](assets/png/) | 4 张原始 RGBA PNG sheet（玩家/敌人/子弹/背景） |
-| [`assets/coe/`](assets/coe/) | 4 份 16 位十六进制 COE |
+| [`assets/png/`](assets/png/) | 6 张原始 RGBA PNG sheet（玩家/敌人/玩家子弹/敌机子弹/增益道具/背景） |
+| [`assets/coe/`](assets/coe/) | 6 份 16 位十六进制 COE |
 | [`tools/png_to_coe.py`](tools/png_to_coe.py) | PNG→RGBA4440 COE，支持 alpha、纵向/横向 sheet、多文件 |
 | [`tools/coe_to_verilog.py`](tools/coe_to_verilog.py) | COE→可综合 ROM `.v` |
 | [`tools/gen_art.py`](tools/gen_art.py) / [`tools/build_assets.py`](tools/build_assets.py) | 生成原创像素素材 / 一键重建素材链和预览图 |
@@ -186,7 +244,7 @@ COE 像素字为 **RGBA4440**：`alpha[15], R[14:11], G[10:7], B[6:3], 低位[2:
 
 ## Vivado IP 核要点
 
-**默认工程需要生成的 IP 核数量为 0。** 画布/掩码/四块 ROM 全部由行为级 RTL 推断为 Block RAM；Vivado 日志已确认四块 ROM 因 `rom_style="block"` 被映射到 BRAM。你不需要在 IP Catalog 里点任何 Generate。
+**默认工程需要生成的 IP 核数量为 0。** 画布/掩码/六块 ROM 全部由行为级 RTL 推断为 Block RAM；Vivado 日志已确认六块 ROM 因 `rom_style="block"` 被映射到 BRAM。你不需要在 IP Catalog 里点任何 Generate。
 
 如果课程报告要求说明 IP 参数（或你想替换为 IP），[Vivado 指南 §3.1](docs/vivado_guide.md#31-若课程要求必须用-ip-catalog参考配置) 给出了 Block Memory Generator 的完整配置：
 
@@ -194,23 +252,26 @@ COE 像素字为 **RGBA4440**：`alpha[15], R[14:11], G[10:7], B[6:3], 低位[2:
 |---|---|---:|---|---|
 | 画布 | Simple Dual Port RAM | 12 × 120000 | 17 bit | Port A 写，Port B 读；1 拍同步读；同一 100 MHz 时钟 |
 | owner mask | Simple Dual Port RAM | 4 × 120000 | 17 bit | 写/读各一端口，1 拍同步读 |
+| 玩家 mask | Simple Dual Port RAM | 1 × 120000 | 17 bit | 玩家 pass 写、敌弹 pass 读；1 拍同步读，用于敌弹-玩家像素碰撞 |
 | 背景 ROM | Single Port ROM（加载 COE） | 16 × 8192 | 13 bit `{sign,y[5:0],x[5:0]}` | 保持 1 拍读延迟 |
 | 敌人/玩家 ROM | Single Port ROM（加载 COE） | 16 × 2048 | 11 bit `{sign,y[4:0],x[4:0]}` | 保持 1 拍读延迟 |
 | 子弹 ROM | Single Port ROM（加载 COE） | 16 × 512 | 9 bit `{sign,y[3:0],x[3:0]}` | 保持 1 拍读延迟 |
+| 敌机子弹 ROM | Single Port ROM（加载 COE） | 16 × 512 | 9 bit `{sign,y[3:0],x[3:0]}` | 保持 1 拍读延迟 |
+| 增益道具 ROM | Single Port ROM（加载 COE） | 16 × 2048 | 11 bit `{type[1:0],sign,y[3:0],x[3:0]}` | 保持 1 拍读延迟 |
 
 **注意**：若改用 BMG IP，需关闭输出寄存器以保持 1 拍读延迟（或相应加拍调整 writer 流水线）；ROM 的 COE 选择 `assets/coe/*.coe`，Radix=16。默认已生成的 `.v` ROM 无需 IP 配置，推荐直接用默认工程。
 
 ### 显存容量结论
 
-XC7A100T 有 135 个 36 Kb Block RAM Tile，本设计占 **70 个（51.85%）**，**不超容量，无需降分辨率**。画布实际推断为 48 个 RAMB36、mask 为 16 个 RAMB36、四块 ROM 合 6 个 Tile。
+XC7A100T 有 135 个 36 Kb Block RAM Tile，本设计占 **75.5 个（55.93%）**（74 个 RAMB36 + 3 个 RAMB18），**不超容量，无需降分辨率**。画布实际推断为 48 个 RAMB36、敌人 owner mask 为 16 个 RAMB36、玩家 mask 约 4 个 RAMB36，六块 ROM 合 7.5 个 Tile。
 
 若要移植到更小器件：优先考虑 **200×150 RGB444 + 4× 放大**（约 22 个 BRAM Tile，最省），或保留 400×300 但把颜色降到 **RGB332**（约 54 个 Tile）。完整对比、为什么不能简单双缓冲，见 [Vivado 指南 §5 资源余量与降配方案](docs/vivado_guide.md#5-资源余量与降配方案)。
 
 ## 验证、时序与可重复性
 
 - 所有 RTL 测试为自检式，不是只看波形：VGA 的 692,640 个像素时隙逐拍对比；writer 用独立黄金模型检查全部 120,000 个像素和 mask；FSM 检查首生/次生 tick、冷却边界、弹池满、重复 owner 计分、GAME_OVER/重开。
-- 顶层集成测试只加速 tick/消抖参数，保留真实 VGA 时序、真实 400×300 画布和真实 ROM；覆盖从按键→bullet→真实像素碰撞→LED 分数→真实玩家碰撞→GAME_OVER→重开。详见 [验证记录](docs/verification.md)。
-- 最终 Vivado 默认参数为准确 part `xc7a100tcsg324-1`：100 MHz 建立 WNS **+0.334 ns**、保持 WHS **+0.128 ns**，TNS/THS 均 0，DRC 0 违规。完整报告在 [`reports/`](reports/)。
+- 顶层集成测试只加速 tick/消抖参数，保留真实 VGA 时序、真实 400×300 画布和真实 ROM；覆盖从按键→bullet→真实像素碰撞→分数→真实玩家碰撞→GAME_OVER→重开，以及 BTNC 暂停/键盘 P 恢复、Enter 重开、A/右方向键/Space 键盘控制、HUD 叠加，以及键盘 M 选择困难模式、敌机真实开火、敌机子弹真实像素命中扣 1 HP 和 HP 归零才结束。详见 [验证记录](docs/verification.md)。
+- 最终 Vivado 默认参数为准确 part `xc7a100tcsg324-1`：100 MHz 建立 WNS **+0.095 ns**、保持 WHS **+0.117 ns**，TNS/THS 均 0，DRC 0 违规。完整报告在 [`reports/`](reports/)。当前比特流已包含困难模式（键盘 M 选择、5 HP、敌机子弹、越线扣血、攻击频率减半）、增益道具（多弹道/高攻速/回血/僚机帮手）、HUD 模式/HP 显示、玩家覆盖掩码、暂停/HUD/外接键盘改动、PS/2 输入滤波/LED 诊断及 BTN* 按键极性修正。
 - **未做实体上板测试**：本机没有操作真实 Nexys A7 的显示器/按键；比特流由 Vivado 实际写出，可直接烧录验证。若上板遇到现象，请把 LED/屏幕具体表现告诉我。
 
 ## 常见问题
@@ -219,7 +280,7 @@ XC7A100T 有 135 个 36 Kb Block RAM Tile，本设计占 **70 个（51.85%）**�
 2. **为什么 60 Hz 和 72 Hz 不一致还能稳定？** 60 Hz 只是游戏逻辑节拍；画布只在 72.19 Hz 帧消隐的 1.3776 ms 里更新完，之后整帧显示，因此不要求两者同频。若改成 16.67 ms 整帧写入，会撕裂；本设计没有这么做。
 3. **`active_video` 为什么不能用来检测场消隐？** 它在每行行消隐都会下降。顶层的调度用 `field_active`，每帧只在最后一个可见像素后下降一次；这是顶层集成测试抓到的真实易错点，已覆盖在 `tb_vga_driver`。
 4. **COE 里 alpha 和低位怎么放？** bit15=alpha，bit14:11=R，bit10:7=G，bit6:3=B，bit2:0=0。`png_to_coe.py` 会处理 8→4 bit（取高半字节）及 alpha 阈值；透明像素直接为 0。
-5. **找不到 KEY0/KEY1/KEY2？** 板上没有这个丝印；KEY0=BTNL，KEY1=BTNR，KEY2=BTND，开始/重开=BTNU，复位=CPU_RESETN。见上文引脚表。
+5. **找不到 KEY0/KEY1/KEY2？** 板上没有这个丝印；KEY0=BTNL，KEY1=BTNR，KEY2=BTND，开始/重开=BTNU，暂停=BTNC，复位=CPU_RESETN。见上文引脚表。**外接键盘没反应？** 确认键盘插在 `USB HOST`（J5）而不是 PROG/UART 口；键盘模块使用 F4/B2 引脚，插上后不需要额外驱动。
 6. **LED12 亮了？** 表示自定义修改后 `render_overrun=1`（画布未在消隐期完成）。原版在回归和实现中不会亮；若改过参数，先重跑 `tb_canvas_writer` 与 `tb_game_top`，保证最坏渲染 <137,760 周期，再按 CPU_RESETN 清故障位。
 7. **能改难度/速度/槽位数吗？** 移动/子弹/敌人速度、初位、冷却和生成间隔集中在 `space_shooter_fsm.v` 的 `localparam` 与逻辑中；`N_ENEMIES<=8`、`N_BULLETS<=4` 受固定 owner 位宽约束。改槽位数还要同步检查顶层/writer 的参数和时序预算。
 

@@ -48,7 +48,11 @@ set rtl_files [list \
     [file join $root_dir rtl obj_rom_enemy.v] \
     [file join $root_dir rtl obj_rom_player.v] \
     [file join $root_dir rtl obj_rom_bullet.v] \
+    [file join $root_dir rtl obj_rom_ebullet.v] \
+    [file join $root_dir rtl obj_rom_powerup.v] \
     [file join $root_dir rtl key_debounce.v] \
+    [file join $root_dir rtl ps2_keyboard.v] \
+    [file join $root_dir rtl hud_overlay.v] \
     [file join $root_dir rtl vga_driver.v] \
     [file join $root_dir rtl space_shooter_fsm.v] \
     [file join $root_dir rtl canvas_writer.v] \

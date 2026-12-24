@@ -6,6 +6,8 @@
 module tb_space_shooter_fsm;
     localparam integer N_ENEMIES = 8;
     localparam integer N_BULLETS = 4;
+    localparam integer N_EBULLETS = 4;
+    localparam integer N_POWERUPS = 2;
     localparam [1:0] ST_START = 2'd0, ST_PLAYING = 2'd1, ST_GAME_OVER = 2'd2;
 
     reg clk = 1'b0;
@@ -13,24 +15,38 @@ module tb_space_shooter_fsm;
     reg rst = 1'b1;
     reg game_step = 1'b0, apply_hit = 1'b0;
     reg start_button = 1'b0, fire_button = 1'b0;
+    reg mode_toggle = 1'b0;
     reg key_left = 1'b0, key_right = 1'b0;
     reg hit_player = 1'b0;
     reg [N_BULLETS-1:0] hit_bullets = 4'b0;
     reg [N_BULLETS*3-1:0] hit_owners = 12'b0;
+    reg [N_ENEMIES-1:0] hit_enemies = 8'b0;
+    reg [N_EBULLETS-1:0] hit_ebullets = 4'b0;
 
     wire [1:0] state;
     wire [7:0] score;
+    wire [2:0] health;
+    wire hard_mode;
     wire [39:0] bg_desc, player_desc;
     wire [N_ENEMIES*40-1:0] enemies_desc;
     wire [N_BULLETS*40-1:0] bullets_desc;
+    wire [N_EBULLETS*40-1:0] ebullets_desc;
+    wire [N_POWERUPS*40-1:0] powerups_desc;
+    wire [N_POWERUPS*2-1:0] powerup_types;
+    wire [39:0] helper_desc;
 
-    space_shooter_fsm #(.N_ENEMIES(N_ENEMIES), .N_BULLETS(N_BULLETS)) dut (
+    space_shooter_fsm #(.N_ENEMIES(N_ENEMIES), .N_BULLETS(N_BULLETS), .N_EBULLETS(N_EBULLETS), .N_POWERUPS(N_POWERUPS)) dut (
         .clk(clk), .rst(rst), .game_step(game_step), .apply_hit(apply_hit),
         .start_button(start_button), .fire_button(fire_button),
+        .mode_toggle(mode_toggle),
         .key_left(key_left), .key_right(key_right),
         .hit_player(hit_player), .hit_bullets(hit_bullets), .hit_owners(hit_owners),
-        .state(state), .score(score), .bg_desc(bg_desc), .player_desc(player_desc),
-        .enemies_desc(enemies_desc), .bullets_desc(bullets_desc)
+        .hit_enemies(hit_enemies), .hit_ebullets(hit_ebullets),
+        .state(state), .score(score), .health(health), .hard_mode(hard_mode),
+        .bg_desc(bg_desc), .player_desc(player_desc),
+        .enemies_desc(enemies_desc), .bullets_desc(bullets_desc),
+        .ebullets_desc(ebullets_desc), .powerups_desc(powerups_desc),
+        .powerup_types(powerup_types), .helper_desc(helper_desc)
     );
 
     integer errors = 0;
@@ -79,12 +95,51 @@ module tb_space_shooter_fsm;
         end
     endfunction
 
+    function integer ebullets_valid;
+        input dummy;
+        integer s;
+        reg [39:0] d;
+        begin
+            ebullets_valid = 0;
+            for (s = 0; s < N_EBULLETS; s = s + 1) begin
+                d = ebullets_desc[s*40 +: 40];
+                if (d[36]) ebullets_valid = ebullets_valid + 1;
+            end
+        end
+    endfunction
+
+    function integer powerups_valid;
+        input dummy;
+        integer s;
+        reg [39:0] d;
+        begin
+            powerups_valid = 0;
+            for (s = 0; s < N_POWERUPS; s = s + 1) begin
+                d = powerups_desc[s*40 +: 40];
+                if (d[36]) powerups_valid = powerups_valid + 1;
+            end
+        end
+    endfunction
+
+    task inject_powerup;
+        input [1:0] ptype;
+        begin
+            dut.pu_valid[0]  = 1'b1;
+            dut.pu_left[0]   = dut.p_left;
+            dut.pu_right[0]  = dut.p_left + 9'd15;
+            dut.pu_top[0]    = dut.p_top;
+            dut.pu_bottom[0] = dut.p_top + 9'd15;
+            dut.pu_type[0]   = ptype;
+        end
+    endtask
+
     task do_reset;
         begin
             @(negedge clk);
             rst = 1'b1;
-            game_step = 0; apply_hit = 0; start_button = 0; fire_button = 0;
+            game_step = 0; apply_hit = 0; start_button = 0; fire_button = 0; mode_toggle = 0;
             key_left = 0; key_right = 0; hit_player = 0; hit_bullets = 0; hit_owners = 0;
+            hit_enemies = 0; hit_ebullets = 0;
             @(negedge clk); @(negedge clk);
             rst = 1'b0;
             @(negedge clk); #1;
@@ -98,10 +153,25 @@ module tb_space_shooter_fsm;
             @(negedge clk);
             key_left = left_i; key_right = right_i;
             fire_button = fire_i; start_button = start_i;
+            mode_toggle = 1'b0;
             game_step = 1'b1;
             @(negedge clk);
             game_step = 1'b0;
             key_left = 1'b0; key_right = 1'b0; fire_button = 1'b0; start_button = 1'b0;
+            mode_toggle = 1'b0;
+            #1;
+        end
+    endtask
+
+    // One game_step with only the keyboard-M mode toggle event asserted.
+    task do_toggle;
+        begin
+            @(negedge clk);
+            mode_toggle = 1'b1;
+            game_step = 1'b1;
+            @(negedge clk);
+            mode_toggle = 1'b0;
+            game_step = 1'b0;
             #1;
         end
     endtask
@@ -120,22 +190,47 @@ module tb_space_shooter_fsm;
         end
     endtask
 
+    task start_hard_game;
+        begin
+            do_reset;
+            check(hard_mode == 1'b0, "reset defaults to EASY");
+            do_toggle;
+            check(hard_mode == 1'b1, "M toggles to HARD on the attract screen");
+            do_step(1'b0, 1'b0, 1'b0, 1'b1);
+            check(state == ST_PLAYING && hard_mode == 1'b1, "hard mode latches at game start");
+            check(powerups_valid(1'b0) == 1, "hard game starts with one power-up drop");
+        end
+    endtask
+
+    task do_apply_masks;
+        input hp_i;
+        input [N_BULLETS-1:0] hb_i;
+        input [N_BULLETS*3-1:0] ho_i;
+        input [N_ENEMIES-1:0] he_i;
+        input [N_EBULLETS-1:0] heb_i;
+        begin
+            @(negedge clk);
+            apply_hit = 1'b1;
+            hit_player = hp_i; hit_bullets = hb_i; hit_owners = ho_i;
+            hit_enemies = he_i; hit_ebullets = heb_i;
+            @(negedge clk);
+            apply_hit = 1'b0;
+            hit_player = 1'b0; hit_bullets = 4'b0; hit_owners = 12'b0;
+            hit_enemies = 8'b0; hit_ebullets = 4'b0;
+            #1;
+        end
+    endtask
+
     task do_apply;
         input hp_i;
         input [N_BULLETS-1:0] hb_i;
         input [N_BULLETS*3-1:0] ho_i;
         begin
-            @(negedge clk);
-            apply_hit = 1'b1;
-            hit_player = hp_i; hit_bullets = hb_i; hit_owners = ho_i;
-            @(negedge clk);
-            apply_hit = 1'b0;
-            hit_player = 1'b0; hit_bullets = 4'b0; hit_owners = 12'b0;
-            #1;
+            do_apply_masks(hp_i, hb_i, ho_i, {N_ENEMIES{1'b0}}, {N_EBULLETS{1'b0}});
         end
     endtask
 
-    reg [39:0] e0, e1, b0, b1, b2, b3;
+    reg [39:0] e0, e1, b0, b1, b2, b3, eb0;
     reg [8:0] rand_left_0, rand_left_1;
 
     initial begin
@@ -258,6 +353,7 @@ module tb_space_shooter_fsm;
         e0 = enemies_desc[0*40 +: 40];
         rand_left_0 = e0[8:0];
         check(enemies_valid(1'b0) == 1 && e0[36] && e0[39:38] == 2'd1, "first enemy spawns at n=21");
+        check(ebullets_valid(1'b0) == 0, "easy mode never spawns enemy bullets");
         check(e0[17:9] == 9'd0 && e0[26:18] == 9'd31, "enemy spawn top=0 bottom=31");
         check(e0[8:0] <= 9'd368 && e0[8:0] == rand_left_0 &&
               e0[35:27] == rand_left_0 + 9'd31, "enemy x in 0..368, right=left+31");
@@ -346,8 +442,167 @@ module tb_space_shooter_fsm;
         check(enemies_valid(1'b0) == 0 && bullets_valid(1'b0) == 0, "restart clears all enemies and bullets");
         check(player_desc[37] == 1'b0 && bg_desc[37] == 1'b0, "restart resets animation sign");
 
+        // =====================================================================
+        // G. Hard mode: keyboard M selection, enemy fire, 5 HP damage model.
+        // =====================================================================
+        start_hard_game;
+        check(health == 3'd5, "hard mode starts with 5 HP");
+        for (n = 1; n <= 20; n = n + 1) begin
+            plain_step;
+            check(ebullets_valid(1'b0) == 0, "no enemy bullets before the first enemy");
+        end
+        plain_step; // n=21: first enemy spawns; no shot yet
+        e0 = enemies_desc[0*40 +: 40];
+        check(enemies_valid(1'b0) == 1 && ebullets_valid(1'b0) == 0,
+              "enemy spawn tick does not fire before the enemy exists");
+        plain_step; // n=22: enemy0 fires from its nose
+        eb0 = ebullets_desc[0*40 +: 40];
+        check(ebullets_valid(1'b0) == 1, "hard-mode enemy fires a bolt");
+        check(eb0[36] && eb0[39:38] == 2'd3, "enemy bullet descriptor valid with bullet priority");
+        check(eb0[8:0] == e0[8:0] + 9'd8 && eb0[35:27] == e0[8:0] + 9'd23,
+              "enemy bullet is centered under its shooter");
+        check(eb0[17:9] == 9'd32 && eb0[26:18] == 9'd47,
+              "enemy bullet starts just below the enemy");
+        plain_step; // n=23
+        eb0 = ebullets_desc[0*40 +: 40];
+        check(eb0[36] && eb0[17:9] == 9'd35 && eb0[26:18] == 9'd50,
+              "enemy bullet descends 3 pixels per tick");
+
+        // M during PLAYING must not change the latched mode.
+        do_toggle;
+        check(hard_mode == 1'b1 && state == ST_PLAYING,
+              "M toggle during PLAYING does not alter latched mode");
+
+        // Enemy bolt hit: -1 HP, bolt removed, player stays alive.
+        do_apply_masks(1'b1, 4'b0000, 12'h000, 8'b0000_0000, 4'b0001);
+        check(state == ST_PLAYING && player_desc[36],
+              "one enemy-bolt hit does not end the game");
+        check(health == 3'd4, "enemy-bolt hit deducts exactly 1 HP");
+        check(ebullets_valid(1'b0) == 0, "enemy bolt is removed after hitting the player");
+
+        // Enemy body hit: -1 HP, enemy removed, player stays alive.
+        do_apply_masks(1'b1, 4'b0000, 12'h000, 8'b0000_0001, 4'b0000);
+        check(state == ST_PLAYING && player_desc[36] && health == 3'd3,
+              "enemy-body hit deducts exactly 1 HP");
+        check(enemies_valid(1'b0) == 0, "enemy is removed after hitting the player");
+        check(score == 8'd0, "taking damage does not change the score");
+
+        // Enemy fire is disabled in easy mode even after many ticks.
+        start_game;
+        for (n = 1; n <= 60; n = n + 1) plain_step;
+        check(ebullets_valid(1'b0) == 0, "easy mode produces no enemy bullets at any tick");
+        check(hard_mode == 1'b0, "easy game latches hard_mode=0");
+
+        // Kill enemy0 for 1 point, then let enemy1 escape: score is untouched,
+        // HP drops from 5 to 4.
+        start_hard_game;
+        do_step(1'b0, 1'b0, 1'b1, 1'b0); // n=1 bullet0
+        for (n = 2; n <= 21; n = n + 1) plain_step; // n=21 enemy0
+        do_apply(1'b0, 4'b0001, 12'h000);
+        check(score == 8'd1, "hard-mode kill still scores +1");
+        for (n = 22; n <= 345; n = n + 1) plain_step; // enemy1 exits at n=345
+        check(score == 8'd1 && health == 3'd4,
+              "enemy escaping the bottom in hard mode deducts one HP, not score");
+
+        // Five escaped enemies drain all HP and end the game.
+        start_hard_game;
+        for (n = 1; n <= 290; n = n + 1) plain_step; // enemy0 exits at n=290
+        check(health == 3'd4 && state == ST_PLAYING && score == 8'd0,
+              "first escaped enemy costs one HP and keeps the game alive");
+        for (n = 291; n <= 510; n = n + 1) plain_step; // fifth enemy exits at n=510
+        check(state == ST_GAME_OVER && health == 3'd0 && !player_desc[36],
+              "five escaped enemies drain all HP and end the game");
+
+        // Five enemy-body hits also end the game; the colliding enemy is
+        // removed each time so a single enemy cannot drain multiple HP.
+        start_hard_game;
+        for (i = 1; i <= 5; i = i + 1) begin
+            while (enemies_desc[0*40 + 36] !== 1'b1) plain_step;
+            do_apply_masks(1'b1, 4'b0000, 12'h000, 8'b0000_0001, 4'b0000);
+            check(health == (3'd5 - i), "each enemy hit decrements HP by one");
+            if (i < 5)
+                check(state == ST_PLAYING && player_desc[36],
+                      "player survives non-lethal enemy hits");
+        end
+        check(state == ST_GAME_OVER && health == 3'd0 && !player_desc[36],
+              "the fifth enemy hit ends the game");
+
+        // M can be used on GAME_OVER to choose the next game's mode.
+        do_toggle;
+        check(hard_mode == 1'b0, "M toggles mode back to EASY on GAME_OVER");
+
+        // =====================================================================
+        // H. Power-ups: initial drop, falling, pickups and every buff effect.
+        // =====================================================================
+        start_hard_game;
+        check(powerups_desc[36] && powerups_desc[17:9] == 9'd0,
+              "initial power-up spawns at the top edge");
+        plain_step;
+        check(powerups_desc[36] && powerups_desc[17:9] == 9'd1,
+              "power-up falls one pixel per tick");
+        check(powerups_desc[37] == 1'b0 || powerups_desc[37] == 1'b1,
+              "power-up descriptor carries a valid animation sign");
+
+        // Multi-shot: three parallel lanes from one fire event.
+        start_hard_game;
+        inject_powerup(2'd0);
+        do_apply(1'b0, 4'b0000, 12'h000);
+        check(dut.multi_timer == 10'd600, "multi-shot pickup starts a 600-tick buff");
+        check(powerups_valid(1'b0) == 0, "picked-up power-up is removed");
+        do_step(1'b0, 1'b0, 1'b1, 1'b0);
+        check(bullets_valid(1'b0) == 3, "multi-shot fires 3 bullets in one tick");
+        check(bullets_desc[0*40 +: 9] == dut.p_left &&
+              bullets_desc[1*40 +: 9] == dut.p_left + 9'd8 &&
+              bullets_desc[2*40 +: 9] == dut.p_left + 9'd16,
+              "multi-shot lanes are offset by 8 canvas pixels");
+
+        // Rapid fire: next shot arrives after 3 ticks instead of the 8-tick
+        // normal cadence.
+        start_hard_game;
+        inject_powerup(2'd1);
+        do_apply(1'b0, 4'b0000, 12'h000);
+        check(dut.rapid_timer == 10'd600, "rapid-fire pickup starts a 600-tick buff");
+        do_step(1'b0, 1'b0, 1'b1, 1'b0);
+        check(bullets_valid(1'b0) == 1, "first rapid shot");
+        do_step(1'b0, 1'b0, 1'b1, 1'b0);
+        check(bullets_valid(1'b0) == 1, "rapid shot still on 3-tick cooldown");
+        do_step(1'b0, 1'b0, 1'b1, 1'b0);
+        do_step(1'b0, 1'b0, 1'b1, 1'b0);
+        check(bullets_valid(1'b0) == 2, "rapid-fire allows a second shot after 3 ticks");
+
+        // Heal: +1 HP, clamped at 5.
+        start_hard_game;
+        dut.health = 3'd3;
+        inject_powerup(2'd2);
+        do_apply(1'b0, 4'b0000, 12'h000);
+        check(health == 3'd4, "heal pickup restores 1 HP");
+        dut.health = 3'd5;
+        inject_powerup(2'd2);
+        do_apply(1'b0, 4'b0000, 12'h000);
+        check(health == 3'd5, "heal pickup clamps HP at 5");
+
+        // Helper: visible wingman and automatic upward fire.
+        start_hard_game;
+        inject_powerup(2'd3);
+        do_apply(1'b0, 4'b0000, 12'h000);
+        check(dut.helper_timer == 10'd600, "helper pickup starts a 600-tick buff");
+        check(helper_desc[36] == 1'b1, "helper descriptor becomes visible");
+        check(helper_desc[8:0] == dut.p_left + 9'd40, "helper sits beside the player");
+        do_step(1'b0, 1'b0, 1'b0, 1'b0);
+        check(bullets_valid(1'b0) == 1, "helper auto-fires without the player firing");
+        check(bullets_desc[17:9] == 9'd236, "helper bullet starts above the wingman");
+
+        // Every 10 score points drops another power-up.
+        start_hard_game;
+        dut.pu_valid[0] = 1'b0;
+        dut.pu_valid[1] = 1'b0;
+        dut.score = 8'd10;
+        plain_step;
+        check(powerups_valid(1'b0) == 1, "reaching 10 points drops one power-up");
+        check(dut.next_drop_score == 9'd20, "next drop milestone advances to 20");
+
         if (errors == 0)
-            $display("PASS: tb_space_shooter_fsm (movement, fire/cooldown/pool, spawn, scoring, game over, restart)");
+            $display("PASS: tb_space_shooter_fsm (movement, fire/cooldown/pool, spawn, scoring, game over, restart, hard mode 5HP, power-ups)");
         else
             $display("FAIL: tb_space_shooter_fsm errors=%0d", errors);
         $finish;

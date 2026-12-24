@@ -7,6 +7,8 @@ and has no third-party licensing obligations.  The script writes:
     assets/png/player_sheet.png      32 x 64  (2 frames, vertical)
     assets/png/enemy_sheet.png       32 x 64  (2 frames, vertical)
     assets/png/bullet_sheet.png      16 x 32  (2 frames, vertical)
+    assets/png/ebullet_sheet.png     16 x 32  (2 frames, vertical)
+    assets/png/powerup_sheet.png     16 x 128 (8 frames = 4 types x 2 frames, vertical)
     assets/png/background_sheet.png  64 x 128 (2 frames, vertical)
     docs/images/sprites_preview.png  contact sheet for documentation
 
@@ -322,6 +324,106 @@ def draw_bullet(frame: int) -> Image.Image:
 
 
 # ---------------------------------------------------------------------------
+# Enemy bullet: red/orange plasma bolt fired downward in hard mode.
+# ---------------------------------------------------------------------------
+def draw_enemy_bullet(frame: int) -> Image.Image:
+    image = Image.new("RGBA", (16, 16), CLEAR)
+    d = ImageDraw.Draw(image)
+
+    white = rgba(15, 15, 12)
+    maroon = rgba(4, 1, 2)
+    wine = rgba(8, 1, 3)
+    red = rgba(13, 2, 3)
+    orange = rgba(15, 7, 2)
+    amber = rgba(15, 11, 3)
+    yellow = rgba(15, 14, 6)
+
+    if frame == 0:
+        # Downward-pointing comet: broad crown, white-hot core, sharp tail.
+        d.polygon([(4, 0), (11, 0), (12, 3), (10, 8), (8, 13), (7, 15),
+                   (6, 13), (4, 8), (2, 3)], fill=maroon)
+        d.polygon([(5, 1), (10, 1), (11, 3), (9, 8), (8, 12), (7, 13),
+                   (6, 12), (5, 8), (3, 3)], fill=wine)
+        d.polygon([(6, 2), (9, 2), (10, 4), (8, 9), (7, 11), (6, 9),
+                   (4, 4)], fill=red)
+        d.polygon([(7, 2), (8, 2), (9, 4), (7, 9), (6, 4)], fill=orange)
+        d.line([(7, 3), (7, 7)], fill=yellow)
+        d.point((7, 9), fill=amber)
+        d.point((5, 3), fill=wine)
+        d.point((10, 3), fill=wine)
+    else:
+        # Shorter pulse with a bright white core and wider amber sheath.
+        d.polygon([(5, 0), (10, 0), (12, 3), (11, 7), (9, 12), (7, 15),
+                   (6, 15), (5, 12), (3, 7), (2, 3)], fill=maroon)
+        d.polygon([(6, 1), (9, 1), (11, 3), (10, 7), (8, 11), (7, 12),
+                   (6, 11), (4, 7), (3, 3)], fill=wine)
+        d.polygon([(6, 2), (9, 2), (10, 4), (9, 7), (7, 11), (6, 9),
+                   (4, 4)], fill=red)
+        d.polygon([(7, 2), (8, 2), (9, 4), (8, 8), (7, 10), (6, 6),
+                   (5, 4)], fill=orange)
+        d.line([(7, 2), (7, 8)], fill=white)
+        d.point((6, 6), fill=amber)
+        d.point((8, 6), fill=amber)
+        d.point((7, 11), fill=red)
+
+    return image
+
+
+# ---------------------------------------------------------------------------
+# Power-up pickups: 4 badge types x 2 pulse frames.
+#   type 0 = multi-shot, 1 = rapid fire, 2 = heal, 3 = helper.
+# ---------------------------------------------------------------------------
+def draw_powerup(frame: int) -> Image.Image:
+    image = Image.new("RGBA", (16, 16), CLEAR)
+    d = ImageDraw.Draw(image)
+    ptype = frame // 2
+    phase = frame % 2
+    white = rgba(15, 15, 15)
+    dark = rgba(1, 3, 8)
+
+    border_colors = (
+        (rgba(5, 14, 15), rgba(8, 15, 15)),    # multi: cyan
+        (rgba(15, 11, 3), rgba(15, 14, 6)),    # rapid: amber
+        (rgba(3, 13, 5), rgba(6, 15, 8)),      # heal: green
+        (rgba(12, 4, 14), rgba(15, 7, 14)),    # helper: violet
+    )
+    border = border_colors[ptype][phase]
+    d.rounded_rectangle([0, 0, 15, 15], radius=3, fill=dark, outline=border, width=1)
+
+    if ptype == 0:
+        # Three upward plasma lanes.
+        col = rgba(5, 14, 15) if phase == 0 else rgba(9, 15, 15)
+        for x in (4, 11):
+            d.line([(x, 5), (x, 11)], fill=col, width=1)
+            d.point((x - 1, 4), fill=col)
+            d.point((x + 1, 4), fill=col)
+        d.line([(7, 3), (7, 12)], fill=white, width=2)
+        d.polygon([(6, 3), (8, 3), (7, 2)], fill=white)
+    elif ptype == 1:
+        # Lightning bolt.
+        col = rgba(15, 13, 4) if phase == 0 else rgba(15, 15, 8)
+        d.polygon([(9, 2), (4, 8), (7, 8), (5, 14), (12, 6), (9, 6)], fill=col)
+        d.line([(8, 4), (6, 7)], fill=white)
+        d.point((8, 9), fill=white)
+    elif ptype == 2:
+        # Medical cross.
+        col = rgba(4, 14, 6) if phase == 0 else rgba(9, 15, 9)
+        d.rectangle([6, 3, 9, 12], fill=col)
+        d.rectangle([3, 6, 12, 9], fill=col)
+        d.rectangle([7, 5, 8, 10], fill=white)
+        d.rectangle([5, 7, 10, 8], fill=white)
+    else:
+        # Tiny wingman silhouette.
+        col = rgba(11, 4, 15) if phase == 0 else rgba(15, 8, 15)
+        d.polygon([(7, 2), (9, 2), (12, 9), (8, 7), (8, 13), (7, 13), (7, 7), (3, 9)], fill=col)
+        d.point((7, 4), fill=white)
+        d.point((8, 4), fill=white)
+        d.point((5, 9), fill=white)
+        d.point((10, 9), fill=white)
+    return image
+
+
+# ---------------------------------------------------------------------------
 # Background: seamless 64x64 deep-space tile with a twinkling star field.
 # ---------------------------------------------------------------------------
 def _star_catalogue() -> list[dict[str, object]]:
@@ -515,6 +617,8 @@ def main() -> int:
         "player": [draw_player(0), draw_player(1)],
         "enemy": [draw_enemy(0), draw_enemy(1)],
         "bullet": [draw_bullet(0), draw_bullet(1)],
+        "ebullet": [draw_enemy_bullet(0), draw_enemy_bullet(1)],
+        "powerup": [draw_powerup(frame) for frame in range(8)],
         "background": [draw_background(0), draw_background(1)],
     }
     for name, frames in assets.items():

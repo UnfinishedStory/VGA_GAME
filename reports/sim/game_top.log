@@ -1,10 +1,25 @@
 $ iverilog ...
-<repo>\rtl\space_shooter_fsm.v:142: warning: @* is sensitive to all 4 words in array 'b_valid'.
-<repo>\rtl\space_shooter_fsm.v:171: warning: @* is sensitive to all 4 words in array 'b_valid'.
-<repo>\rtl\space_shooter_fsm.v:186: warning: @* is sensitive to all 8 words in array 'e_valid'.
-<repo>\sim\tb_game_top.v:118: warning: @* is sensitive to all 4 words in array 'b_valid'.
+<repo>\rtl\space_shooter_fsm.v:205: warning: @* is sensitive to all 8 words in array 'b_valid'.
+<repo>\rtl\space_shooter_fsm.v:234: warning: @* is sensitive to all 8 words in array 'b_valid'.
+<repo>\rtl\space_shooter_fsm.v:258: warning: @* is sensitive to all 8 words in array 'e_valid'.
+<repo>\rtl\space_shooter_fsm.v:273: warning: @* is sensitive to all 2 words in array 'pu_valid'.
+<repo>\rtl\space_shooter_fsm.v:292: warning: @* is sensitive to all 2 words in array 'pu_valid'.
+<repo>\rtl\space_shooter_fsm.v:293: warning: @* is sensitive to all 2 words in array 'pu_right'.
+<repo>\rtl\space_shooter_fsm.v:293: warning: @* is sensitive to all 2 words in array 'pu_left'.
+<repo>\rtl\space_shooter_fsm.v:294: warning: @* is sensitive to all 2 words in array 'pu_bottom'.
+<repo>\rtl\space_shooter_fsm.v:294: warning: @* is sensitive to all 2 words in array 'pu_top'.
+<repo>\rtl\space_shooter_fsm.v:296: warning: @* is sensitive to all 2 words in array 'pu_type'.
+<repo>\rtl\space_shooter_fsm.v:313: warning: @* is sensitive to all 8 words in array 'e_valid'.
+<repo>\rtl\space_shooter_fsm.v:317: warning: @* is sensitive to all 4 words in array 'eb_valid'.
+<repo>\rtl\space_shooter_fsm.v:339: warning: @* is sensitive to all 8 words in array 'e_valid'.
+<repo>\rtl\space_shooter_fsm.v:339: warning: @* is sensitive to all 8 words in array 'e_top'.
+<repo>\rtl\space_shooter_fsm.v:352: warning: @* is sensitive to all 4 words in array 'eb_valid'.
+<repo>\rtl\space_shooter_fsm.v:369: warning: @* is sensitive to all 8 words in array 'e_valid'.
+<repo>\sim\tb_game_top.v:178: warning: @* is sensitive to all 8 words in array 'b_valid'.
+<repo>\sim\tb_game_top.v:306: warning: @* is sensitive to all 8 words in array 'b_valid'.
+<repo>\sim\tb_game_top.v:344: warning: @* is sensitive to all 4 words in array 'eb_valid'.
 
 $ vvp ...
 tb_game_top: start
-PASS: tb_game_top (reset/black, KEY3 start, KEY2 fire, real pixel hit/score, real player hit/game over, KEY3 restart)
-<repo>\sim\tb_game_top.v:185: $finish called at 69703891000 (1ps)
+PASS: tb_game_top (BTNU start, BTND fire, real hit/score, BTNC pause + keyboard P resume, Enter restart, HUD, A/Right-arrow/Space keyboard controls, keyboard-M hard mode 5HP)
+<repo>\sim\tb_game_top.v:386: $finish called at 167118861000 (1ps)
