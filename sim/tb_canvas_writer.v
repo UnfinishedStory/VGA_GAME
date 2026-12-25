@@ -17,6 +17,7 @@ module tb_canvas_writer;
     localparam integer N_EBULLETS = 6;
     localparam integer N_POWERUPS = 2;
     localparam integer N_DARTS = 4;
+    localparam integer N_HELPERS = 2;
     localparam integer CANVAS_PIXELS = 120000;
     localparam integer BLANK_BUDGET = 137760;
 
@@ -32,7 +33,7 @@ module tb_canvas_writer;
     reg [N_EBULLETS*40-1:0] ebullets_desc_t;
     reg [N_POWERUPS*40-1:0] powerups_desc_t;
     reg [N_POWERUPS*3-1:0] powerup_types_t;
-    reg [39:0] helper_desc_t;
+    reg [N_HELPERS*40-1:0] helper_desc_t;
     reg [39:0] boss_desc_t;
     reg [N_DARTS*40-1:0] darts_desc_t;
 
@@ -73,13 +74,13 @@ module tb_canvas_writer;
     obj_rom_boss       u_rom_boss   (.clk(clk), .addr(boss_rom_addr),    .dout(boss_rom_data));
     obj_rom_dart       u_rom_dart   (.clk(clk), .addr(dart_rom_addr),    .dout(dart_rom_data));
 
-    canvas_writer #(.N_ENEMIES(N_ENEMIES), .N_BULLETS(N_BULLETS), .N_EBULLETS(N_EBULLETS), .N_POWERUPS(N_POWERUPS), .N_DARTS(N_DARTS)) dut (
+    canvas_writer #(.N_ENEMIES(N_ENEMIES), .N_BULLETS(N_BULLETS), .N_EBULLETS(N_EBULLETS), .N_POWERUPS(N_POWERUPS), .N_DARTS(N_DARTS), .N_HELPERS(N_HELPERS)) dut (
         .clk(clk), .rst(rst), .start(start),
         .bg_desc(bg_desc_t), .player_desc(player_desc_t),
         .enemies_desc(enemies_desc_t), .bullets_desc(bullets_desc_t),
         .ebullets_desc(ebullets_desc_t),
         .powerups_desc(powerups_desc_t), .powerup_types(powerup_types_t),
-        .helper_desc(helper_desc_t), .boss_desc(boss_desc_t), .darts_desc(darts_desc_t),
+        .helpers_desc(helper_desc_t), .boss_desc(boss_desc_t), .darts_desc(darts_desc_t),
         .bg_rom_addr(bg_rom_addr), .bg_rom_data(bg_rom_data),
         .enemy_rom_addr(enemy_rom_addr), .enemy_rom_data(enemy_rom_data),
         .player_rom_addr(player_rom_addr), .player_rom_data(player_rom_data),
@@ -249,18 +250,20 @@ module tb_canvas_writer;
                         end
                     end
 
-                    // 5. Helper (reuses the player ROM, no mask/collision).
-                    desc = helper_desc_t;
-                    if (desc[36]) begin
-                        left = desc[8:0]; top = desc[17:9];
-                        right = desc[35:27]; bottom = desc[26:18];
-                        sign = desc[37];
-                        if (x >= left && x <= right && y >= top && y <= bottom) begin
-                            ox = x - left;
-                            oy = y - top;
-                            word = u_rom_player.rom[(sign << 10) | (oy << 5) | ox];
-                            if (word[15])
-                                color = word[14:3];
+                    // 5. Helpers (reuse the player ROM, no mask/collision).
+                    for (s = 0; s < N_HELPERS; s = s + 1) begin
+                        desc = helper_desc_t[s*40 +: 40];
+                        if (desc[36]) begin
+                            left = desc[8:0]; top = desc[17:9];
+                            right = desc[35:27]; bottom = desc[26:18];
+                            sign = desc[37];
+                            if (x >= left && x <= right && y >= top && y <= bottom) begin
+                                ox = x - left;
+                                oy = y - top;
+                                word = u_rom_player.rom[(sign << 10) | (oy << 5) | ox];
+                                if (word[15])
+                                    color = word[14:3];
+                            end
                         end
                     end
 
@@ -370,7 +373,7 @@ module tb_canvas_writer;
             ebullets_desc_t = {(N_EBULLETS*40){1'b0}};
             powerups_desc_t = {(N_POWERUPS*40){1'b0}};
             powerup_types_t = {(N_POWERUPS*3){1'b0}};
-            helper_desc_t = 40'd0;
+        helper_desc_t = {(N_HELPERS*40){1'b0}};
             boss_desc_t = 40'd0;
             darts_desc_t = {(N_DARTS*40){1'b0}};
         end
@@ -422,7 +425,7 @@ module tb_canvas_writer;
         powerups_desc_t[1*40 +: 40] = make_desc(2'd2, 1'b1, 1'b1, 9'd300, 9'd120, 9'd315, 9'd135);
         powerup_types_t[2:0] = 3'd0;
         powerup_types_t[5:3] = 3'd1;
-        helper_desc_t = make_desc(2'd2, 1'b0, 1'b1, 9'd240, 9'd252, 9'd271, 9'd283);
+        helper_desc_t[39:0] = make_desc(2'd2, 1'b0, 1'b1, 9'd240, 9'd252, 9'd271, 9'd283);
         boss_desc_t = make_desc(2'd1, 1'b1, 1'b1, 9'd40, 9'd40, 9'd71, 9'd71);
         darts_desc_t[0*40 +: 40] = make_desc(2'd3, 1'b0, 1'b1, 9'd300, 9'd200, 9'd315, 9'd215);
         darts_desc_t[1*40 +: 40] = make_desc(2'd3, 1'b1, 1'b1, 9'd60, 9'd60, 9'd75, 9'd75);
@@ -512,8 +515,11 @@ module tb_canvas_writer;
         powerups_desc_t[1*40 +: 40] = make_desc(2'd2, 1'b1, 1'b1, 9'd200, 9'd140, 9'd215, 9'd155);
         powerup_types_t[2:0] = 3'd2;
         powerup_types_t[5:3] = 3'd3;
-        helper_desc_t = make_desc(2'd2, 1'b0, 1'b1, 9'd300, 9'd252, 9'd331, 9'd283);
-        boss_desc_t = make_desc(2'd1, 1'b0, 1'b1, 9'd184, 9'd56, 9'd215, 9'd87);
+        helper_desc_t[0*40 +: 40] = make_desc(2'd2, 1'b0, 1'b1, 9'd300, 9'd252, 9'd331, 9'd283);
+        helper_desc_t[1*40 +: 40] = make_desc(2'd2, 1'b0, 1'b1, 9'd260, 9'd220, 9'd291, 9'd251);
+        // game_top draws the expanded boss in the HUD, so the writer's boss
+        // descriptor is inactive in the real worst-case frame.
+        boss_desc_t = 40'd0;
         for (s = 0; s < N_DARTS; s = s + 1)
             darts_desc_t[s*40 +: 40] = make_desc(
                 2'd3, s[0], 1'b1,
@@ -526,7 +532,7 @@ module tb_canvas_writer;
             hit_ebullets !== exp_hit_ebullets)
             fail("dense-scene collision outputs differ from golden model");
         if (expected_canvas_errors != 0) fail("dense-scene canvas/mask mismatch");
-        $display("  dense worst-case scene: %0d clocks (8 enemies + boss + 2 power-ups + player + helper + 4 darts + 8 + 6 bullets)", last_edges);
+        $display("  dense worst-case scene: %0d clocks (8 enemies + 2 power-ups + player + 2 helpers + 4 darts + 8 + 6 bullets; boss in HUD)", last_edges);
 
         // ---------------------------------------------------------------------
         // 5. Invalid sprite slots must be skipped, black bg fallback still clears.

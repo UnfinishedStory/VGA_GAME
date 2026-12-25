@@ -24,7 +24,7 @@ python -m unittest discover -s tools -p "test_*.py" -v
 - 单个纵向/横向 sprite sheet 与“每帧一个 PNG”的 `{sign,y,x}` 顺序；
 - 尺寸不匹配报错；
 - 仓库中 8 个 PNG sheet 与 8 个 COE 逐字一致；
-- 8 个生成 ROM 模块与用 COE 重新生成的结果逐字节一致；
+- 8 个生成同步 ROM 模块 + 1 个 HUD 组合 Boss ROM 与用 COE 重新生成的结果逐字节一致；
 - 背景 8192 个像素全部 alpha=1，各类精灵都同时含透明/不透明像素，绝不出现“精灵其实完全不透明”的假碰撞测试。
 
 ## 3. Icarus Verilog RTL 回归
@@ -39,12 +39,12 @@ python tools/run_sim.py
 
 | 测试平台 | 耗时（本机） | 检查内容与实测输出 |
 |---|---:|---|
-| `tb_key_debounce` | 0.08 s | 两级同步；小于 4 个采样的抖动不产生 press；一次干净按下恰好 1 个单拍 press、1 个单拍 release；复位/重复按下正常。`press pulses=3, release pulses=2` |
-| `tb_vga_driver` | 4.34 s | 完整 **692,640** 像素时隙逐拍对照参考坐标：`ticks=692640 active=480000 hsync_high=79920 vsync_high=6240`；`field_falls=1`；行=2080 个 clk100、帧=1,385,280 个 clk100；每像素 RGB 与 2 倍放大后的画布数据一致；消隐期为 0；正极性同步；新增 `screen_x/screen_y` 与 active_video 同拍对齐检查通过。 |
-| `tb_canvas_writer` | 28.89 s | 独立黄金模型逐像素检查全部 120,000 个 RGB + mask（不是抽样）：背景覆盖/清零；8 敌人 + Boss + 2 道具 + 玩家 + 帮手 + 4 飞镖 + 8 子弹 + 6 敌弹场景的 alpha/优先级/sign；重复 owner 两次命中；包围盒重叠 160 像素但 0 个不透明重合的负例不误报。**最坏密集场景 136,402 周期 < 空白预算 137,760，余量 1,358 周期（13.58 µs）**。 |
-| `tb_hud_overlay` | 0.86 s | 组合 HUD：8 HP 数字、护盾 `SH n`、Boss 血条随 HP 收缩、Boss 激光充能细预警线/发射宽光束、玩家永久激光位置与宽度。 |
-| `tb_space_shooter_fsm` | 2.66 s | 复位/START、KEY3 开始；移动与限位；开火/冷却/8 发弹池；生成、计分、玩家命中、GAME_OVER 与重开；困难模式 8 HP、敌机开火、越线扣血；永久叠加增益道具（多弹道/高攻速/回血/帮手/护盾/激光/飞镖）；护盾按伤害事件抵挡（可完整挡下 Boss 激光 3 点）；每 50 分 Boss（50 HP、血条、固定位置、刷新减半、子弹伤害、激光前摇/3 HP 伤害、三连子弹）。 |
-| `tb_game_top` | 193.76 s | 使用**真实** VGA 时序、**真实** 400×300 画布、**真实** canonical COE ROM 和真实 writer/FSM；只把测试实例的消抖改成 8 拍、`FRAME_TICK_CYCLES` 改为 500,000（加速并故意让 `pending_ticks` 饱和）。按 Nexys A7 实际极性建模：BTN* 释放为 0、按下为 1。验证：首帧未完成前 VGA 黑屏；释放的 BTNL/BTNR 解码为 level 0、不会出现双方向同时为高；BTNU 开始；BTND 发射；注入对象后由真实像素管线检测子弹—敌人碰撞，分数变 1、LED 更新、两者移除、画布核心像素=0xBFF；BTNC 暂停后等待超过一个 tick 周期，确认 `paused` 期间 writer 保持 idle、`pending_ticks=0`、玩家位置/动画计数不变，LED11 与 HUD 暂停提示有效；键盘 P make/break 恢复；再用真实渲染检测玩家—敌人碰撞 → GAME_OVER/LED15；键盘 Enter 重开清空全部对象和分数；最后以 PS/2 帧注入 E0 74、A、Space 验证扩展右方向键电平、A 连续左移、开火，以及 LED8/9 方向镜像和 LED10 活动指示；键盘 M 选择困难模式后验证真实敌机开火与敌弹像素命中扣血，8 HP 时 HP 归零才 GAME_OVER。全程 `render_overrun=0`。 |
+| `tb_key_debounce` | 0.74 s | 两级同步；小于 4 个采样的抖动不产生 press；一次干净按下恰好 1 个单拍 press、1 个单拍 release；复位/重复按下正常。`press pulses=3, release pulses=2` |
+| `tb_vga_driver` | 5.36 s | 完整 **692,640** 像素时隙逐拍对照参考坐标：`ticks=692640 active=480000 hsync_high=79920 vsync_high=6240`；`field_falls=1`；行=2080 个 clk100、帧=1,385,280 个 clk100；每像素 RGB 与 2 倍放大后的画布数据一致；消隐期为 0；正极性同步；新增 `screen_x/screen_y` 与 active_video 同拍对齐检查通过。 |
+| `tb_canvas_writer` | 27.01 s | 独立黄金模型逐像素检查全部 120,000 个 RGB + mask（不是抽样）：背景覆盖/清零；8 敌人 + Boss + 2 道具 + 玩家 + 2 帮手 + 4 飞镖 + 8 子弹 + 6 敌弹场景的 alpha/优先级/sign；重复 owner 两次命中；包围盒重叠 160 像素但 0 个不透明重合的负例不误报。**最坏密集场景（Boss 由 HUD 绘制、2 个帮手全部显示）136,402 周期 < 空白预算 137,760，余量 1,358 周期（13.58 µs）**。 |
+| `tb_hud_overlay` | 2.51 s | 组合 HUD：8 HP 数字、护盾 `SH n`、Boss 血条随 200 HP 收缩、4 倍 Boss 精灵取样、3 条 Boss 激光通道、玩家半子弹宽细激光、主菜单中文标题像素、`CLEAR` 横幅选择。 |
+| `tb_space_shooter_fsm` | 2.97 s | 复位/START、KEY3 开始；移动与限位；开火/冷却/8 发弹池；生成、计分、玩家命中、GAME_OVER 与重开；困难模式 8 HP、敌机开火、越线扣血；永久叠加增益道具（多弹道/高攻速/回血/最多 2 个可见帮手/护盾/激光/飞镖）；帮手满 2 个后随机掉落不再包含帮手；护盾按伤害事件抵挡；每 50 分 Boss（200 HP、128×128 判定框、左右移动、3 条激光通道、刷新减半、子弹伤害、激光前摇/3 HP 伤害、三连子弹、死亡掉落）；分数 512 封顶进入 CLEAR、2 秒后回主菜单；暂停退出脉冲回主菜单。 |
+| `tb_game_top` | 199.39 s | 使用**真实** VGA 时序、**真实** 400×300 画布、**真实** canonical COE ROM 和真实 writer/FSM；只把测试实例的消抖改成 8 拍、`FRAME_TICK_CYCLES` 改为 500,000（加速并故意让 `pending_ticks` 饱和）。按 Nexys A7 实际极性建模：BTN* 释放为 0、按下为 1。验证：首帧未完成前 VGA 黑屏；释放的 BTNL/BTNR 解码为 level 0、不会出现双方向同时为高；BTNU 开始；BTND 发射；注入对象后由真实像素管线检测子弹—敌人碰撞，分数变 1、LED 更新、两者移除、画布核心像素=0xBFF；BTNC 暂停后等待超过一个 tick 周期，确认 `paused` 期间 writer 保持 idle、`pending_ticks=0`、玩家位置/动画计数不变，LED11 与 HUD 暂停提示有效；键盘 P make/break 恢复；再用真实渲染检测玩家—敌人碰撞 → GAME_OVER/LED15；键盘 Enter 重开清空全部对象和分数；暂停后按 BTNU 退出到主菜单并清零分数；最后以 PS/2 帧注入 E0 74、A、Space 验证扩展右方向键电平、A 连续左移、开火，以及 LED8/9 方向镜像和 LED10 活动指示；键盘 M 选择困难模式后验证真实敌机开火与敌弹像素命中扣血，8 HP 时 HP 归零才 GAME_OVER。全程 `render_overrun=0`。 |
 
 `tb_game_top` 的 500,000 周期 tick 只用于缩短仿真。**真实默认参数**是 `FRAME_TICK_CYCLES=1,666,667`（100 MHz/1,666,667=59.999988 Hz），与 VGA 的 72.1876 Hz 独立；调度器按 `pending_ticks` 每场消隐最多渲染一次并提交碰撞后消费一个 tick。Icarus 全默认 60 Hz 多秒仿真没有运行（需要上亿周期，耗时不成比例）；默认参数、计数器和 60 Hz 下 `pending_ticks` 的 0/1 变化由 RTL/代码审查与加速实例的饱和压力测试覆盖，真实上板行为需按上板清单确认。
 
@@ -58,24 +58,24 @@ python tools/run_sim.py
 vivado -mode batch -source vivado/build.tcl -nojournal -nolog -tclargs -jobs 6
 ```
 
-最终一次运行退出码为 0，日志以 `==> BUILD COMPLETE` 结束；关键报告在 [`reports/`](../reports/)，生成 [`artifacts/vga_game.bit`](../artifacts/vga_game.bit)（3,825,893 bytes，SHA-256 `12ac9f1a64112adb047af8259d931b227f8f28390b950934d8d07b00d636256d`，见 [`artifacts/SHA256SUMS.txt`](../artifacts/SHA256SUMS.txt)）。
+最终一次运行退出码为 0，日志以 `==> BUILD COMPLETE` 结束；关键报告在 [`reports/`](../reports/)，生成 [`artifacts/vga_game.bit`](../artifacts/vga_game.bit)（3,825,893 bytes，SHA-256 `86c0cebfa48391e199a679ce314f6823b52470170470a741600ec5584a62e010`，见 [`artifacts/SHA256SUMS.txt`](../artifacts/SHA256SUMS.txt)）。
 
 | 项目 | 最终结果 |
 |---|---|
 | 器件 | `xc7a100tcsg324-1` |
 | Synthesis | `synth_design Complete!` |
 | Implementation → write_bitstream | `write_bitstream Complete!`，`Bitgen Completed Successfully` |
-| 建立时间 | **WNS = +0.174 ns**，TNS = 0.000 ns，0 failing endpoints |
-| 保持时间 | **WHS = +0.070 ns**，THS = 0.000 ns，0 failing endpoints |
+| 建立时间 | **WNS = +0.010 ns**，TNS = 0.000 ns，0 failing endpoints |
+| 保持时间 | **WHS = +0.040 ns**，THS = 0.000 ns，0 failing endpoints |
 | 最差路径摘要 | 所有用户时序约束满足，最差路径与端点见 `reports/post_impl_timing.rpt` 与 `reports/post_impl_timing_min.rpt` |
-| Slice LUT | 4477 / 63,400（7.06%） |
-| Slice FF | 1679 / 126,800（1.32%） |
+| Slice LUT | 5780 / 63,400（9.12%） |
+| Slice FF | 1770 / 126,800（1.40%） |
 | Block RAM Tile | 78 / 135（57.78%）：76 RAMB36E1 + 4 RAMB18E1 |
 | DSP | 0 / 240 |
 | `report_drc` | **Violations found: 0** |
-| `report_methodology` | 无 Error/Critical Warning；45 条 SYNTH-6（BRAM 可选输出寄存器提示）与 30 条 TIMING-18（VGA/LED 外部 I/O 无输出延迟） |
+| `report_methodology` | 无 Error/Critical Warning；46 条 SYNTH-6（BRAM 可选输出寄存器提示）与 30 条 TIMING-18（VGA/LED 外部 I/O 无输出延迟） |
 
-本轮新增的飞镖/激光/敌方子弹路径都做了流水化或优先级简化：飞镖目标与命中分三级寄存，激光和飞镖击杀在下一拍统一结算，Boss 三连子弹优先占用敌弹槽；最终在 100 MHz 下仍满足建立/保持时间，DRC 0 违规。Vlab 镜像上 WebPACK 强制 WebTalk，其布线结束时的宿主机信息采集会在系统 libudev 中崩溃；最终构建跳过这次无关的 WebTalk 上报后正常写出比特流，设计、约束与报告不受影响。
+本轮新增的飞镖/激光/敌方子弹路径都做了流水化或优先级简化，Boss 精灵放大改由 HUD 用组合 LUT-ROM 完成，因此新增的 LUT 主要来自 2048×16 的 HUD Boss 图像；最终在 100 MHz 下仍满足建立/保持时间，DRC 0 违规。Vlab 镜像上 WebPACK 强制 WebTalk，其布线结束时的宿主机信息采集会在系统 libudev 中崩溃；最终构建跳过这次无关的 WebTalk 上报后正常写出比特流，设计、约束与报告不受影响。
 
 Vivado 的 `report_clock_utilization`、功耗、最小延迟等完整报告也在 `reports/`。本环境没有连接/操作实体 Nexys A7 板卡，因此没有宣称板上已完成显示验证；比特流由官方 Vivado 对确切 part 生成，等待你上板测试。
 

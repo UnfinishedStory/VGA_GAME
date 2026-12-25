@@ -7,7 +7,7 @@
       "name": "key_debounce",
       "top": "tb_key_debounce",
       "status": "PASS",
-      "seconds": 0.79,
+      "seconds": 0.737,
       "detail": "",
       "description": "synchronizer / 4-sample debounce / one-clock press and release pulses",
       "log": "build/sim/key_debounce.log"
@@ -16,7 +16,7 @@
       "name": "vga_driver",
       "top": "tb_vga_driver",
       "status": "PASS",
-      "seconds": 6.42,
+      "seconds": 5.356,
       "detail": "",
       "description": "one complete 692,640-pixel frame: sync, blanking, field marker, 2x zoom, RGB alignment",
       "log": "build/sim/vga_driver.log"
@@ -25,7 +25,7 @@
       "name": "canvas_writer",
       "top": "tb_canvas_writer",
       "status": "PASS",
-      "seconds": 28.895,
+      "seconds": 27.006,
       "detail": "",
       "description": "golden 120k-pixel composite, alpha, priority, pixel-exact collisions, worst-case timing",
       "log": "build/sim/canvas_writer.log"
@@ -34,25 +34,25 @@
       "name": "hud_overlay",
       "top": "tb_hud_overlay",
       "status": "PASS",
-      "seconds": 0.857,
+      "seconds": 2.513,
       "detail": "",
-      "description": "HUD overlay: 8 HP, shield counter, boss bar/laser telegraph, player laser",
+      "description": "HUD overlay: 8 HP, boss bar, 4x moving boss, 3 boss lasers, thin laser, title/CLEAR/pause",
       "log": "build/sim/hud_overlay.log"
     },
     {
       "name": "space_shooter_fsm",
       "top": "tb_space_shooter_fsm",
       "status": "PASS",
-      "seconds": 2.663,
+      "seconds": 2.968,
       "detail": "",
-      "description": "movement, clamping, firing/cooldown/pool, spawn, scoring, game over, restart",
+      "description": "movement, 8 HP, stacking power-ups, 2 helpers, moving 200-HP 3-laser boss, 512 CLEAR, pause exit",
       "log": "build/sim/space_shooter_fsm.log"
     },
     {
       "name": "game_top",
       "top": "tb_game_top",
       "status": "PASS",
-      "seconds": 193.758,
+      "seconds": 199.392,
       "detail": "",
       "description": "end-to-end: black start, buttons + PS/2 keyboard, pause, HUD/score, real renderer collision, LEDs, game over, restart",
       "log": "build/sim/game_top.log"

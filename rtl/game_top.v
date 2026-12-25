@@ -84,6 +84,7 @@ module game_top #(
     localparam integer N_EBULLETS = 6;
     localparam integer N_POWERUPS = 2;
     localparam integer N_DARTS = 4;
+    localparam integer N_HELPERS = 2;
     localparam integer CANVAS_WIDTH  = 400;
     localparam integer CANVAS_HEIGHT = 300;
     localparam integer CANVAS_PIXELS = CANVAS_WIDTH * CANVAS_HEIGHT; // 120000
@@ -292,17 +293,17 @@ module game_top #(
     // Game object state machine and its live descriptors
     // -------------------------------------------------------------------------
     wire [1:0]  game_state;
-    wire [7:0]  score;
+    wire [9:0]  score;
     wire [3:0]  health;
     wire [3:0]  shield_count;
     wire        laser_active;
     wire [8:0]  laser_center;
-    wire [5:0]  laser_halfw;
+    wire [2:0]  laser_level;
     wire        boss_active;
-    wire [5:0]  boss_hp;
+    wire [7:0]  boss_hp;
     wire [1:0]  boss_laser_state;
-    wire [8:0]  boss_laser_left;
-    wire [8:0]  boss_laser_right;
+    wire [26:0] boss_laser_left;
+    wire [26:0] boss_laser_right;
     wire        hard_mode;
     wire [39:0] bg_desc_live;
     wire [39:0] player_desc_live;
@@ -311,7 +312,7 @@ module game_top #(
     wire [N_EBULLETS*40-1:0] ebullets_desc_live;
     wire [N_POWERUPS*40-1:0] powerups_desc_live;
     wire [N_POWERUPS*3-1:0] powerup_types_live;
-    wire [39:0] helper_desc_live;
+    wire [N_HELPERS*40-1:0] helpers_desc_live;
     wire [39:0] boss_desc_live;
     wire [N_DARTS*40-1:0] darts_desc_live;
 
@@ -335,6 +336,7 @@ module game_top #(
     reg       fire_latched;     // edge-latched fire event
     reg       mode_latched;     // edge-latched keyboard M mode-toggle event
     reg       paused;           // 1 = freeze PLAYING (no ticks, no game_step)
+    wire      menu_exit = paused && start_press;
     reg       pause_pending;    // pause/resume request waiting for scheduler IDLE
 
     wire fsm_apply = (sched_state == SCH_APPLY);
@@ -345,7 +347,8 @@ module game_top #(
         .N_BULLETS(N_BULLETS),
         .N_EBULLETS(N_EBULLETS),
         .N_POWERUPS(N_POWERUPS),
-        .N_DARTS(N_DARTS)
+        .N_DARTS(N_DARTS),
+        .N_HELPERS(N_HELPERS)
     ) u_fsm (
         .clk(clk),
         .rst(rst),
@@ -361,6 +364,7 @@ module game_top #(
         .hit_owners(hit_owners_q),
         .hit_enemies(hit_enemies_q),
         .hit_ebullets(hit_ebullets_q),
+        .exit_to_menu(menu_exit),
         .state(game_state),
         .score(score),
         .health(health),
@@ -368,7 +372,7 @@ module game_top #(
         .hard_mode(hard_mode),
         .laser_active(laser_active),
         .laser_center(laser_center),
-        .laser_halfw(laser_halfw),
+        .laser_level(laser_level),
         .boss_active(boss_active),
         .boss_hp(boss_hp),
         .boss_laser_state(boss_laser_state),
@@ -383,7 +387,7 @@ module game_top #(
         .darts_desc(darts_desc_live),
         .powerups_desc(powerups_desc_live),
         .powerup_types(powerup_types_live),
-        .helper_desc(helper_desc_live)
+        .helpers_desc(helpers_desc_live)
     );
 
     // -------------------------------------------------------------------------
@@ -432,7 +436,8 @@ module game_top #(
         .N_BULLETS(N_BULLETS),
         .N_EBULLETS(N_EBULLETS),
         .N_POWERUPS(N_POWERUPS),
-        .N_DARTS(N_DARTS)
+        .N_DARTS(N_DARTS),
+        .N_HELPERS(N_HELPERS)
     ) u_writer (
         .clk(clk),
         .rst(rst),
@@ -444,8 +449,9 @@ module game_top #(
         .ebullets_desc(ebullets_desc_live),
         .powerups_desc(powerups_desc_live),
         .powerup_types(powerup_types_live),
-        .helper_desc(helper_desc_live),
-        .boss_desc(boss_desc_live),
+        .helpers_desc(helpers_desc_live),
+        // The expanded boss is drawn by the HUD; keep this dead pass idle.
+        .boss_desc(40'd0),
         .darts_desc(darts_desc_live),
         .bg_rom_addr(bg_rom_addr),
         .bg_rom_data(bg_rom_data),
@@ -519,6 +525,8 @@ module game_top #(
             start_latched <= 1'b0;
             fire_latched  <= 1'b0;
             mode_latched  <= 1'b0;
+        end else if (paused) begin
+            start_latched <= 1'b0;
         end else if (fsm_step) begin
             // 同一沿到来的新按键优先保留，供下一拍消费。
             start_latched <= start_press;
@@ -643,12 +651,14 @@ module game_top #(
         .shield_count(shield_count),
         .laser_active(laser_active),
         .laser_center(laser_center),
-        .laser_halfw(laser_halfw),
+        .laser_level(laser_level),
         .boss_active(boss_active),
         .boss_hp(boss_hp),
         .boss_laser_state(boss_laser_state),
         .boss_laser_left(boss_laser_left),
         .boss_laser_right(boss_laser_right),
+        .boss_left(boss_desc_live[8:0]),
+        .boss_sign(boss_desc_live[37]),
         .hard_mode(hard_mode),
         .hud_active(hud_active),
         .hud_rgb(hud_rgb)
@@ -657,7 +667,7 @@ module game_top #(
     // -------------------------------------------------------------------------
     // Board LEDs
     // -------------------------------------------------------------------------
-    assign led[7:0]  = score;
+assign led[7:0]  = (score > 10'd255) ? 8'hFF : score[7:0];
     // Keyboard diagnostics: LED8/9 mirror decoded A/D levels, LED10 pulses on
     // any received PS/2 frame (~150 ms stretch).
     assign led[8]    = kb_left_level;

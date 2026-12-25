@@ -36,12 +36,13 @@
 // pixel address per clock and write the previous pixel while the next is read.
 // After the last address is issued, two quiet clocks drain the pipeline and let
 // the last pixel write complete.  Worst case work:
-//   120000 background + 8*1024 enemy + 1024 boss + 2*256 power-up
-//   + 1024 player + 1024 helper + 4*256 dart + 8*256 bullet
-//   + 6*256 enemy bullet = 136384 issues
-// plus <= ~20 drain/scan clocks.  The measured figure is asserted in the testbench
-// and is far below 137,760 clocks.  If every enemy/bullet slot is invalid the
-// scanner skips it in one clock.
+// game_top draws the expanded boss in the HUD, leaving the writer boss pass
+// idle.  With that descriptor inactive and both helpers visible:
+//   120000 background + 8*1024 enemy + 2*256 power-up + 1024 player
+//   + 2*1024 helper + 4*256 dart + 8*256 bullet + 6*256 enemy bullet
+//   = 136384 issues; the measured figure (including pipeline drain) is 136,402,
+// leaving 1,358 clocks of blanking margin.  If every enemy/bullet slot is invalid
+// the scanner skips it in one clock.
 //
 // Collision results are held stable after done until the next start; game_top
 // captures them on done and the FSM consumes them before the following tick.
@@ -53,7 +54,8 @@ module canvas_writer #(
     parameter integer N_BULLETS = 4,
     parameter integer N_EBULLETS = 4,
     parameter integer N_POWERUPS = 2,
-    parameter integer N_DARTS = 4
+    parameter integer N_DARTS = 4,
+    parameter integer N_HELPERS = 2
 ) (
     input  wire                         clk,
     input  wire                         rst,
@@ -67,7 +69,7 @@ module canvas_writer #(
     input  wire [N_EBULLETS*40-1:0]     ebullets_desc,
     input  wire [N_POWERUPS*40-1:0]     powerups_desc,
     input  wire [N_POWERUPS*3-1:0]      powerup_types,
-    input  wire [39:0]                  helper_desc,
+    input  wire [N_HELPERS*40-1:0]      helpers_desc,
     input  wire [39:0]                  boss_desc,
     input  wire [N_DARTS*40-1:0]        darts_desc,
 
@@ -172,7 +174,8 @@ module canvas_writer #(
     reg [2:0]  pu_slot;
     reg [3:0]  pu_ox, pu_oy;
 
-    // Helper scan: one 32x32 sprite using the player ROM.
+    // Helper scan: up to N_HELPERS 32x32 sprites using the player ROM.
+    reg [2:0]  h_slot;
     reg [4:0]  h_ox, h_oy;
 
     // Boss scan: one 32x32 sprite.
@@ -250,10 +253,17 @@ module canvas_writer #(
     wire [2:0]  pu_type     = (pu_slot < N_POWERUPS) ?
                               powerup_types[pu_slot*3 +: 3] : 3'd0;
 
-    wire [8:0]  h_left      = helper_desc[8:0];
-    wire [8:0]  h_top       = helper_desc[17:9];
-    wire        h_valid     = helper_desc[36];
-    wire        h_sign      = helper_desc[37];
+    reg [39:0]  h_desc;
+    always @(*) begin
+        if (h_slot < N_HELPERS)
+            h_desc = helpers_desc[h_slot*40 +: 40];
+        else
+            h_desc = 40'd0;
+    end
+    wire [8:0]  h_left      = h_desc[8:0];
+    wire [8:0]  h_top       = h_desc[17:9];
+    wire        h_valid     = h_desc[36];
+    wire        h_sign      = h_desc[37];
 
     wire [8:0]  boss_left   = boss_desc[8:0];
     wire [8:0]  boss_top    = boss_desc[17:9];
@@ -517,6 +527,7 @@ module canvas_writer #(
             pu_oy        <= 4'd0;
             h_ox         <= 5'd0;
             h_oy         <= 5'd0;
+            h_slot       <= 3'd0;
             boss_ox      <= 5'd0;
             boss_oy      <= 5'd0;
             d_slot       <= 3'd0;
@@ -576,6 +587,7 @@ module canvas_writer #(
                         pu_oy       <= 4'd0;
                         h_ox        <= 5'd0;
                         h_oy        <= 5'd0;
+                        h_slot      <= 3'd0;
                         boss_ox     <= 5'd0;
                         boss_oy     <= 5'd0;
                         d_slot      <= 3'd0;
@@ -726,24 +738,35 @@ module canvas_writer #(
                     end else if (!pipe_valid) begin
                         state     <= S_HELPER;
                         work_done <= 1'b0;
+                        h_slot    <= 3'd0;
                         h_ox      <= 5'd0;
                         h_oy      <= 5'd0;
                     end
                 end
 
                 // -------------------------------------------------------------
-                // Helper: one 32x32 sprite using the player ROM.
+                // Helpers: up to N_HELPERS 32x32 sprites using the player ROM.
                 // -------------------------------------------------------------
                 S_HELPER: begin
                     if (!work_done) begin
                         if (!h_valid) begin
-                            work_done <= 1'b1;
-                        end else if (h_ox == 5'd31) begin
                             h_ox <= 5'd0;
-                            if (h_oy == 5'd31)
+                            h_oy <= 5'd0;
+                            if (h_slot == (N_HELPERS - 1))
                                 work_done <= 1'b1;
                             else
+                                h_slot <= h_slot + 3'd1;
+                        end else if (h_ox == 5'd31) begin
+                            h_ox <= 5'd0;
+                            if (h_oy == 5'd31) begin
+                                h_oy <= 5'd0;
+                                if (h_slot == (N_HELPERS - 1))
+                                    work_done <= 1'b1;
+                                else
+                                    h_slot <= h_slot + 3'd1;
+                            end else begin
                                 h_oy <= h_oy + 5'd1;
+                            end
                         end else begin
                             h_ox <= h_ox + 5'd1;
                         end

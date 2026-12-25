@@ -31,7 +31,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from coe_to_verilog import convert_coe_to_verilog
+from coe_to_verilog import convert_coe_to_comb_verilog, convert_coe_to_verilog
 from gen_art import PREVIEW_PATH, build_preview, main as generate_art
 from png_to_coe import convert_png_to_coe
 
@@ -47,6 +47,12 @@ ASSETS = (
     ("boss", 32, 32, 2, "obj_rom_boss"),
     ("dart", 16, 16, 2, "obj_rom_dart"),
     ("background", 64, 64, 2, "obj_rom_background"),
+)
+
+# HUD-only sprites need an asynchronous read in the same screen pixel cycle.
+# They are generated from the same canonical COE as the synchronous canvas ROM.
+COMB_ASSETS = (
+    ("boss", "boss_hud_rom"),
 )
 
 
@@ -96,6 +102,11 @@ def main(argv: list[str] | None = None) -> int:
             f"  {key:10s} {width:2d}x{height:2d} x {frames} = {len(words):5d} words "
             f"({address_width:2d}-bit address), opaque={opaque:5d} -> {coe.name}, {rtl.name}"
         )
+    for key, module in COMB_ASSETS:
+        coe = ROOT / "assets" / "coe" / f"{key}.coe"
+        rtl = ROOT / "rtl" / f"{module}.v"
+        words = convert_coe_to_comb_verilog(coe, rtl, module)
+        print(f"  {key:10s} combinational HUD ROM, {len(words):5d} words -> {rtl.name}")
     print("\n== 3/3  Asset build complete ==")
     print(f"Preview: {PREVIEW_PATH.relative_to(ROOT)}")
     return 0

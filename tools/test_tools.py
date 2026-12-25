@@ -15,7 +15,13 @@ from pathlib import Path
 
 from PIL import Image
 
-from coe_to_verilog import convert_coe_to_verilog, read_coe, render_verilog
+from coe_to_verilog import (
+    convert_coe_to_comb_verilog,
+    convert_coe_to_verilog,
+    read_coe,
+    render_comb_verilog,
+    render_verilog,
+)
 from png_to_coe import (
     convert_png_to_coe,
     frames_to_words,
@@ -142,6 +148,17 @@ class ShippedAssetTests(unittest.TestCase):
                 self.assertIn("always @(posedge clk)", expected)
                 # One initializer per word plus the synchronous read expression.
                 self.assertEqual(expected.count("rom["), depth + 1)
+        # The HUD boss sprite is generated from the same COE in asynchronous
+        # form so it can be looked up in the current screen pixel cycle.
+        coe = ROOT / "assets" / "coe" / "boss.coe"
+        expected = render_comb_verilog(read_coe(coe), "boss_hud_rom", "boss.coe")
+        rtl = ROOT / "rtl" / "boss_hud_rom.v"
+        self.assertEqual(rtl.read_text(encoding="ascii"), expected)
+        self.assertIn("always @(*)", expected)
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "boss_hud_rom.v"
+            convert_coe_to_comb_verilog(coe, out, "boss_hud_rom")
+            self.assertEqual(out.read_text(encoding="ascii"), expected)
 
     def test_rom_corner_words_and_address_width(self) -> None:
         words = read_coe(ROOT / "assets" / "coe" / "bullet.coe")

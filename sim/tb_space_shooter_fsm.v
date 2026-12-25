@@ -9,7 +9,8 @@ module tb_space_shooter_fsm;
     localparam integer N_EBULLETS = 6;
     localparam integer N_POWERUPS = 2;
     localparam integer N_DARTS = 4;
-    localparam [1:0] ST_START = 2'd0, ST_PLAYING = 2'd1, ST_GAME_OVER = 2'd2;
+    localparam integer N_HELPERS = 2;
+    localparam [1:0] ST_START = 2'd0, ST_PLAYING = 2'd1, ST_GAME_OVER = 2'd2, ST_CLEAR = 2'd3;
 
     reg clk = 1'b0;
     always #5 clk = ~clk;
@@ -22,21 +23,22 @@ module tb_space_shooter_fsm;
     reg [N_BULLETS-1:0] hit_bullets = 4'b0;
     reg [N_BULLETS*3-1:0] hit_owners = 12'b0;
     reg [N_ENEMIES-1:0] hit_enemies = 8'b0;
+    reg exit_to_menu = 1'b0;
     reg [N_EBULLETS-1:0] hit_ebullets = 6'b0;
 
     wire [1:0] state;
-    wire [7:0] score;
+    wire [9:0] score;
     wire [3:0] health;
     wire [3:0] shield_count;
     wire hard_mode;
     wire laser_active;
     wire [8:0] laser_center;
-    wire [5:0] laser_halfw;
+    wire [2:0] laser_level;
     wire boss_active;
-    wire [5:0] boss_hp;
+    wire [7:0] boss_hp;
     wire [1:0] boss_laser_state;
-    wire [8:0] boss_laser_left;
-    wire [8:0] boss_laser_right;
+    wire [26:0] boss_laser_left;
+    wire [26:0] boss_laser_right;
     wire [39:0] bg_desc, player_desc;
     wire [39:0] boss_desc;
     wire [N_ENEMIES*40-1:0] enemies_desc;
@@ -44,26 +46,27 @@ module tb_space_shooter_fsm;
     wire [N_EBULLETS*40-1:0] ebullets_desc;
     wire [N_POWERUPS*40-1:0] powerups_desc;
     wire [N_POWERUPS*3-1:0] powerup_types;
-    wire [39:0] helper_desc;
+    wire [N_HELPERS*40-1:0] helpers_desc;
     wire [N_DARTS*40-1:0] darts_desc;
 
-    space_shooter_fsm #(.N_ENEMIES(N_ENEMIES), .N_BULLETS(N_BULLETS), .N_EBULLETS(N_EBULLETS), .N_POWERUPS(N_POWERUPS), .N_DARTS(N_DARTS)) dut (
+    space_shooter_fsm #(.N_ENEMIES(N_ENEMIES), .N_BULLETS(N_BULLETS), .N_EBULLETS(N_EBULLETS), .N_POWERUPS(N_POWERUPS), .N_DARTS(N_DARTS), .N_HELPERS(N_HELPERS)) dut (
         .clk(clk), .rst(rst), .game_step(game_step), .apply_hit(apply_hit),
         .start_button(start_button), .fire_button(fire_button),
         .mode_toggle(mode_toggle),
         .key_left(key_left), .key_right(key_right),
         .hit_player(hit_player), .hit_bullets(hit_bullets), .hit_owners(hit_owners),
         .hit_enemies(hit_enemies), .hit_ebullets(hit_ebullets),
+        .exit_to_menu(exit_to_menu),
         .state(state), .score(score), .health(health), .shield_count(shield_count),
         .hard_mode(hard_mode), .laser_active(laser_active), .laser_center(laser_center),
-        .laser_halfw(laser_halfw), .boss_active(boss_active), .boss_hp(boss_hp),
+        .laser_level(laser_level), .boss_active(boss_active), .boss_hp(boss_hp),
         .boss_laser_state(boss_laser_state), .boss_laser_left(boss_laser_left),
         .boss_laser_right(boss_laser_right),
         .bg_desc(bg_desc), .player_desc(player_desc),
         .boss_desc(boss_desc),
         .enemies_desc(enemies_desc), .bullets_desc(bullets_desc),
         .ebullets_desc(ebullets_desc), .powerups_desc(powerups_desc),
-        .powerup_types(powerup_types), .helper_desc(helper_desc),
+        .powerup_types(powerup_types), .helpers_desc(helpers_desc),
         .darts_desc(darts_desc)
     );
 
@@ -612,11 +615,27 @@ module tb_space_shooter_fsm;
         inject_powerup(3'd3);
         do_apply(1'b0, 4'b0000, 12'h000);
         check(dut.helper_level == 3'd1, "helper pickup permanently adds a stack");
-        check(helper_desc[36] == 1'b1, "helper descriptor becomes visible");
-        check(helper_desc[8:0] == dut.p_left + 9'd40, "helper sits beside the player");
+        check(helpers_desc[36] == 1'b1, "first helper descriptor becomes visible");
+        check(helpers_desc[8:0] == dut.p_left + 9'd40, "helper sits beside the player");
         do_step(1'b0, 1'b0, 1'b0, 1'b0);
         check(bullets_valid(1'b0) == 1, "helper auto-fires without the player firing");
         check(bullets_desc[17:9] == 9'd236, "helper bullet starts above the wingman");
+
+        // Two helper stacks give two visible wingmen firing together.
+        start_hard_game;
+        inject_powerup(3'd3); do_apply(1'b0, 4'b0000, 12'h000);
+        inject_powerup(3'd3); do_apply(1'b0, 4'b0000, 12'h000);
+        check(dut.helper_level == 3'd2, "helper pickups stack to two wingmen");
+        check(helpers_desc[36] && helpers_desc[76],
+              "two helper descriptors are visible");
+        do_step(1'b0, 1'b0, 1'b0, 1'b0);
+        check(bullets_valid(1'b0) == 2, "two wingmen fire together");
+        inject_powerup(3'd3); do_apply(1'b0, 4'b0000, 12'h000);
+        check(dut.helper_level == 3'd2, "helper count is capped at two");
+        check(dut.drop_type_fn(3'd3, 1'b1) != 3'd3,
+              "helper drops are removed after the second wingman");
+        check(dut.drop_type_fn(3'd3, 1'b0) == 3'd3,
+              "helper drops are still available before the cap");
 
         // Shield: two stacked shields absorb two hits, third hit costs HP.
         start_hard_game;
@@ -675,21 +694,22 @@ module tb_space_shooter_fsm;
         check(dut.next_drop_score == 9'd20, "next drop milestone advances to 20");
 
         // =====================================================================
-        // I. Boss: 50-point spawn, 50 HP, fixed position, half spawn rate,
-        //    telegraphed laser, triple burst and three-HP laser damage.
+        // I. Boss: 50-point spawn, 200 HP, sliding position, half spawn rate,
+        //    three laser lanes, triple burst and three-HP laser damage.
         // =====================================================================
         start_hard_game;
         dut.pu_valid[0] = 1'b0;
         dut.pu_valid[1] = 1'b0;
-        dut.score = 8'd50;
+        dut.score = 10'd50;
         plain_step;
-        check(boss_active && boss_hp == 6'd50, "50 points spawns a 50-HP boss");
-        check(boss_desc[36] && boss_desc[8:0] == 9'd184 && boss_desc[17:9] == 9'd56 &&
-              boss_desc[35:27] == 9'd215 && boss_desc[26:18] == 9'd87,
-              "boss is visible and fixed at top center");
-        check(dut.next_boss_score == 9'd100, "next boss milestone advances to 100");
+        check(boss_active && boss_hp == 8'd200, "50 points spawns a 200-HP boss");
+        check(boss_desc[36] && boss_desc[8:0] == 9'd136 && boss_desc[17:9] == 9'd40 &&
+              boss_desc[35:27] == 9'd263 && boss_desc[26:18] == 9'd167,
+              "boss is visible at 128x128 near top center");
+        check(dut.next_boss_score == 10'd100, "next boss milestone advances to 100");
         plain_step;
-        check(boss_desc[8:0] == 9'd184 && boss_desc[17:9] == 9'd56, "boss does not move");
+        check(boss_desc[8:0] == 9'd138 && boss_desc[17:9] == 9'd40,
+              "boss slides horizontally between ticks");
 
         // Normal enemy spawning is halved during a boss fight: clear the
         // field, force the spawn timer to fire and check the doubled reload.
@@ -710,7 +730,7 @@ module tb_space_shooter_fsm;
         dut.b_top[0]    = 9'd60;
         dut.b_bottom[0] = 9'd75;
         do_step(1'b0, 1'b0, 1'b0, 1'b0);
-        check(boss_hp == 6'd49, "one player bullet removes one boss HP");
+        check(boss_hp == 8'd199, "one player bullet removes one boss HP");
         check(!dut.b_valid[0], "bullet is removed when it hits the boss");
 
         // Boss triple burst: three descending bolts in one randomly picked lane.
@@ -724,7 +744,7 @@ module tb_space_shooter_fsm;
         end
         do_step(1'b0, 1'b0, 1'b0, 1'b0);
         eb0 = ebullets_desc[0*40 +: 40];
-        check(eb0[36] && eb0[8:0] == 9'd100 && eb0[17:9] == 9'd88,
+        check(eb0[36] && eb0[8:0] == 9'd100 && eb0[17:9] == 9'd168,
               "boss burst starts a bolt in the chosen lane below the boss");
         check(dut.boss_burst_left == 3'd2, "boss burst queues the remaining triple shots");
 
@@ -736,8 +756,12 @@ module tb_space_shooter_fsm;
         dut.boss_laser_state_r = 2'd2;
         dut.boss_laser_timer   = 8'd10;
         dut.boss_laser_hit     = 1'b0;
-        dut.boss_laser_left_r  = dut.p_left;
-        dut.boss_laser_right_r = dut.p_left + 9'd23;
+        dut.boss_laser_left_r[0]  = dut.p_left;
+        dut.boss_laser_right_r[0] = dut.p_left + 9'd23;
+        dut.boss_laser_left_r[1]  = 9'd0;
+        dut.boss_laser_right_r[1] = 9'd23;
+        dut.boss_laser_left_r[2]  = 9'd40;
+        dut.boss_laser_right_r[2] = 9'd63;
         dut.b_valid[0] = 1'b0;
         dut.health = 4'd8;
         do_step(1'b0, 1'b0, 1'b0, 1'b0);
@@ -751,11 +775,68 @@ module tb_space_shooter_fsm;
         dut.boss_laser_state_r = 2'd2;
         dut.boss_laser_timer   = 8'd10;
         dut.boss_laser_hit     = 1'b0;
-        dut.boss_laser_left_r  = dut.p_left;
-        dut.boss_laser_right_r = dut.p_left + 9'd23;
+        dut.boss_laser_left_r[0]  = dut.p_left;
+        dut.boss_laser_right_r[0] = dut.p_left + 9'd23;
+        dut.boss_laser_left_r[1]  = 9'd0;
+        dut.boss_laser_right_r[1] = 9'd23;
+        dut.boss_laser_left_r[2]  = 9'd40;
+        dut.boss_laser_right_r[2] = 9'd63;
         do_step(1'b0, 1'b0, 1'b0, 1'b0);
         check(health == 4'd8 && shield_count == 4'd0,
               "one shield blocks the whole 3-HP boss laser event");
+
+        // A hit in any of the other two laser lanes still costs 3 HP once.
+        dut.health = 4'd8;
+        dut.boss_laser_state_r = 2'd2;
+        dut.boss_laser_timer   = 8'd10;
+        dut.boss_laser_hit     = 1'b0;
+        dut.boss_laser_left_r[0]  = 9'd0;
+        dut.boss_laser_right_r[0] = 9'd23;
+        dut.boss_laser_left_r[1]  = 9'd40;
+        dut.boss_laser_right_r[1] = 9'd63;
+        dut.boss_laser_left_r[2]  = dut.p_left;
+        dut.boss_laser_right_r[2] = dut.p_left + 9'd23;
+        do_step(1'b0, 1'b0, 1'b0, 1'b0);
+        check(health == 4'd5, "boss laser hits from any of three lanes");
+
+        // Boss death leaves a power-up behind.
+        dut.boss_hp_r = 8'd1;
+        dut.next_drop_score = 10'd1000;
+        dut.pu_valid[0] = 1'b0;
+        dut.pu_valid[1] = 1'b0;
+        dut.boss_left_r = 9'd136;
+        dut.b_valid[0] = 1'b1;
+        dut.b_left[0] = 9'd190;  dut.b_right[0] = 9'd205;
+        dut.b_top[0]  = 9'd60;   dut.b_bottom[0] = 9'd75;
+        do_step(1'b0, 1'b0, 1'b0, 1'b0);
+        check(!boss_active && boss_hp == 8'd0 && dut.boss_drop_pending,
+              "defeating the boss queues a reward drop");
+        dut.b_valid[0] = 1'b0;
+        do_step(1'b0, 1'b0, 1'b0, 1'b0);
+        check(powerups_valid(1'b0) == 1, "boss reward drop appears in a free slot");
+
+        // Score reaches the 512 cap -> CLEAR display state, then main menu.
+        start_hard_game;
+        dut.score = 10'd511;
+        dut.e_valid[0] = 1'b1;
+        dut.field_kill_pend = 8'b0000_0001;
+        do_step(1'b0, 1'b0, 1'b0, 1'b0);
+        check(score == 10'd512 && state == ST_CLEAR,
+              "score clamps at 512 and enters the CLEAR state");
+        dut.clear_timer = 8'd1;
+        do_step(1'b0, 1'b0, 1'b0, 1'b0);
+        do_step(1'b0, 1'b0, 1'b0, 1'b0);
+        check(state == ST_START && score == 10'd0,
+              "CLEAR returns to main menu and resets score");
+
+        // Pause-menu EXIT also returns directly to a clean main menu.
+        start_hard_game;
+        dut.score = 10'd33;
+        exit_to_menu = 1'b1;
+        do_step(1'b0, 1'b0, 1'b0, 1'b0);
+        exit_to_menu = 1'b0;
+        check(state == ST_START && score == 10'd0,
+              "pause-menu EXIT returns to main menu");
 
         if (errors == 0)
             $display("PASS: tb_space_shooter_fsm (movement, fire/cooldown/pool, spawn, scoring, game over, restart, hard mode 8HP, power-ups, boss)");

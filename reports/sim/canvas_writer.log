@@ -2,11 +2,11 @@ $ iverilog ...
 
 $ vvp ...
 tb_canvas_writer: start
-  background-only frame: 120041 clocks
+  background-only frame: 120042 clocks
   full scene: 128733 clocks, hit_player=1 hit_bullets=00000111 owners=0x000009 enemies=00000001 ebullets=000010
-  transparent-overlap scene: 121319 clocks, no false hit
-  enemy-bullet player hit: 121320 clocks, hit_player=1
-  dense worst-case scene: 136402 clocks (8 enemies + boss + 2 power-ups + player + helper + 4 darts + 8 + 6 bullets)
-  invalid-background fallback: 120041 clocks
+  transparent-overlap scene: 121320 clocks, no false hit
+  enemy-bullet player hit: 121321 clocks, hit_player=1
+  dense worst-case scene: 136402 clocks (8 enemies + 2 power-ups + player + 2 helpers + 4 darts + 8 + 6 bullets; boss in HUD)
+  invalid-background fallback: 120042 clocks
 PASS: tb_canvas_writer: worst render=136402 clocks, blank budget=137760, margin=1358 clocks
-<repo>\sim\tb_canvas_writer.v:552: $finish called at 7478666000 (1ps)
+<repo>\sim\tb_canvas_writer.v:558: $finish called at 7478706000 (1ps)

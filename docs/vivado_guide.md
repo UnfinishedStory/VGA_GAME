@@ -1,6 +1,6 @@
 # Vivado 构建、IP 参数与上板指南
 
-> **版本说明**：本指南保留早期 IP 参数基线（四块精灵 ROM、133,824 像素 issue 等）。当前版本已增加到 8 块 ROM（含 Boss/飞镖，道具 ROM 为 16×4096/12 位地址）和 9 遍合成；最新文件清单、资源占用与构建结果以 [README](../README.md) 和 [验证记录](verification.md) 为准。
+> **版本说明**：本指南保留早期 IP 参数基线（四块精灵 ROM、133,824 像素 issue 等）。当前版本有 8 块同步 ROM（含 Boss/飞镖，道具 ROM 为 16×4096/12 位地址）+ 1 块 HUD 组合 Boss ROM、16 个 RTL 文件和 9 遍画布 pass；最新文件清单、资源占用与构建结果以 [README](../README.md) 和 [验证记录](verification.md) 为准。
 
 ## 1. 已验证环境
 

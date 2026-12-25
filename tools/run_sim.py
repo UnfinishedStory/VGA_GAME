@@ -63,14 +63,14 @@ TESTS = [
     {
         "name": "hud_overlay",
         "top": "tb_hud_overlay",
-        "files": ["rtl/hud_overlay.v", "sim/tb_hud_overlay.v"],
-        "description": "HUD overlay: 8 HP, shield counter, boss bar/laser telegraph, player laser",
+        "files": ["rtl/boss_hud_rom.v", "rtl/hud_overlay.v", "sim/tb_hud_overlay.v"],
+        "description": "HUD overlay: 8 HP, boss bar, 4x moving boss, 3 boss lasers, thin laser, title/CLEAR/pause",
     },
     {
         "name": "space_shooter_fsm",
         "top": "tb_space_shooter_fsm",
         "files": ["rtl/space_shooter_fsm.v", "sim/tb_space_shooter_fsm.v"],
-        "description": "movement, clamping, firing/cooldown/pool, spawn, scoring, game over, restart",
+        "description": "movement, 8 HP, stacking power-ups, 2 helpers, moving 200-HP 3-laser boss, 512 CLEAR, pause exit",
     },
     {
         "name": "game_top",
@@ -82,6 +82,7 @@ TESTS = [
             "rtl/space_shooter_fsm.v",
             "rtl/canvas_writer.v",
             "rtl/ps2_keyboard.v",
+            "rtl/boss_hud_rom.v",
             "rtl/hud_overlay.v",
             "rtl/game_top.v",
             "sim/tb_game_top.v",
