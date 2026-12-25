@@ -98,6 +98,54 @@ def render_verilog(words: Sequence[int], module_name: str, coe_name: str) -> str
     return "\n".join(lines)
 
 
+def render_comb_verilog(words: Sequence[int], module_name: str, coe_name: str) -> str:
+    """Render a transparent combinational LUT-ROM variant.
+
+    The HUD needs a screen-space sprite lookup in the same pixel cycle.  A
+    combinational read cannot use Block RAM, so Vivado maps this small image
+    into distributed logic instead; it is only used for the boss overlay.
+    """
+    if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", module_name):
+        raise ValueError(f"invalid Verilog module name: {module_name!r}")
+    depth = len(words)
+    address_width = (depth - 1).bit_length()
+    lines = [
+        "// -----------------------------------------------------------------------------",
+        "// AUTO-GENERATED FILE - DO NOT EDIT MANUALLY.",
+        f"// Source : assets/coe/{coe_name}",
+        f"// Generate: python tools/coe_to_verilog.py --comb --input assets/coe/{coe_name} \\",
+        f"//              --module {module_name} --output rtl/{module_name}.v",
+        "// Contents: 16-bit RGBA4440 words, address = {sign, y_offset, x_offset}.",
+        "// Tool     : tools/coe_to_verilog.py (combinational HUD LUT-ROM variant).",
+        "// -----------------------------------------------------------------------------",
+        "`timescale 1ns / 1ps",
+        "",
+        f"module {module_name} (",
+        f"    input  wire [{address_width - 1}:0]  addr,",
+        "    output reg  [15:0]  dout",
+        ");",
+        f"    localparam integer DEPTH = {depth};",
+        "",
+        "    // ROM contents originate from the COE file; all bits are fixed constants.",
+        "    // The asynchronous read keeps the HUD pixel path aligned with screen_x/y.",
+        "    reg [15:0] rom [0:DEPTH-1];",
+        "",
+        "    initial begin",
+    ]
+    for index, word in enumerate(words):
+        lines.append(f"        rom[{index}] = 16'h{word:04X};")
+    lines += [
+        "    end",
+        "",
+        "    always @(*) begin",
+        "        dout = rom[addr];",
+        "    end",
+        "endmodule",
+        "",
+    ]
+    return "\n".join(lines)
+
+
 def convert_coe_to_verilog(
     input_path: str | Path,
     output_path: str | Path,
@@ -111,6 +159,19 @@ def convert_coe_to_verilog(
     return words
 
 
+def convert_coe_to_comb_verilog(
+    input_path: str | Path,
+    output_path: str | Path,
+    module_name: str,
+) -> list[int]:
+    words = read_coe(input_path)
+    source = render_comb_verilog(words, module_name, Path(input_path).name)
+    output = Path(output_path)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(source, encoding="ascii", newline="\n")
+    return words
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Generate a synthesizable Verilog ROM module from a 16-bit hex COE file."
@@ -118,9 +179,17 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("-i", "--input", required=True, help="input COE path")
     parser.add_argument("-o", "--output", required=True, help="output Verilog .v path")
     parser.add_argument("-m", "--module", required=True, help="Verilog module name")
+    parser.add_argument(
+        "--comb",
+        action="store_true",
+        help="emit an asynchronous LUT-ROM module for HUD screen-space lookup",
+    )
     args = parser.parse_args(argv)
     try:
-        words = convert_coe_to_verilog(args.input, args.output, args.module)
+        if args.comb:
+            words = convert_coe_to_comb_verilog(args.input, args.output, args.module)
+        else:
+            words = convert_coe_to_verilog(args.input, args.output, args.module)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     print(

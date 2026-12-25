@@ -376,6 +376,18 @@ module tb_game_top;
         check(dut.u_fsm.p_valid === 1'b0, "player is removed at zero HP");
         check(led[15] === 1'b1, "LED15 shows GAME_OVER at zero HP");
 
+        // Restart, pause, then use the pause-menu EXIT option (BTNU) to
+        // return directly to the main menu with the score cleared.
+        press_start;
+        wait (dut.game_state == ST_PLAYING);
+        press_pause;
+        wait (dut.paused === 1'b1);
+        press_start;
+        wait (dut.game_state == ST_START);
+        @(negedge clk); #1;
+        check(dut.paused === 1'b0 && dut.score == 10'd0,
+              "pause-menu EXIT returns to the main menu and clears the score");
+
         check(dut.render_overrun === 1'b0 && led[12] === 1'b0,
               "no render overrun occurred during the whole test");
 

@@ -5,7 +5,7 @@
 // plain hex to build/sim/captured_canvas.hex.  tools/canvas_to_png.py expands
 // that to the 800x600 docs/images/gameplay_screenshot.png.
 module tb_capture_scene;
-    localparam integer N_ENEMIES = 8, N_BULLETS = 8, N_EBULLETS = 4, N_POWERUPS = 2, N_DARTS = 4, CANVAS_PIXELS = 120000;
+    localparam integer N_ENEMIES = 8, N_BULLETS = 8, N_EBULLETS = 4, N_POWERUPS = 2, N_DARTS = 4, N_HELPERS = 2, CANVAS_PIXELS = 120000;
     reg clk = 1'b0;
     always #5 clk = ~clk;
     reg rst = 1'b1, start = 1'b0;
@@ -15,7 +15,7 @@ module tb_capture_scene;
     reg [N_EBULLETS*40-1:0] ebullets_desc_t;
     reg [N_POWERUPS*40-1:0] powerups_desc_t;
     reg [N_POWERUPS*3-1:0] powerup_types_t;
-    reg [39:0] helper_desc_t;
+    reg [N_HELPERS*40-1:0] helper_desc_t;
     reg [39:0] boss_desc_t;
     reg [N_DARTS*40-1:0] darts_desc_t;
     wire [12:0] bg_rom_addr;
@@ -52,13 +52,13 @@ module tb_capture_scene;
     obj_rom_powerup    u_rom_powerup(.clk(clk), .addr(powerup_rom_addr), .dout(powerup_rom_data));
     obj_rom_boss       u_rom_boss   (.clk(clk), .addr(boss_rom_addr),    .dout(boss_rom_data));
     obj_rom_dart       u_rom_dart   (.clk(clk), .addr(dart_rom_addr),    .dout(dart_rom_data));
-    canvas_writer #(.N_ENEMIES(N_ENEMIES), .N_BULLETS(N_BULLETS), .N_EBULLETS(N_EBULLETS), .N_POWERUPS(N_POWERUPS), .N_DARTS(N_DARTS)) dut (
+    canvas_writer #(.N_ENEMIES(N_ENEMIES), .N_BULLETS(N_BULLETS), .N_EBULLETS(N_EBULLETS), .N_POWERUPS(N_POWERUPS), .N_DARTS(N_DARTS), .N_HELPERS(N_HELPERS)) dut (
         .clk(clk), .rst(rst), .start(start),
         .bg_desc(bg_desc_t), .player_desc(player_desc_t),
         .enemies_desc(enemies_desc_t), .bullets_desc(bullets_desc_t),
         .ebullets_desc(ebullets_desc_t),
         .powerups_desc(powerups_desc_t), .powerup_types(powerup_types_t),
-        .helper_desc(helper_desc_t), .boss_desc(boss_desc_t), .darts_desc(darts_desc_t),
+        .helpers_desc(helper_desc_t), .boss_desc(boss_desc_t), .darts_desc(darts_desc_t),
         .bg_rom_addr(bg_rom_addr), .bg_rom_data(bg_rom_data),
         .enemy_rom_addr(enemy_rom_addr), .enemy_rom_data(enemy_rom_data),
         .player_rom_addr(player_rom_addr), .player_rom_data(player_rom_data),
@@ -138,7 +138,7 @@ module tb_capture_scene;
         set_ebullet(0, 276, 196, 0);  // hard-mode enemy bolt
         powerups_desc_t[0*40 +: 40] = make_desc(2'd2, 1'b0, 1'b1, 9'd80, 9'd180, 9'd95, 9'd195);
         powerup_types_t[2:0] = 3'd2;
-        helper_desc_t = make_desc(2'd2, 1'b0, 1'b1, 9'd224, 9'd252, 9'd255, 9'd283);
+        helper_desc_t[39:0] = make_desc(2'd2, 1'b0, 1'b1, 9'd224, 9'd252, 9'd255, 9'd283);
         repeat (4) @(posedge clk);
         @(negedge clk); rst = 0;
         @(negedge clk); start = 1;

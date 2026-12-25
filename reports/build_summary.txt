@@ -3,7 +3,7 @@ part: xc7a100tcsg324-1
 tool: Vivado v2019.1 (lin64) Build 2552052
 synth status: synth_design Complete!
 impl  status: write_bitstream Complete!
-WNS(ns): 0.174
-WHS(ns): 0.070
+WNS(ns): 0.010
+WHS(ns): 0.040
 bitstream: artifacts/vga_game.bit
-sha256: 12ac9f1a64112adb047af8259d931b227f8f28390b950934d8d07b00d636256d
+sha256: 86c0cebfa48391e199a679ce314f6823b52470170470a741600ec5584a62e010
