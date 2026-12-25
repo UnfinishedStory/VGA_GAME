@@ -257,10 +257,12 @@ COE 像素字为 **RGBA4440**：`alpha[15], R[14:11], G[10:7], B[6:3], 低位[2:
 | [`docs/`](docs/) | 架构、Vivado/IP/上板指南、验证记录、图片 |
 | [`docs/verilog_code_explained.md`](docs/verilog_code_explained.md) | **Verilog 代码详解（Markdown，约 100 KB / 2,000+ 行）**：13 章逐模块、逐段讲解手写 RTL，含帧调度、像素碰撞、PS/2 键盘、HUD、调试与修改指南 |
 | [`docs/VGA_GAME_Verilog代码详解.docx`](docs/VGA_GAME_Verilog代码详解.docx) | 上述代码详解的 Word 排版版：封面、目录、章节分页、代码灰底、表格、页眉页脚 |
-| [`docs/VGA_GAME_原理与展示_详细版.pptx`](docs/VGA_GAME_原理与展示_详细版.pptx) | **44 页详细讲解 PPT（16:9，可编辑）**：VGA 时序、三层架构、四遍合成、像素级碰撞、帧调度、游戏规则、验证与 Vivado 实测；每页含讲者备注 |
-| [`docs/VGA_GAME_原理与展示_详细版_预览.pdf`](docs/VGA_GAME_原理与展示_详细版_预览.pdf) | 与 PPT 同版式源的 44 页快速预览（方便手机/无 PowerPoint 环境查看；正式编辑请用 PPTX） |
-| [`docs/VGA_GAME_课程汇报_简洁版.pptx`](docs/VGA_GAME_课程汇报_简洁版.pptx) | **15 页教师汇报版（16:9，可编辑）**：课程任务、总体方案、关键原理、验证与实现、问题改进与下一步计划；语言正式、每页含讲者备注，封面临时留了姓名/教师填写栏 |
-| [`docs/VGA_GAME_课程汇报_简洁版_预览.pdf`](docs/VGA_GAME_课程汇报_简洁版_预览.pdf) | 与简洁版 PPT 同版式源的 15 页快速预览（非 PowerPoint 导出） |
+| [`docs/VGA_GAME_答辩汇报.pptx`](docs/VGA_GAME_答辩汇报.pptx) | **14 页答辩版（4:3，可编辑）**：沿用参考 Block Blaster 模板的版式与配色；覆盖游戏效果、关键实现、踩坑复盘、验证结果；每页含讲者备注，适配 4–6 分钟答辩 |
+| [`docs/VGA_GAME_答辩发言稿.docx`](docs/VGA_GAME_答辩发言稿.docx) | **约 5 分 40 秒的逐页答辩发言稿**：时间分配、逐页讲稿、现场控时提示、可能追问与证据来源；与 14 页答辩 PPT 配套。Markdown 源文件为 [`docs/VGA_GAME_答辩发言稿.md`](docs/VGA_GAME_答辩发言稿.md) |
+| [`docs/VGA_GAME_原理与展示_详细版.pptx`](docs/VGA_GAME_原理与展示_详细版.pptx) | **合并前旧版 44 页详细讲解（16:9）**：保留作早期基线参考；四遍合成等内容已被当前分支的九遍合成/HARD 扩展更新 |
+| [`docs/VGA_GAME_原理与展示_详细版_预览.pdf`](docs/VGA_GAME_原理与展示_详细版_预览.pdf) | 旧版 44 页快速预览（非 PowerPoint 导出） |
+| [`docs/VGA_GAME_课程汇报_简洁版.pptx`](docs/VGA_GAME_课程汇报_简洁版.pptx) | **合并前旧版 15 页教师汇报（16:9）**：保留作历史参考，最新答辩请使用上面的 14 页答辩汇报 |
+| [`docs/VGA_GAME_课程汇报_简洁版_预览.pdf`](docs/VGA_GAME_课程汇报_简洁版_预览.pdf) | 旧版 15 页快速预览（非 PowerPoint 导出） |
 
 ## Vivado IP 核要点
 
