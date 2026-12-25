@@ -258,7 +258,7 @@ COE 像素字为 **RGBA4440**：`alpha[15], R[14:11], G[10:7], B[6:3], 低位[2:
 | [`docs/verilog_code_explained.md`](docs/verilog_code_explained.md) | **Verilog 代码详解（Markdown，约 100 KB / 2,000+ 行）**：13 章逐模块、逐段讲解手写 RTL，含帧调度、像素碰撞、PS/2 键盘、HUD、调试与修改指南 |
 | [`docs/VGA_GAME_Verilog代码详解.docx`](docs/VGA_GAME_Verilog代码详解.docx) | 上述代码详解的 Word 排版版：封面、目录、章节分页、代码灰底、表格、页眉页脚 |
 | [`docs/VGA_GAME_答辩汇报_USTC版.pptx`](docs/VGA_GAME_答辩汇报_USTC版.pptx) | **16:9 · 14 页答辩版（可编辑）**：使用学校 `USTC_PPT模板005`；覆盖游戏效果、关键实现、踩坑复盘、验证结果；每页含讲者备注，适配 4–6 分钟答辩 |
-| [`docs/VGA_GAME_答辩发言稿.docx`](docs/VGA_GAME_答辩发言稿.docx) | **约 5 分 40 秒的逐页答辩发言稿**：时间分配、逐页讲稿、现场控时提示、可能追问与证据来源；与 14 页答辩 PPT 配套。Markdown 源文件为 [`docs/VGA_GAME_答辩发言稿.md`](docs/VGA_GAME_答辩发言稿.md) |
+| [`docs/VGA_GAME_答辩发言稿_口语版.docx`](docs/VGA_GAME_答辩发言稿_口语版.docx) | **约 5 分 20 秒的口语版逐页答辩稿**：时间分配、逐页讲稿、现场控时提示、可能追问；与 14 页答辩 PPT 的备注一致。Markdown 源文件为 [`docs/VGA_GAME_答辩发言稿.md`](docs/VGA_GAME_答辩发言稿.md) |
 | [`docs/VGA_GAME_原理与展示_详细版.pptx`](docs/VGA_GAME_原理与展示_详细版.pptx) | **合并前旧版 44 页详细讲解（16:9）**：保留作早期基线参考；四遍合成等内容已被当前分支的九遍合成/HARD 扩展更新 |
 | [`docs/VGA_GAME_原理与展示_详细版_预览.pdf`](docs/VGA_GAME_原理与展示_详细版_预览.pdf) | 旧版 44 页快速预览（非 PowerPoint 导出） |
 | [`docs/VGA_GAME_课程汇报_简洁版.pptx`](docs/VGA_GAME_课程汇报_简洁版.pptx) | **合并前旧版 15 页教师汇报（16:9）**：保留作历史参考，最新答辩请使用上面的 14 页答辩汇报 |
