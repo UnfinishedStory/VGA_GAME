@@ -1,9 +1,12 @@
-VGA_GAME Vivado build summary
+﻿VGA_GAME Vivado build summary
 part: xc7a100tcsg324-1
-tool: Vivado v2019.1 (lin64) Build 2552052
+tool: Vivado v2019.1 (win64) Build 2552052
 synth status: synth_design Complete!
 impl  status: write_bitstream Complete!
-WNS(ns): 0.010
-WHS(ns): 0.040
+timing closure: post-route phys_opt_design -directive AggressiveExplore
+WNS(ns): 0.019
+WHS(ns): 0.041
+DRC: 0 errors, 2 warnings (IOSR-1 sd_dat0 IOB, PLBUFGOPT-1 BUFG replica)
 bitstream: artifacts/vga_game.bit
-sha256: 86c0cebfa48391e199a679ce314f6823b52470170470a741600ec5584a62e010
+size(bytes): 3825893
+sha256: c07944c0488e8eb3f41a95a66d591ce33dad5e57655cd4a894ebc054576c9530

@@ -1,13 +1,13 @@
 Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
-----------------------------------------------------------------------------------------------------------------------------------
-| Tool Version : Vivado v.2019.1 (lin64) Build 2552052 Fri May 24 14:47:09 MDT 2019
-| Date         : Fri Dec 25 13:23:13 2026
-| Host         : VM14883-kwx running 64-bit Ubuntu 24.04.4 LTS
-| Command      : report_utilization -hierarchical -file /home/ubuntu/vga_game_boss12/build/reports/post_impl_utilization_hier.rpt
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2019.1 (win64) Build 2552052 Fri May 24 14:49:42 MDT 2019
+| Date         : Fri Dec 25 18:20:10 2026
+| Host         : LAPTOP-0IJAV485 running 64-bit major release  (build 9200)
+| Command      : report_utilization -hierarchical -file C:/Users/WZ/AppData/Roaming/tokenworks-desktop-harness/wechat/workspace/VGA_GAME/build/reports/post_impl_utilization_hier.rpt
 | Design       : game_top
 | Device       : 7a100tcsg324-1
 | Design State : Routed
-----------------------------------------------------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 Utilization Design Information
 
@@ -21,18 +21,21 @@ Table of Contents
 +--------------------+--------------------+------------+------------+---------+------+------+--------+--------+--------------+
 |      Instance      |       Module       | Total LUTs | Logic LUTs | LUTRAMs | SRLs |  FFs | RAMB36 | RAMB18 | DSP48 Blocks |
 +--------------------+--------------------+------------+------------+---------+------+------+--------+--------+--------------+
-| game_top           |              (top) |       5780 |       5780 |       0 |    0 | 1770 |     76 |      4 |            0 |
-|   (game_top)       |              (top) |        147 |        147 |       0 |    0 |   90 |     68 |      0 |            0 |
-|   u_fsm            |  space_shooter_fsm |       3807 |       3807 |       0 |    0 | 1213 |      0 |      0 |            0 |
-|   u_hud            |        hud_overlay |        121 |        121 |       0 |    0 |    0 |      0 |      0 |            0 |
+| game_top           |              (top) |       6163 |       6163 |       0 |    0 | 2073 |     76 |      5 |            0 |
+|   (game_top)       |              (top) |        101 |        101 |       0 |    0 |   90 |     68 |      0 |            0 |
+|   u_bgm            |          bgm_audio |        387 |        387 |       0 |    0 |  288 |      0 |      1 |            0 |
+|     (u_bgm)        |          bgm_audio |        292 |        292 |       0 |    0 |  252 |      0 |      1 |            0 |
+|     u_phy          |         sd_spi_phy |         95 |         95 |       0 |    0 |   36 |      0 |      0 |            0 |
+|   u_fsm            |  space_shooter_fsm |       3773 |       3773 |       0 |    0 | 1226 |      0 |      0 |            0 |
+|   u_hud            |        hud_overlay |        118 |        118 |       0 |    0 |    0 |      0 |      0 |            0 |
 |     (u_hud)        |        hud_overlay |          0 |          0 |       0 |    0 |    0 |      0 |      0 |            0 |
-|     u_boss_hud_rom |       boss_hud_rom |        121 |        121 |       0 |    0 |    0 |      0 |      0 |            0 |
+|     u_boss_hud_rom |       boss_hud_rom |        118 |        118 |       0 |    0 |    0 |      0 |      0 |            0 |
 |   u_key_fire       |       key_debounce |         10 |         10 |       0 |    0 |   24 |      0 |      0 |            0 |
 |   u_key_left       |     key_debounce_0 |          9 |          9 |       0 |    0 |   23 |      0 |      0 |            0 |
 |   u_key_pause      |     key_debounce_1 |         10 |         10 |       0 |    0 |   24 |      0 |      0 |            0 |
-|   u_key_right      |     key_debounce_2 |          9 |          9 |       0 |    0 |   23 |      0 |      0 |            0 |
-|   u_key_start      |     key_debounce_3 |         46 |         46 |       0 |    0 |   24 |      0 |      0 |            0 |
-|   u_keyboard       |       ps2_keyboard |         55 |         55 |       0 |    0 |   71 |      0 |      0 |            0 |
+|   u_key_right      |     key_debounce_2 |         10 |         10 |       0 |    0 |   23 |      0 |      0 |            0 |
+|   u_key_start      |     key_debounce_3 |         42 |         42 |       0 |    0 |   24 |      0 |      0 |            0 |
+|   u_keyboard       |       ps2_keyboard |         54 |         54 |       0 |    0 |   71 |      0 |      0 |            0 |
 |   u_rom_bg         | obj_rom_background |          0 |          0 |       0 |    0 |    0 |      3 |      1 |            0 |
 |   u_rom_boss       |       obj_rom_boss |          0 |          0 |       0 |    0 |    0 |      1 |      0 |            0 |
 |   u_rom_bullet     |     obj_rom_bullet |          0 |          0 |       0 |    0 |    0 |      0 |      1 |            0 |
@@ -41,8 +44,8 @@ Table of Contents
 |   u_rom_enemy      |      obj_rom_enemy |          0 |          0 |       0 |    0 |    0 |      1 |      0 |            0 |
 |   u_rom_player     |     obj_rom_player |          0 |          0 |       0 |    0 |    0 |      1 |      0 |            0 |
 |   u_rom_powerup    |    obj_rom_powerup |          0 |          0 |       0 |    0 |    0 |      2 |      0 |            0 |
-|   u_vga            |         vga_driver |        927 |        927 |       0 |    0 |   47 |      0 |      0 |            0 |
-|   u_writer         |      canvas_writer |        705 |        705 |       0 |    0 |  231 |      0 |      0 |            0 |
+|   u_vga            |         vga_driver |       1025 |       1025 |       0 |    0 |   50 |      0 |      0 |            0 |
+|   u_writer         |      canvas_writer |        694 |        694 |       0 |    0 |  230 |      0 |      0 |            0 |
 +--------------------+--------------------+------------+------------+---------+------+------+--------+--------+--------------+
 * Note: The sum of lower-level cells may be larger than their parent cells total, due to cross-hierarchy LUT combining
 

@@ -84,6 +84,26 @@ set_property -dict { PACKAGE_PIN V12   IOSTANDARD LVCMOS33 } [get_ports { led[14
 set_property -dict { PACKAGE_PIN V11   IOSTANDARD LVCMOS33 } [get_ports { led[15] }]
 
 # -----------------------------------------------------------------------------
+# Onboard mono PWM audio (Nexys A7 3.5 mm jack). AUD_SD high enables the
+# headphone/speaker amplifier; AUD_PWM is the 100 MHz sigma-delta bitstream.
+# Connect the jack to an amplified speaker / powered desktop speaker.
+# -----------------------------------------------------------------------------
+set_property -dict { PACKAGE_PIN A11   IOSTANDARD LVCMOS33 } [get_ports { aud_pwm }] ; # AUD_PWM
+set_property -dict { PACKAGE_PIN D12   IOSTANDARD LVCMOS33 } [get_ports { aud_sd  }] ; # AUD_SD
+
+# -----------------------------------------------------------------------------
+# microSD card in SPI mode (J1). SD_RESET must be driven LOW to power the slot.
+# The 4-bit host interface is repurposed: DAT3 = SPI CS, CMD = MOSI, DAT0 = MISO.
+# -----------------------------------------------------------------------------
+set_property -dict { PACKAGE_PIN E2    IOSTANDARD LVCMOS33 } [get_ports { sd_reset }]
+set_property -dict { PACKAGE_PIN B1    IOSTANDARD LVCMOS33 } [get_ports { sd_sck   }]
+set_property -dict { PACKAGE_PIN C1    IOSTANDARD LVCMOS33 } [get_ports { sd_cmd   }]
+set_property -dict { PACKAGE_PIN C2    IOSTANDARD LVCMOS33 } [get_ports { sd_dat0  }]
+set_property -dict { PACKAGE_PIN E1    IOSTANDARD LVCMOS33 } [get_ports { sd_dat1  }]
+set_property -dict { PACKAGE_PIN F1    IOSTANDARD LVCMOS33 } [get_ports { sd_dat2  }]
+set_property -dict { PACKAGE_PIN D2    IOSTANDARD LVCMOS33 } [get_ports { sd_dat3  }]
+
+# -----------------------------------------------------------------------------
 # Optional UART pins are intentionally not connected by this design.  If you
 # add a serial score/telemetry output later, the Nexys A7 pins are:
 #   UART_TXD_IN  C4  (FPGA input  <- USB-UART TX)
@@ -99,4 +119,4 @@ set_property -dict { PACKAGE_PIN V11   IOSTANDARD LVCMOS33 } [get_ports { led[15
 # they are intentionally left without an output delay (their timing is visible
 # in the 50 MHz pixel timing tested by simulation).
 # -----------------------------------------------------------------------------
-set_false_path -from [get_ports { rst_n key_left_n key_right_n key_fire_n key_start_n key_pause_n ps2_clk ps2_data }]
+set_false_path -from [get_ports { rst_n key_left_n key_right_n key_fire_n key_start_n key_pause_n ps2_clk ps2_data sd_dat0 }]

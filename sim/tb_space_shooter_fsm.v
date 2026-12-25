@@ -10,7 +10,7 @@ module tb_space_shooter_fsm;
     localparam integer N_POWERUPS = 2;
     localparam integer N_DARTS = 4;
     localparam integer N_HELPERS = 2;
-    localparam [1:0] ST_START = 2'd0, ST_PLAYING = 2'd1, ST_GAME_OVER = 2'd2, ST_CLEAR = 2'd3;
+    localparam [1:0] ST_START = 2'd0, ST_PLAYING = 2'd1, ST_GAME_OVER = 2'd2, ST_VICTORY = 2'd3;
 
     reg clk = 1'b0;
     always #5 clk = ~clk;
@@ -30,6 +30,7 @@ module tb_space_shooter_fsm;
     wire [9:0] score;
     wire [3:0] health;
     wire [3:0] shield_count;
+    wire [8:0] invincible_timer;
     wire hard_mode;
     wire laser_active;
     wire [8:0] laser_center;
@@ -58,6 +59,7 @@ module tb_space_shooter_fsm;
         .hit_enemies(hit_enemies), .hit_ebullets(hit_ebullets),
         .exit_to_menu(exit_to_menu),
         .state(state), .score(score), .health(health), .shield_count(shield_count),
+        .invincible_timer(invincible_timer),
         .hard_mode(hard_mode), .laser_active(laser_active), .laser_center(laser_center),
         .laser_level(laser_level), .boss_active(boss_active), .boss_hp(boss_hp),
         .boss_laser_state(boss_laser_state), .boss_laser_left(boss_laser_left),
@@ -657,6 +659,65 @@ module tb_space_shooter_fsm;
         do_apply_masks(1'b1, 4'b0000, 12'h000, 8'b0000_0001, 4'b0000);
         check(health == 4'd7, "third hit reaches HP after shields are gone");
 
+        // Type 7 invincible shield: 300 ticks of total immunity. It must not
+        // consume ordinary shield stacks or HP from enemy, bolt, laser or
+        // escaped-enemy damage, and must expire after the countdown.
+        start_hard_game;
+        check(dut.drop_type_fn(3'd7, 1'b0) == 3'd7,
+              "type 7 is now an obtainable drop (invincible shield)");
+        dut.next_drop_score = 10'd1000;
+        dut.next_boss_score = 10'd1000;
+        dut.health = 4'd5;
+        dut.shield_count = 4'd2;
+        inject_powerup(3'd7);
+        do_apply(1'b0, 4'b0000, 12'h000);
+        check(invincible_timer == 9'd300 && state == ST_PLAYING,
+              "invincible-shield pickup starts a 300-tick (5 s) timer");
+        dut.e_valid[0] = 1'b1;
+        dut.eb_valid[0] = 1'b1;
+        do_apply_masks(1'b1, 4'b0000, 12'h000, 8'b0000_0001, 6'b000001);
+        check(health == 4'd5 && shield_count == 4'd2,
+              "invincible blocks enemy + bolt damage without consuming a shield");
+        check(!dut.e_valid[0] && !dut.eb_valid[0],
+              "touching enemies/bolts are still cleared while invincible");
+
+        // Boss laser damage is also ignored while invincible.
+        dut.boss_active_r = 1'b1;
+        dut.boss_hp_r = 8'd200;
+        dut.boss_laser_state_r = 2'd2;
+        dut.boss_laser_timer = 8'd10;
+        dut.boss_laser_hit = 1'b0;
+        dut.boss_laser_left_r[0] = dut.p_left;
+        dut.boss_laser_right_r[0] = dut.p_left + 9'd23;
+        dut.boss_laser_left_r[1] = 9'd0;
+        dut.boss_laser_right_r[1] = 9'd23;
+        dut.boss_laser_left_r[2] = 9'd40;
+        dut.boss_laser_right_r[2] = 9'd63;
+        do_step(1'b0, 1'b0, 1'b0, 1'b0);
+        check(health == 4'd5 && shield_count == 4'd2,
+              "invincible blocks a 3-HP boss laser event too");
+        dut.boss_active_r = 1'b0;
+        dut.boss_laser_state_r = 2'd0;
+        for (n = 0; n < N_ENEMIES; n = n + 1) dut.e_valid[n] = 1'b0;
+
+        // Run out the timer and prove the next hit cuts HP again.
+        for (n = 0; n < 100; n = n + 1) plain_step;
+        check(invincible_timer == 9'd199, "invincible timer ticks down at 60 Hz");
+        for (n = 0; n < 200; n = n + 1) plain_step;
+        check(invincible_timer == 9'd0, "invincible ends after 300 logic ticks (5 s)");
+        dut.e_valid[0] = 1'b1;
+        do_apply_masks(1'b1, 4'b0000, 12'h000, 8'b0000_0001, 6'b000000);
+        check(health == 4'd5 && shield_count == 4'd1,
+              "the untouched ordinary shield still absorbs the first later hit");
+        dut.e_valid[0] = 1'b1;
+        do_apply_masks(1'b1, 4'b0000, 12'h000, 8'b0000_0001, 6'b000000);
+        check(health == 4'd5 && shield_count == 4'd0,
+              "the second untouched ordinary shield also works after invincibility");
+        dut.e_valid[0] = 1'b1;
+        do_apply_masks(1'b1, 4'b0000, 12'h000, 8'b0000_0001, 6'b000000);
+        check(health == 4'd4,
+              "HP damage works normally again once invincibility expires");
+
         // Laser: permanent beam removes normal enemies in its column.
         start_hard_game;
         inject_powerup(3'd5);
@@ -801,6 +862,17 @@ module tb_space_shooter_fsm;
 
         // Boss death leaves a power-up behind.
         dut.boss_hp_r = 8'd1;
+        dut.health = 4'd4; // boss death must restore full HARD HP (8)
+        dut.shield_count = 4'd0;
+        dut.boss_laser_state_r = 2'd2;
+        dut.boss_laser_timer = 8'd10;
+        dut.boss_laser_hit = 1'b0;
+        dut.boss_laser_left_r[0] = dut.p_left;
+        dut.boss_laser_right_r[0] = dut.p_left + 9'd23;
+        dut.boss_laser_left_r[1] = 9'd0;
+        dut.boss_laser_right_r[1] = 9'd23;
+        dut.boss_laser_left_r[2] = 9'd40;
+        dut.boss_laser_right_r[2] = 9'd63;
         dut.next_drop_score = 10'd1000;
         dut.pu_valid[0] = 1'b0;
         dut.pu_valid[1] = 1'b0;
@@ -811,23 +883,28 @@ module tb_space_shooter_fsm;
         do_step(1'b0, 1'b0, 1'b0, 1'b0);
         check(!boss_active && boss_hp == 8'd0 && dut.boss_drop_pending,
               "defeating the boss queues a reward drop");
+        check(health == 4'd8,
+              "defeating the boss restores HARD HP from 4 to full 8");
         dut.b_valid[0] = 1'b0;
         do_step(1'b0, 1'b0, 1'b0, 1'b0);
         check(powerups_valid(1'b0) == 1, "boss reward drop appears in a free slot");
 
-        // Score reaches the 512 cap -> CLEAR display state, then main menu.
+        // 500 points enters VICTORY and stays there until Enter/start is clicked.
         start_hard_game;
-        dut.score = 10'd511;
+        dut.next_drop_score = 10'd1000;
+        dut.next_boss_score = 10'd1000;
+        dut.score = 10'd499;
         dut.e_valid[0] = 1'b1;
         dut.field_kill_pend = 8'b0000_0001;
         do_step(1'b0, 1'b0, 1'b0, 1'b0);
-        check(score == 10'd512 && state == ST_CLEAR,
-              "score clamps at 512 and enters the CLEAR state");
-        dut.clear_timer = 8'd1;
-        do_step(1'b0, 1'b0, 1'b0, 1'b0);
-        do_step(1'b0, 1'b0, 1'b0, 1'b0);
-        check(state == ST_START && score == 10'd0,
-              "CLEAR returns to main menu and resets score");
+        check(score == 10'd500 && state == ST_VICTORY,
+              "500 points clamps score and enters the VICTORY state");
+        for (n = 0; n < 130; n = n + 1) plain_step;
+        check(state == ST_VICTORY && score == 10'd500,
+              "VICTORY is held until a click; it does not time out like CLEAR");
+        do_step(1'b0, 1'b0, 1'b0, 1'b1);
+        check(state == ST_START && score == 10'd0 && invincible_timer == 9'd0,
+              "Enter/start on VICTORY returns to a clean START screen");
 
         // Pause-menu EXIT also returns directly to a clean main menu.
         start_hard_game;

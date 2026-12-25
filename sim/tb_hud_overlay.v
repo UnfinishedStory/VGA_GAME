@@ -1,6 +1,7 @@
 `timescale 1ns / 1ps
 // Combinational HUD checks: 8-HP digit, shield counter, boss health bar,
-// telegraphed boss laser and the permanent player laser beam.
+// telegraphed boss laser, thin dashed player laser, INV countdown, VICTORY!,
+// and complete ENTER / VICTORY! glyphs.
 module tb_hud_overlay;
     reg  [9:0]  sx = 10'd0, sy = 10'd0;
     reg  [1:0]  game_state = 2'd1;
@@ -8,6 +9,7 @@ module tb_hud_overlay;
     reg  [9:0]  score = 10'd0;
     reg  [3:0]  health = 4'd8;
     reg  [3:0]  shield_count = 4'd0;
+    reg  [8:0]  invincible_timer = 9'd0;
     reg         laser_active = 1'b0;
     reg  [8:0]  laser_center = 9'd0;
     reg  [2:0]  laser_level = 3'd0;
@@ -24,6 +26,7 @@ module tb_hud_overlay;
     hud_overlay dut (
         .screen_x(sx), .screen_y(sy), .game_state(game_state), .paused(paused),
         .score(score), .health(health), .shield_count(shield_count),
+        .invincible_timer(invincible_timer),
         .laser_active(laser_active), .laser_center(laser_center),
         .laser_level(laser_level), .boss_active(boss_active), .boss_hp(boss_hp),
         .boss_laser_state(boss_laser_state), .boss_laser_left(boss_laser_left),
@@ -126,36 +129,99 @@ module tb_hud_overlay;
         #1;
         if (dut.banner_mode !== 3'd4) begin
             errors = errors + 1;
-            $display("FAIL: CLEAR state does not select the clear banner");
+            $display("FAIL: VICTORY state does not select the victory banner");
         end
+        // Full "VICTORY!" / "ENTER TO MENU" strings and newly added glyphs.
+        if (dut.text_char(3'd6, 5'd0) !== 8'h56 ||
+            dut.text_char(3'd6, 5'd1) !== 8'h49 ||
+            dut.text_char(3'd6, 5'd7) !== 8'h21) begin
+            errors = errors + 1;
+            $display("FAIL: VICTORY! string or I/! glyph mapping is wrong");
+        end
+        if (dut.glyph_row(8'h49, 3'd0) === 5'b00000 ||
+            dut.glyph_row(8'h21, 3'd6) === 5'b00000) begin
+            errors = errors + 1;
+            $display("FAIL: I or ! glyph is missing from the HUD font");
+        end
+        if (dut.text_char(3'd5, 5'd0) !== 8'h45 ||
+            dut.text_char(3'd5, 5'd4) !== 8'h52 ||
+            dut.text_char(3'd4, 5'd18) !== 8'h45) begin
+            errors = errors + 1;
+            $display("FAIL: pause prompt does not spell ENTER / RESUME completely");
+        end
+        // Pause banner line 2: full ENTER TO MENU, not a clipped "ET".
+        paused = 1'b1;
+        sx = 10'd296; sy = 10'd286; #1;
+        if (!hud_active || hud_rgb !== 12'h3DF) begin
+            errors = errors + 1;
+            $display("FAIL: pause banner missing its ENTER TO MENU line");
+        end
+        paused = 1'b0;
         game_state = 2'd1;
 
-        // Permanent player laser: level 1 is a thin 16-px screen beam.
+        // INV n top-bar countdown: 300 ticks -> 5, then 4 and 1; hidden at 0.
+        invincible_timer = 9'd300;
+        #1;
+        if (dut.invincible_secs !== 4'd5 || !dut.invincible_active) begin
+            errors = errors + 1;
+            $display("FAIL: INV 5 seconds is wrong at timer=300");
+        end
+        sx = 10'd434; sy = 10'd9; #1;
+        if (!hud_active || hud_rgb !== 12'hFF0) begin
+            errors = errors + 1;
+            $display("FAIL: INV top-bar indicator is missing at x=434");
+        end
+        invincible_timer = 9'd240;
+        #1;
+        if (dut.invincible_secs !== 4'd4) begin
+            errors = errors + 1;
+            $display("FAIL: INV countdown did not step 5 -> 4");
+        end
+        invincible_timer = 9'd1;
+        #1;
+        if (dut.invincible_secs !== 4'd1) begin
+            errors = errors + 1;
+            $display("FAIL: INV countdown did not end at 1 second");
+        end
+        invincible_timer = 9'd0;
+        #1;
+        if (dut.invincible_active) begin
+            errors = errors + 1;
+            $display("FAIL: INV indicator should hide at timer=0");
+        end
+
+        // Player laser is now a 5-px cyan marker with a 1-px bright core and
+        // a 3-on/5-off dash pattern (much less obstruction than 17 px).
         laser_active = 1'b1; laser_center = 9'd200; laser_level = 3'd1;
-        sx = 10'd400; sy = 10'd100; #1;
-        if (!hud_active || hud_rgb !== 12'hFFF) begin
+        sx = 10'd400; sy = 10'd96; #1;
+        if (!hud_active || hud_rgb !== 12'hAFF) begin
             errors = errors + 1;
             $display("FAIL: player laser core missing");
         end
-        sx = 10'd394; sy = 10'd100; #1;
-        if (!hud_active || hud_rgb !== 12'h3FF) begin
+        sx = 10'd398; sy = 10'd96; #1;
+        if (!hud_active || hud_rgb !== 12'h3CF) begin
             errors = errors + 1;
             $display("FAIL: player laser edge colour wrong");
         end
-        sx = 10'd390; sy = 10'd100; #1;
+        sx = 10'd397; sy = 10'd96; #1;
         if (hud_active) begin
             errors = errors + 1;
-            $display("FAIL: level-1 player laser is wider than 16 screen pixels");
+            $display("FAIL: level-1 player laser is wider than 5 screen pixels");
+        end
+        sx = 10'd400; sy = 10'd100; #1;
+        if (hud_active) begin
+            errors = errors + 1;
+            $display("FAIL: player laser dash gap should reveal the canvas");
         end
 
-        // Stacking adds parallel thin beams instead of widening one beam.
+        // Stacking adds parallel 5-px beams instead of widening one beam.
         laser_level = 3'd2;
-        sx = 10'd384; sy = 10'd100; #1;
-        if (!hud_active || hud_rgb !== 12'h3FF) begin
+        sx = 10'd380; sy = 10'd96; #1;
+        if (!hud_active || hud_rgb !== 12'hAFF) begin
             errors = errors + 1;
             $display("FAIL: second thin laser beam missing");
         end
-        sx = 10'd400; sy = 10'd100; #1;
+        sx = 10'd400; sy = 10'd96; #1;
         if (hud_active) begin
             errors = errors + 1;
             $display("FAIL: stacked thin beams must leave a gap at the centre");

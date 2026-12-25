@@ -13,8 +13,8 @@
 //   * centered prompt banner:
 //       START      : THUNDER FIGHTER / PRESS BTNU OR ENTER
 //       GAME_OVER  : GAME OVER      / PRESS BTNU OR ENTER
-//       PAUSED     : PAUSED         / BTNC RESUME  BTNU EXIT
-//       CLEAR      : STAGE CLEAR    / RETURN TO MENU
+//       PAUSED     : PAUSED  BTNC RESUME / ENTER TO MENU
+//       VICTORY    : VICTORY!       / ENTER TO MENU
 //
 // A USER-DEFINED font covers the upper-case letters and decimal digits in the
 // strings above.  The overlay is purely combinational so that screen_x/y,
@@ -28,6 +28,7 @@ module hud_overlay (
     input  wire [9:0]  score,        // 0..512, shown as zero-padded decimal
     input  wire [3:0]  health,       // 0..8 HP, shown in HARD mode
     input  wire [3:0]  shield_count, // stacked shields
+    input  wire [8:0]  invincible_timer, // 0 = off, 1..300 = INV countdown
     input  wire        laser_active,
     input  wire [8:0]  laser_center, // player laser center, canvas pixels
     input  wire [2:0]  laser_level,  // number of parallel thin laser beams
@@ -46,7 +47,7 @@ module hud_overlay (
     localparam [1:0] ST_START     = 2'd0;
     localparam [1:0] ST_PLAYING   = 2'd1;
     localparam [1:0] ST_GAME_OVER = 2'd2;
-    localparam [1:0] ST_CLEAR     = 2'd3;
+    localparam [1:0] ST_VICTORY   = 2'd3;
 
     // Dark navy HUD plate, white primary text, cyan accents.
     localparam [11:0] HUD_BG     = 12'h112;
@@ -67,11 +68,18 @@ module hud_overlay (
     wire [3:0] tens     = rem100 / 10'd10;
     wire [3:0] ones     = rem100 - (tens * 4'd10);
 
-    // Banner mode: 1 START, 2 GAME_OVER, 3 PAUSED, 4 CLEAR, 0 normal PLAYING.
+    // Banner mode: 1 START, 2 GAME_OVER, 3 PAUSED, 4 VICTORY, 0 PLAYING.
     wire [2:0] banner_mode = paused ? 3'd3 :
                              (game_state == ST_START)     ? 3'd1 :
                              (game_state == ST_GAME_OVER) ? 3'd2 :
-                             (game_state == ST_CLEAR)     ? 3'd4 : 3'd0;
+                             (game_state == ST_VICTORY)   ? 3'd4 : 3'd0;
+
+    wire invincible_active = (invincible_timer != 9'd0);
+    // Displayed countdown: 5,4,3,2,1 seconds (ceil of the 60 Hz timer).
+    wire [3:0] invincible_secs = (invincible_timer > 9'd240) ? 4'd5 :
+                                 (invincible_timer > 9'd180) ? 4'd4 :
+                                 (invincible_timer > 9'd120) ? 4'd3 :
+                                 (invincible_timer > 9'd60)  ? 4'd2 : 4'd1;
 
     // Boss health bar geometry: 300 px fill area, HP 0..200 -> 0..300 px.
     wire [10:0] boss_bar_fill = 11'd250 + (({3'd0, boss_hp} * 11'd3) >> 1);
@@ -103,8 +111,9 @@ module hud_overlay (
         .dout(boss_hud_word)
     );
 
-    // Player laser: level 1..7 gives 1..7 parallel thin beams (8 canvas px
-    // wide, half a bullet), spaced 20 canvas pixels apart.
+    // Player laser: 1..7 lanes, each only 5 screen pixels wide (down from 17)
+    // and drawn as a short dash pattern. It is a light marker, not a wall of
+    // colour, so canvas enemy bullets and boss attacks remain readable.
     wire [10:0] player_laser_base = {1'b0, laser_center, 1'b0} + 11'd180 -
                                     ({8'd0, laser_level} * 11'd20);
     wire [10:0] player_laser_b [0:6];
@@ -114,11 +123,11 @@ module hud_overlay (
     generate
         for (gi = 0; gi < 7; gi = gi + 1) begin : g_player_laser
             assign player_laser_b[gi] = player_laser_base + gi * 11'd40;
-            assign player_laser_l[gi] = (player_laser_b[gi] < 11'd168) ? 11'd0 :
-                                        (player_laser_b[gi] - 11'd168);
-            assign player_laser_r[gi] = (player_laser_b[gi] < 11'd152) ? 11'd0 :
-                                        (player_laser_b[gi] > 11'd943) ? 11'd799 :
-                                        (player_laser_b[gi] - 11'd152);
+            assign player_laser_l[gi] = (player_laser_b[gi] < 11'd162) ? 11'd0 :
+                                        (player_laser_b[gi] - 11'd162);
+            assign player_laser_r[gi] = (player_laser_b[gi] < 11'd158) ? 11'd0 :
+                                        (player_laser_b[gi] > 11'd957) ? 11'd799 :
+                                        (player_laser_b[gi] - 11'd158);
         end
     endgenerate
 
@@ -300,6 +309,26 @@ module hud_overlay (
                     3'd6: glyph_row = 5'b10001;
                     default: glyph_row = 5'b00000;
                 endcase
+                8'h49: case (row) // I (needed by INV / VICTORY!)
+                    3'd0: glyph_row = 5'b01110;
+                    3'd1: glyph_row = 5'b00100;
+                    3'd2: glyph_row = 5'b00100;
+                    3'd3: glyph_row = 5'b00100;
+                    3'd4: glyph_row = 5'b00100;
+                    3'd5: glyph_row = 5'b00100;
+                    3'd6: glyph_row = 5'b01110;
+                    default: glyph_row = 5'b00000;
+                endcase
+                8'h21: case (row) // !
+                    3'd0: glyph_row = 5'b00100;
+                    3'd1: glyph_row = 5'b00100;
+                    3'd2: glyph_row = 5'b00100;
+                    3'd3: glyph_row = 5'b00100;
+                    3'd4: glyph_row = 5'b00100;
+                    3'd5: glyph_row = 5'b00000;
+                    3'd6: glyph_row = 5'b00100;
+                    default: glyph_row = 5'b00000;
+                endcase
                 8'h4C: case (row)
                     3'd0: glyph_row = 5'b10000;
                     3'd1: glyph_row = 5'b10000;
@@ -472,69 +501,69 @@ module hud_overlay (
                     5'd8: text_char = 8'h52;
                     default: text_char = 8'h20;
                 endcase
-                3'd4: case (index)
+                3'd4: case (index) // PAUSED  BTNC RESUME
                     5'd0: text_char = 8'h50;
                     5'd1: text_char = 8'h41;
                     5'd2: text_char = 8'h55;
                     5'd3: text_char = 8'h53;
                     5'd4: text_char = 8'h45;
                     5'd5: text_char = 8'h44;
+                    5'd6: text_char = 8'h20;
+                    5'd7: text_char = 8'h20;
+                    5'd8: text_char = 8'h42;
+                    5'd9: text_char = 8'h54;
+                    5'd10: text_char = 8'h4E;
+                    5'd11: text_char = 8'h43;
+                    5'd12: text_char = 8'h20;
+                    5'd13: text_char = 8'h52;
+                    5'd14: text_char = 8'h45;
+                    5'd15: text_char = 8'h53;
+                    5'd16: text_char = 8'h55;
+                    5'd17: text_char = 8'h4D;
+                    5'd18: text_char = 8'h45;
                     default: text_char = 8'h20;
                 endcase
-                3'd5: case (index)
-                    5'd0: text_char = 8'h42;
-                    5'd1: text_char = 8'h54;
-                    5'd2: text_char = 8'h4E;
-                    5'd3: text_char = 8'h43;
-                    5'd4: text_char = 8'h20;
-                    5'd5: text_char = 8'h52;
-                    5'd6: text_char = 8'h45;
-                    5'd7: text_char = 8'h53;
-                    5'd8: text_char = 8'h55;
+                3'd5: case (index) // ENTER TO MENU
+                    5'd0: text_char = 8'h45;
+                    5'd1: text_char = 8'h4E;
+                    5'd2: text_char = 8'h54;
+                    5'd3: text_char = 8'h45;
+                    5'd4: text_char = 8'h52;
+                    5'd5: text_char = 8'h20;
+                    5'd6: text_char = 8'h54;
+                    5'd7: text_char = 8'h4F;
+                    5'd8: text_char = 8'h20;
                     5'd9: text_char = 8'h4D;
                     5'd10: text_char = 8'h45;
-                    5'd11: text_char = 8'h20;
-                    5'd12: text_char = 8'h20;
-                    5'd13: text_char = 8'h42;
-                    5'd14: text_char = 8'h54;
-                    5'd15: text_char = 8'h4E;
-                    5'd16: text_char = 8'h55;
-                    5'd17: text_char = 8'h20;
-                    5'd18: text_char = 8'h45;
-                    5'd19: text_char = 8'h58;
-                    5'd20: text_char = 8'h49;
-                    5'd21: text_char = 8'h54;
+                    5'd11: text_char = 8'h4E;
+                    5'd12: text_char = 8'h55;
                     default: text_char = 8'h20;
                 endcase
-                3'd6: case (index)
-                    5'd0: text_char = 8'h53;
-                    5'd1: text_char = 8'h54;
-                    5'd2: text_char = 8'h41;
-                    5'd3: text_char = 8'h47;
-                    5'd4: text_char = 8'h45;
-                    5'd5: text_char = 8'h20;
-                    5'd6: text_char = 8'h43;
-                    5'd7: text_char = 8'h4C;
-                    5'd8: text_char = 8'h45;
-                    5'd9: text_char = 8'h41;
-                    5'd10: text_char = 8'h52;
+                3'd6: case (index) // VICTORY!
+                    5'd0: text_char = 8'h56;
+                    5'd1: text_char = 8'h49;
+                    5'd2: text_char = 8'h43;
+                    5'd3: text_char = 8'h54;
+                    5'd4: text_char = 8'h4F;
+                    5'd5: text_char = 8'h52;
+                    5'd6: text_char = 8'h59;
+                    5'd7: text_char = 8'h21;
                     default: text_char = 8'h20;
                 endcase
-                3'd7: case (index)
-                    5'd0: text_char = 8'h52;
-                    5'd1: text_char = 8'h45;
+                3'd7: case (index) // ENTER TO MENU
+                    5'd0: text_char = 8'h45;
+                    5'd1: text_char = 8'h4E;
                     5'd2: text_char = 8'h54;
-                    5'd3: text_char = 8'h55;
+                    5'd3: text_char = 8'h45;
                     5'd4: text_char = 8'h52;
-                    5'd5: text_char = 8'h4E;
-                    5'd6: text_char = 8'h20;
-                    5'd7: text_char = 8'h54;
-                    5'd8: text_char = 8'h4F;
-                    5'd9: text_char = 8'h20;
-                    5'd10: text_char = 8'h4D;
-                    5'd11: text_char = 8'h45;
-                    5'd12: text_char = 8'h4E;
-                    5'd13: text_char = 8'h55;
+                    5'd5: text_char = 8'h20;
+                    5'd6: text_char = 8'h54;
+                    5'd7: text_char = 8'h4F;
+                    5'd8: text_char = 8'h20;
+                    5'd9: text_char = 8'h4D;
+                    5'd10: text_char = 8'h45;
+                    5'd11: text_char = 8'h4E;
+                    5'd12: text_char = 8'h55;
                     default: text_char = 8'h20;
                 endcase
                 default: text_char = 8'h20;
@@ -579,6 +608,19 @@ module hud_overlay (
                 5'd7: mode_char = hard_mode ? 8'h52 : 8'h53;  // R / S
                 5'd8: mode_char = hard_mode ? 8'h44 : 8'h59;  // D / Y
                 default: mode_char = 8'h20;
+            endcase
+        end
+    endfunction
+    function [7:0] invincible_char;
+        input [4:0] index;
+        begin
+            case (index)
+                5'd0: invincible_char = 8'h49; // I
+                5'd1: invincible_char = 8'h4E; // N
+                5'd2: invincible_char = 8'h56; // V
+                5'd3: invincible_char = 8'h20; // space
+                5'd4: invincible_char = 8'h30 + {1'b0, invincible_secs};
+                default: invincible_char = 8'h20;
             endcase
         end
     endfunction
@@ -846,6 +888,20 @@ module hud_overlay (
                     hud_rgb = (idx < 5'd2) ? HUD_ACCENT : HUD_TEXT;
                 end
             end
+            // INV n at x=432..511, y=9..22: 5-second invincible countdown.
+            if (invincible_active &&
+                screen_y >= 10'd9 && screen_y < 10'd23 &&
+                screen_x >= 10'd432 && screen_x < 10'd512) begin
+                xoff = screen_x - 10'd432;
+                idx  = {1'b0, xoff[8:4]};
+                col  = xoff[3:1];
+                row  = (screen_y - 10'd9) >> 1;
+                ch   = invincible_char(idx);
+                g    = glyph_row(ch, row);
+                if (col < 3'd5 && row < 3'd7 && g[4-col]) begin
+                    hud_rgb = (idx < 5'd3) ? 12'hFF0 : HUD_TEXT;
+                end
+            end
         end
 
         // ---- boss health bar: x=240..559, y=36..45 ----------------------
@@ -858,6 +914,22 @@ module hud_overlay (
                 hud_rgb = 12'hFCC;
             else if ({1'b0, screen_x} < boss_bar_fill)
                 hud_rgb = 12'hF44;
+        end
+
+        // ---- player laser markers: 5 px wide, dashed (3 rows on / 5 off).
+        // Drawn before enemy attacks so telegraphs/beams/sprite win overlaps.
+        if (laser_active && screen_y >= 10'd64 && screen_y < 10'd536 &&
+            (screen_y[2:0] < 3'd3)) begin
+            for (li = 0; li < 7; li = li + 1) begin
+                if ((li < laser_level) &&
+                    ({1'b0, screen_x} >= player_laser_l[li]) &&
+                    ({1'b0, screen_x} <= player_laser_r[li])) begin
+                    hud_active = 1'b1;
+                    hud_rgb    = 12'h3CF;
+                    if ({1'b0, screen_x} + 11'd160 == player_laser_b[li])
+                        hud_rgb = 12'hAFF;
+                end
+            end
         end
 
         // ---- boss laser telegraph / firing beam -------------------------
@@ -880,21 +952,6 @@ module hud_overlay (
                         hud_active = 1'b1;
                         hud_rgb    = 12'hF80;
                     end
-                end
-            end
-        end
-
-        // ---- permanent player laser beams (each half a bullet wide) ------
-        if (laser_active && screen_y >= 10'd64 && screen_y < 10'd536) begin
-            for (li = 0; li < 7; li = li + 1) begin
-                if ((li < laser_level) &&
-                    ({1'b0, screen_x} >= player_laser_l[li]) &&
-                    ({1'b0, screen_x} <= player_laser_r[li])) begin
-                    hud_active = 1'b1;
-                    hud_rgb    = 12'h3FF;
-                    if (({1'b0, screen_x} + 11'd158 <= player_laser_b[li]) &&
-                        ({1'b0, screen_x} + 11'd162 >= player_laser_b[li]))
-                        hud_rgb = 12'hFFF;
                 end
             end
         end
@@ -934,8 +991,8 @@ module hud_overlay (
                 case (banner_mode)
                     2'd1: begin base_x = 10'd280; text_id = 3'd1; text_len = 6'd15; end
                     2'd2: begin base_x = 10'd328; text_id = 3'd3; text_len = 6'd9;  end
-                    2'd3: begin base_x = 10'd352; text_id = 3'd4; text_len = 6'd6;  end
-                    3'd4: begin base_x = 10'd312; text_id = 3'd6; text_len = 6'd11; end
+                    2'd3: begin base_x = 10'd248; text_id = 3'd4; text_len = 6'd19; end
+                    3'd4: begin base_x = 10'd336; text_id = 3'd6; text_len = 6'd8;  end
                     default: begin base_x = 10'd0; text_id = 3'd0; text_len = 6'd0; end
                 endcase
                 if (screen_x >= base_x && screen_x < base_x + {4'd0, text_len, 4'b0000}) begin
@@ -954,8 +1011,8 @@ module hud_overlay (
             if (screen_y >= 10'd286 && screen_y < 10'd300) begin
                 case (banner_mode)
                     2'd1, 2'd2: begin base_x = 10'd248; text_id = 3'd2; text_len = 6'd19; end
-                    2'd3: begin base_x = 10'd224; text_id = 3'd5; text_len = 6'd22; end
-                    3'd4: begin base_x = 10'd288; text_id = 3'd7; text_len = 6'd14; end
+                    2'd3: begin base_x = 10'd296; text_id = 3'd5; text_len = 6'd13; end
+                    3'd4: begin base_x = 10'd296; text_id = 3'd7; text_len = 6'd13; end
                     default: begin base_x = 10'd0; text_id = 3'd0; text_len = 6'd0; end
                 endcase
                 if (screen_x >= base_x && screen_x < base_x + {4'd0, text_len, 4'b0000}) begin

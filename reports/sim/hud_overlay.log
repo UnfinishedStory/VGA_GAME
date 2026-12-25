@@ -1,17 +1,16 @@
 $ iverilog ...
 <repo>\rtl\boss_hud_rom.v:2073: warning: @* is sensitive to all 2048 words in array 'rom'.
-<repo>\rtl\hud_overlay.v:868: warning: @* is sensitive to all 3 words in array 'boss_laser_lo_s'.
-<repo>\rtl\hud_overlay.v:869: warning: @* is sensitive to all 3 words in array 'boss_laser_hi_s'.
-<repo>\rtl\hud_overlay.v:872: warning: @* is sensitive to all 3 words in array 'boss_laser_mid_s'.
-<repo>\rtl\hud_overlay.v:873: warning: @* is sensitive to all 3 words in array 'boss_laser_mid_s'.
-<repo>\rtl\hud_overlay.v:878: warning: @* is sensitive to all 3 words in array 'boss_laser_mid_s'.
-<repo>\rtl\hud_overlay.v:879: warning: @* is sensitive to all 3 words in array 'boss_laser_mid_s'.
-<repo>\rtl\hud_overlay.v:891: warning: @* is sensitive to all 7 words in array 'player_laser_l'.
-<repo>\rtl\hud_overlay.v:892: warning: @* is sensitive to all 7 words in array 'player_laser_r'.
-<repo>\rtl\hud_overlay.v:895: warning: @* is sensitive to all 7 words in array 'player_laser_b'.
-<repo>\rtl\hud_overlay.v:896: warning: @* is sensitive to all 7 words in array 'player_laser_b'.
+<repo>\rtl\hud_overlay.v:925: warning: @* is sensitive to all 7 words in array 'player_laser_l'.
+<repo>\rtl\hud_overlay.v:926: warning: @* is sensitive to all 7 words in array 'player_laser_r'.
+<repo>\rtl\hud_overlay.v:929: warning: @* is sensitive to all 7 words in array 'player_laser_b'.
+<repo>\rtl\hud_overlay.v:940: warning: @* is sensitive to all 3 words in array 'boss_laser_lo_s'.
+<repo>\rtl\hud_overlay.v:941: warning: @* is sensitive to all 3 words in array 'boss_laser_hi_s'.
+<repo>\rtl\hud_overlay.v:944: warning: @* is sensitive to all 3 words in array 'boss_laser_mid_s'.
+<repo>\rtl\hud_overlay.v:945: warning: @* is sensitive to all 3 words in array 'boss_laser_mid_s'.
+<repo>\rtl\hud_overlay.v:950: warning: @* is sensitive to all 3 words in array 'boss_laser_mid_s'.
+<repo>\rtl\hud_overlay.v:951: warning: @* is sensitive to all 3 words in array 'boss_laser_mid_s'.
 
 $ vvp ...
 tb_hud_overlay: start
 PASS: tb_hud_overlay (8 HP, shield counter, boss bar, boss laser telegraph, player laser)
-<repo>\sim\tb_hud_overlay.v:168: $finish called at 15000 (1ps)
+<repo>\sim\tb_hud_overlay.v:234: $finish called at 22000 (1ps)

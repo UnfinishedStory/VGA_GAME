@@ -1,16 +1,16 @@
 Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
----------------------------------------------------------------------------------------------------------------
-| Tool Version     : Vivado v.2019.1 (lin64) Build 2552052 Fri May 24 14:47:09 MDT 2019
-| Date             : Fri Dec 25 13:23:18 2026
-| Host             : VM14883-kwx running 64-bit Ubuntu 24.04.4 LTS
-| Command          : report_power -file /home/ubuntu/vga_game_boss12/build/reports/post_impl_power.rpt
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version     : Vivado v.2019.1 (win64) Build 2552052 Fri May 24 14:49:42 MDT 2019
+| Date             : Fri Dec 25 18:20:12 2026
+| Host             : LAPTOP-0IJAV485 running 64-bit major release  (build 9200)
+| Command          : report_power -file C:/Users/WZ/AppData/Roaming/tokenworks-desktop-harness/wechat/workspace/VGA_GAME/build/reports/post_impl_power.rpt
 | Design           : game_top
 | Device           : xc7a100tcsg324-1
 | Design State     : routed
 | Grade            : commercial
 | Process          : typical
 | Characterization : Production
----------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 Power Report
 
@@ -30,14 +30,14 @@ Table of Contents
 ----------
 
 +--------------------------+--------------+
-| Total On-Chip Power (W)  | 0.229        |
+| Total On-Chip Power (W)  | 0.249        |
 | Design Power Budget (W)  | Unspecified* |
 | Power Budget Margin (W)  | NA           |
-| Dynamic (W)              | 0.128        |
+| Dynamic (W)              | 0.148        |
 | Device Static (W)        | 0.101        |
 | Effective TJA (C/W)      | 4.6          |
-| Max Ambient (C)          | 84.0         |
-| Junction Temperature (C) | 26.0         |
+| Max Ambient (C)          | 83.9         |
+| Junction Temperature (C) | 26.1         |
 | Confidence Level         | Low          |
 | Setting File             | ---          |
 | Simulation Activity File | ---          |
@@ -52,18 +52,18 @@ Table of Contents
 +----------------+-----------+----------+-----------+-----------------+
 | On-Chip        | Power (W) | Used     | Available | Utilization (%) |
 +----------------+-----------+----------+-----------+-----------------+
-| Clocks         |     0.015 |        3 |       --- |             --- |
-| Slice Logic    |     0.008 |     9754 |       --- |             --- |
-|   LUT as Logic |     0.008 |     5780 |     63400 |            9.12 |
-|   CARRY4       |    <0.001 |      531 |     15850 |            3.35 |
-|   Register     |    <0.001 |     1770 |    126800 |            1.40 |
-|   F7/F8 Muxes  |    <0.001 |      147 |     63400 |            0.23 |
-|   Others       |     0.000 |       38 |       --- |             --- |
-| Signals        |     0.009 |     6887 |       --- |             --- |
-| Block RAM      |     0.091 |       78 |       135 |           57.78 |
-| I/O            |     0.005 |       39 |       210 |           18.57 |
+| Clocks         |     0.016 |        3 |       --- |             --- |
+| Slice Logic    |     0.014 |    10577 |       --- |             --- |
+|   LUT as Logic |     0.013 |     6163 |     63400 |            9.72 |
+|   CARRY4       |    <0.001 |      558 |     15850 |            3.52 |
+|   Register     |    <0.001 |     2073 |    126800 |            1.63 |
+|   F7/F8 Muxes  |    <0.001 |      144 |     63400 |            0.23 |
+|   Others       |     0.000 |       42 |       --- |             --- |
+| Signals        |     0.015 |     7635 |       --- |             --- |
+| Block RAM      |     0.092 |     78.5 |       135 |           58.15 |
+| I/O            |     0.011 |       48 |       210 |           22.86 |
 | Static Power   |     0.101 |          |           |                 |
-| Total          |     0.229 |          |           |                 |
+| Total          |     0.249 |          |           |                 |
 +----------------+-----------+----------+-----------+-----------------+
 
 
@@ -73,9 +73,9 @@ Table of Contents
 +-----------+-------------+-----------+-------------+------------+
 | Source    | Voltage (V) | Total (A) | Dynamic (A) | Static (A) |
 +-----------+-------------+-----------+-------------+------------+
-| Vccint    |       1.000 |     0.132 |       0.115 |      0.017 |
-| Vccaux    |       1.800 |     0.018 |       0.000 |      0.018 |
-| Vcco33    |       3.300 |     0.005 |       0.001 |      0.004 |
+| Vccint    |       1.000 |     0.146 |       0.129 |      0.017 |
+| Vccaux    |       1.800 |     0.019 |       0.000 |      0.018 |
+| Vcco33    |       3.300 |     0.007 |       0.003 |      0.004 |
 | Vcco25    |       2.500 |     0.000 |       0.000 |      0.000 |
 | Vcco18    |       1.800 |     0.000 |       0.000 |      0.000 |
 | Vcco15    |       1.500 |     0.000 |       0.000 |      0.000 |
@@ -142,8 +142,9 @@ Table of Contents
 +--------------------+-----------+
 | Name               | Power (W) |
 +--------------------+-----------+
-| game_top           |     0.128 |
-|   u_fsm            |     0.017 |
+| game_top           |     0.148 |
+|   u_bgm            |     0.005 |
+|   u_fsm            |     0.023 |
 |   u_hud            |     0.001 |
 |     u_boss_hud_rom |     0.001 |
 |   u_rom_bg         |     0.006 |
@@ -152,7 +153,7 @@ Table of Contents
 |   u_rom_enemy      |     0.002 |
 |   u_rom_player     |     0.002 |
 |   u_rom_powerup    |     0.004 |
-|   u_vga            |     0.005 |
+|   u_vga            |     0.007 |
 |   u_writer         |     0.005 |
 +--------------------+-----------+
 

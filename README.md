@@ -12,18 +12,18 @@
 
 | 项目 | 结果 |
 |---|---|
-| RTL 回归（Icarus Verilog 12） | **6/6 PASS** |
+| RTL 回归（Icarus Verilog 12） | **7/7 PASS**（含新增 `bgm_audio`） |
 | Python 素材工具链测试 | **8/8 OK** |
 | Vivado 2019.1 综合 + 实现 + 写比特流 | **成功**，`synth_design Complete!` / `write_bitstream Complete!` |
-| 100 MHz 建立/保持时间 | **WNS +0.010 ns / WHS +0.040 ns**，TNS=THS=0 |
-| 资源占用 | LUT 5780（9.12%）、FF 1770（1.40%）、BRAM Tile **78/135（57.78%）**、DSP 0 |
-| DRC | **0 violations** |
-| 已附带比特流 | [`artifacts/vga_game.bit`](artifacts/vga_game.bit)（3,825,893 bytes，SHA-256 `86c0cebf…62e010`，见 [`SHA256SUMS.txt`](artifacts/SHA256SUMS.txt)） |
+| 100 MHz 建立/保持时间 | **WNS +0.019 ns / WHS +0.041 ns**，TNS=THS=0（布线后物理优化 `phys_opt_design -directive AggressiveExplore` 收敛） |
+| 资源占用 | LUT 6163（9.72%）、FF 2073（1.63%）、BRAM Tile **78.5/135（58.15%）**、DSP 0 |
+| DRC | **0 Error / 2 Warning**（`IOSR-1` sd_dat0 I/O 与 `PLBUFGOPT-1` BUFG 副本；均非功能错误） |
+| 已附带比特流 | [`artifacts/vga_game.bit`](artifacts/vga_game.bit)（3,825,893 bytes，SHA-256 `c07944c0…c9530`，见 [`SHA256SUMS.txt`](artifacts/SHA256SUMS.txt)） |
 | 实体板卡验证 | **尚未执行**（本机未操作实体开发板）；仿真的顶层图像/时序、真实 Vivado 布局布线与比特流生成均已完成 |
 
 仓库地址：<https://github.com/UnfinishedStory/VGA_GAME>
 
-> 本分支整合了 `k-wx-sys/VGA_GAME` 的 HARD 模式、Boss、增益道具与多弹道等扩展，并保留主线的暂停、屏幕 HUD、PS/2 键盘和按键极性修复。
+> 本分支已合并 `k-wx-sys/VGA_GAME` 最新主线（200 HP 移动 Boss、三路激光、512 分 CLEAR 等），并在此基础上完成最终版需求：500 分 VICTORY! 常驻等待 Enter、Boss 击败回满 HP、新增 5 秒无敌护盾（道具扩为 8 种）、完整 ENTER 暂停提示、更不遮挡视野的虚线激光，以及独立循环 90 秒的 microSD 背景音乐。
 
 ## 游戏内容与操作
 
@@ -51,10 +51,11 @@
 | 回血 | 绿色十字 | 立即恢复 1 HP（上限 8；HP 已满时道具仍会消耗，不属于永久叠加） |
 | 帮手 | 紫色小飞船 | 每层多召唤一个可见僚机（左右各一个，**最多 2 个**）；1 个/2 个僚机的自动开火间隔为 12/8 tick；达到 2 个后不再掉落帮手道具，使用玩家子弹池 |
 | 护盾 | 蓝色盾牌 | 每层获得 1 层护盾（上限 9）；每层完整抵挡一次受到的伤害事件（包括 Boss 激光的 3 点伤害）后消失，多层可连续抵挡多次，护盾耗尽后才扣 HP |
-| 激光 | 红色竖条 | 获得从玩家位置垂直向上的永久激光，清除路径上的普通敌机；每层增加一条 **8 画布像素（16 屏幕像素，半颗子弹宽）**的平行细光束，间隔 20 画布像素，最多 7 条；激光随玩家移动 |
+| 激光 | 红色竖条 | 获得从玩家位置垂直向上的永久激光，清除路径上的普通敌机；每层增加一条 **5 屏幕像素宽的青色虚线光柱**（比旧版 16 像素窄得多，3 行亮 / 5 行暗），间隔 20 画布像素，最多 7 条；光柱画在 Boss 激光与 Boss 本体之下，不再挡住敌方攻击 |
 | 飞镖 | 金色飞镖 | 增加 1 枚永久飞镖（上限 4 枚）；飞镖全图游走，锁定不同敌机并以 4 画布像素/tick 追踪，接触即击落并加 1 分；无目标时左右巡逻 |
+| **无敌护盾** | **金色盾牌 + 白色星芒** | 拾取后获得 **5 秒（300 个 60 Hz tick）无敌**：期间敌机、敌机子弹、Boss 激光、Boss 本体和漏敌都不扣 HP，也不消耗普通护盾层数；再次拾取会把 5 秒刷新。HARD 顶部显示 `INV 5…1` 倒计时 |
 
-掉落规则：困难模式**开局即从顶部掉落 1 个**；之后**每获得 10 分**（10、20、…、500）再掉落 1 个，类型在 7 种中随机；已经拥有 2 个僚机后，帮手道具不再出现（随机到帮手时改掉多弹道）。同屏最多 2 个未拾取道具，槽位满时等待空位再掉落。道具在简单模式不会生成。
+掉落规则：困难模式**开局即从顶部掉落 1 个**；之后**每获得 10 分**（10、20、…、490）再掉落 1 个，类型在 **8 种**中随机；已经拥有 2 个僚机后，帮手道具不再出现（随机到帮手时改掉多弹道）。同屏最多 2 个未拾取道具，槽位满时等待空位再掉落。道具在简单模式不会生成。
 
 ### Boss（困难模式）
 
@@ -62,15 +63,24 @@
 - Boss 战期间普通敌机的**生成间隔加倍**，且同屏普通敌机数量上限从 8 降到 4（刷新数量减半）。
 - Boss 周期性地使用**多条激光攻击**：每次随机选择 **3 条不同横向通道**并进入约 1 秒的充能前摇（HUD 显示 3 条细琥珀色预警线），随后约 0.5 秒同时发射 3 条宽光束；玩家只要在任意一条光束内，每次激光攻击只扣一次 **3 HP**，可被护盾抵消。Boss 本体与玩家重叠时也扣 3 HP（本体在上方，正常不可达）。
 - Boss 还会随机选择一条通道，连续发射 **3 发子弹**（每 10 tick 一发，使用敌机子弹池），每发命中扣 1 HP；Boss 子弹与普通敌机子弹共用 6 个槽位。
-- 玩家子弹（包括僚机子弹）命中 Boss 时每发扣 1 HP；玩家激光/飞镖只清除普通敌机，不伤害 Boss。Boss 不给分；**击败 Boss 后必定掉落 1 个道具**（槽位满时挂起，等空位出现后落下）。
-- 得分上限为 **512**；达到 512 后进入 `CLEAR` 通关画面，约 2 秒后自动返回主菜单并清零分数。通关画面显示 `STAGE CLEAR / RETURN TO MENU`。
+- 玩家子弹（包括僚机子弹）命中 Boss 时每发扣 1 HP；玩家激光/飞镖只清除普通敌机，不伤害 Boss。Boss 不给分；**击败 Boss 后 HP 立刻回满到 8**，并必定掉落 1 个道具（槽位满时挂起，等空位出现后落下）。
+- **500 分获胜**：分数达到 500 后进入常驻 `VICTORY!` 画面（`ENTER TO MENU`），不会自动消失；键盘 **Enter 再点一下**（或 BTNU）回到干净的 START 主界面并清零本局，之后可以重新开始。这是最终 500 分通关版替代旧 512 分自动 CLEAR。
 
 ### 屏幕 HUD（新增）
 
-- 顶部状态栏实时显示 `SCORE nnn`（三位十进制，0..512）、困难模式的 `HP n` 与 `SH n`，右侧显示 `MODE EASY` / `MODE HARD`。
+- 顶部状态栏实时显示 `SCORE nnn`（三位十进制，0..500）、困难模式的 `HP n`、`SH n` 与无敌剩余秒数 `INV n`（仅无敌期间显示），右侧显示 `MODE EASY` / `MODE HARD`。
 - Boss 战期间在状态栏下方显示 Boss 血条；放大后的 Boss 本体、Boss 激光充能/发射和玩家的一条或多条细激光都由 HUD 叠加显示。
-- 主菜单（START）在提示框上方用 32×32 中文字模显示游戏名 **雷霆战机**；提示框内为 `THUNDER FIGHTER / PRESS BTNU OR ENTER`。GAME_OVER 显示 `GAME OVER / PRESS BTNU OR ENTER`；暂停显示 `PAUSED / BTNC RESUME  BTNU EXIT`（按 BTNU 或 Enter 退出到主菜单并清空本局）；通关显示 `STAGE CLEAR / RETURN TO MENU`。
+- 主菜单（START）在提示框上方用 32×32 中文字模显示游戏名 **雷霆战机**；提示框内为 `THUNDER FIGHTER / PRESS BTNU OR ENTER`。GAME_OVER 显示 `GAME OVER / PRESS BTNU OR ENTER`；暂停显示 `PAUSED  BTNC RESUME / ENTER TO MENU`（按 Enter 或 BTNU 退出到主菜单并清空本局；补上了字体里缺失的 `I`、`!` 字形，右侧不再被截成 `ET`）；通关显示 `VICTORY! / ENTER TO MENU`。
 - HUD 是在 VGA 输出端叠加的屏幕空间图层，不写画布，也不占用场消隐写入预算；原来的画布、碰撞与帧调度逻辑不变。
+
+### 背景音乐与音响接口（新增）
+
+背景音乐已下载并处理为 **90.000 秒** 循环：网易云音乐 **《boss》— Jamesketed（专辑《雷霆战机》，id 498731779）**，原始 44.1 kHz MP3 截取前 90.000 s，转成 22.05 kHz 单声道 16-bit PCM。原曲文件、处理后的 MP3 试听版和原始 SD 镜像都在 [`assets/audio/`](assets/audio/README.md)。
+
+- **播放范围**：从复位释放后立即开始，一直循环；暂停、GAME_OVER、VICTORY 都不停；读完 7,752 个 512 字节扇区自动从扇区 0 重来（硬件重放周期约 89.998 s）。
+- **音响接口**：新增 `aud_pwm`（A11 / AUD_PWM）和 `aud_sd`（D12 / AUD_SD）两路输出。`aud_pwm` 是 100 MHz 一级 sigma-delta 位流，`aud_sd` 在首块音频缓冲就绪后拉高以打开板载音频放大器；把 **有源音箱** 的 3.5 mm 线插到 Nexys A7 的 **AUDIO OUT** 单声道插孔即可，不需要外接 DAC 或焊接。
+- **音源接口**：复用板载 microSD 卡座 J1 的 SPI 模式（`SD_SCK=B1, SD_CMD=C1, SD_DAT0=C2, SD_DAT3=D2, SD_RESET=E2`；`SD_RESET` 由 FPGA 拉低给卡供电）。把 [`assets/audio/boss_bgm_90s.img`](assets/audio/boss_bgm_90s.img) 用 Win32DiskImager / balenaEtcher 写到一张**专用 microSD 卡**，插到 J1；这是原始扇区镜像（不是 FAT 文件，会清空卡）。如果没插卡，游戏仍正常运行，只是没有声音。
+- **实现**：`rtl/bgm_audio.v` 内含 `sd_spi_phy`、SD 初始化（CMD0 → CMD8 → CMD55/ACMD41 → CMD58 → CMD17）、双 256-sample ping-pong BRAM 缓冲和 sigma-delta 输出。它只依赖 100 MHz 单一时钟，和游戏 FSM 解耦。完整接线表、时序和测试说明见 [背景音乐与音响接口](docs/audio.md)。
 
 ### 按键（Nexys A7 实物丝印对应）
 
@@ -95,7 +105,7 @@
 |---|---|
 | `A` / `D` 或 `←` / `→` | 左移 / 右移（按住生效） |
 | `Space` 或 `J` | 开火 |
-| `Enter` | 开始 / 重新开始；暂停时退出到主菜单 |
+| `Enter` | 开始 / 重新开始；暂停或 VICTORY 时退出到主菜单 |
 | `P` 或 `Esc` | 暂停 / 继续 |
 | `M` | 在 START / GAME_OVER 界面切换 EASY / HARD；开始新局时锁存 |
 
@@ -127,14 +137,14 @@
 - 新局 0.35 s（第 21 个 tick）后出现第一只敌人；相邻敌人生成间隔 `max(24, 54 - 2×score)` tick，随分数从 54 tick 缩短到 24 tick（约 0.9 s → 0.4 s）；Boss 战期间翻倍且同屏普通敌机最多 4 只。
 - 分数只统计被子弹击杀的敌人；同一敌人被多颗子弹同帧命中只加 1 分；游戏结束时分数保留显示在 LED[7:0]。
 - 困难模式中，玩家初始 8 HP；敌机/敌机子弹命中扣 1 HP 并消失，敌机越过底线扣 1 HP；HP 为 0 时结束游戏。敌机子弹每 tick 下移 3 画布像素，最多 6 发，开火间隔从 88 tick（0 分）缩短到 40 tick（12 分及以上）；碰撞同样按不透明像素判定。
-- 困难模式增益道具：开局 1 个、每 10 分 1 个，从顶部下落；多弹道/高攻速/帮手/护盾/激光/飞镖永久生效并叠加，回血 +1 HP（上限 8）；同屏最多 2 个未拾取道具。
-- 困难模式 Boss：每 50 分出现，200 HP、左右移动、3 条不同路径激光、血条；Boss 战敌机刷新间隔加倍、同时最多 4 只；Boss 激光有前摇、命中扣 3 HP，三连子弹每发扣 1 HP；击败后掉落道具。分数上限 512，达到后通关并返回主菜单。
+- 困难模式增益道具：开局 1 个、每 10 分 1 个，从顶部下落；多弹道/高攻速/帮手/护盾/激光/飞镖永久生效并叠加，回血 +1 HP（上限 8），无敌护盾提供 5 秒免伤；同屏最多 2 个未拾取道具。
+- 困难模式 Boss：每 50 分出现，200 HP、左右移动、3 条不同路径激光、血条；Boss 战敌机刷新间隔加倍、同时最多 4 只；Boss 激光有前摇、命中扣 3 HP，三连子弹每发扣 1 HP；**击败后 HP 回满 8**并掉落道具。**500 分进入 VICTORY! 常驻画面，再按一次 Enter 回 START**。
 
 ## 快速上手
 
 ### 1. 直接下载比特流（推荐先试）
 
-下载 [`artifacts/vga_game.bit`](artifacts/vga_game.bit)，用 Vivado Hardware Manager 对 `xc7a100t_0` 执行 Program Device。完整上板步骤、Tcl 命令见 [Vivado 指南](docs/vivado_guide.md#6-引脚与板上操作)。
+下载 [`artifacts/vga_game.bit`](artifacts/vga_game.bit)，用 Vivado Hardware Manager 对 `xc7a100t_0` 执行 Program Device。然后把写好的 `boss_bgm_90s.img` microSD 卡插入 J1，用 3.5 mm 线把有源音箱接到板载 **AUDIO OUT**；上电/Program 后音乐自动开始循环。完整上板步骤、Tcl 命令见 [Vivado 指南](docs/vivado_guide.md#6-引脚与板上操作)，音频接口见 [背景音乐与音响接口](docs/audio.md)。
 
 ### 2. 一条命令重新构建工程与比特流
 
@@ -143,7 +153,7 @@
 vivado -mode batch -source vivado/build.tcl -nojournal -nolog -tclargs -jobs 6
 ```
 
-脚本自动建立 `build/vivado_project/vga_game.xpr`，加入 16 个 RTL 文件与约束，做综合、实现、写比特流，把报告写到 `build/reports/`，并复制最终文件到 `artifacts/vga_game.bit`。没有需要手工生成的 IP 核。
+脚本自动建立 `build/vivado_project/vga_game.xpr`，加入 17 个 RTL 文件与约束，做综合、实现、写比特流，把报告写到 `build/reports/`，并复制最终文件到 `artifacts/vga_game.bit`。没有需要手工生成的 IP 核。
 
 想用 GUI 查看：先运行脚本，然后打开 `build/vivado_project/vga_game.xpr`。也可以按 [Vivado 指南](docs/vivado_guide.md) 手工新建工程或生成可选 IP。
 
@@ -162,9 +172,10 @@ python -m unittest discover -s tools -p "test_*.py" -v
 PASS key_debounce
 PASS vga_driver        完整 692,640 像素时隙逐拍核对；帧=1,385,280 个 clk100
 PASS canvas_writer     最坏 136,402 周期 < 消隐 137,760 周期，余量 1,358 周期
-PASS hud_overlay       8 HP、护盾、Boss 血条/3 路激光/前摇、放大 Boss、细激光、中文标题、CLEAR
-PASS space_shooter_fsm 移动/开火/生成/计分、200 HP 移动 Boss、帮手 2 个上限、512 通关、暂停退出
-PASS game_top          黑屏启动、真实按键、真实像素碰撞、LED、重开、暂停退出
+PASS hud_overlay       8 HP、护盾、Boss 血条/3 路激光、5-px 虚线激光、INV 倒计时、VICTORY!、完整 ENTER 提示
+PASS space_shooter_fsm 移动/开火/生成/计分、200 HP 移动 Boss、8 种道具、5 秒无敌、Boss 击败回血、500 分 VICTORY、暂停退出
+PASS bgm_audio         SD SPI 初始化/CMD17、双缓冲 PCM、sigma-delta、7,752 扇区回绕循环
+PASS game_top          黑屏启动、真实按键、真实像素碰撞、LED、重开、暂停退出、含音频实例
 ```
 
 ### 4. 修改像素图并重新生成 COE/ROM
@@ -216,7 +227,7 @@ COE 像素字为 **RGBA4440**：`alpha[15], R[14:11], G[10:7], B[6:3], 低位[2:
 
 - **画布**：400×300 RGB444（120,000×12 bit），VGA 读、游戏逻辑写；VGA 坐标右移 1 位得到 2 倍放大。另有 120,000×4 bit 的 owner mask 记录敌人覆盖，以及 120,000×1 bit 的玩家 mask 记录玩家覆盖。
 - **对象**：背景（64×64 可平铺星图）、玩家、最多 8 个敌人、1 个 Boss、最多 8 发玩家子弹、最多 6 发敌机子弹、最多 2 个未拾取增益道具、最多 4 枚飞镖，以及困难模式的 1–2 个可见僚机帮手；每对象保留 `left/top/right/bottom/valid/sign/priority`，使用 16 位 RGBA4440 ROM（道具另带 3-bit 类型，ROM 地址为 `{type[2:0], sign, y_offset, x_offset}`）。Boss 本体在顶层改由 HUD 以 4 倍尺寸绘制，其 32×32 原始 ROM 的同步版本仍保留给通用 writer 测试；普通画布合成顺序为 背景 → 敌人 → 道具 → 玩家 → 帮手 → 飞镖 → 玩家子弹 → 敌机子弹，只有 `alpha=1` 才覆盖。
-- **核心游戏 FSM**：START / PLAYING / GAME_OVER / CLEAR；管理移动、开火、生成、计分、结束、通关与重开；困难模式下管理 8 HP、敌机开火、永久叠加增益道具（多弹道/高攻速/回血/最多 2 个帮手/护盾/激光/飞镖）、每 50 分的 200 HP 移动 Boss（血条、3 条激光路径、三连子弹、敌机刷新减半、死亡掉落），并在开局时锁存键盘 `M` 选择的模式。
+- **核心游戏 FSM**：START / PLAYING / GAME_OVER / VICTORY；管理移动、开火、生成、计分、结束、通关与重开；困难模式下管理 8 HP、敌机开火、永久叠加增益道具（多弹道/高攻速/回血/最多 2 个帮手/普通护盾/激光/飞镖/5 秒无敌护盾）、每 50 分的 200 HP 移动 Boss（血条、3 条激光路径、三连子弹、敌机刷新减半、死亡掉落并回满 HP），并在开局时锁存键盘 `M` 选择的模式；达到 500 分停在 VICTORY!，再按 Enter 回 START。
 - **刷写 FSM**：背景 pass 同时充当清屏（每个像素必写），随后敌人/道具/玩家/帮手/飞镖/玩家子弹/敌机子弹；全部像素吞吐 1 pixel/clock（一级同步 ROM 流水线）。游戏顶层将 writer 的 Boss 描述符置空（Boss 由 HUD 绘制），在最坏 2 个僚机同屏时实测 **136,402** 个 100 MHz 周期，小于 66 行场消隐加前后沿的 **137,760** 个周期（1.3776 ms），余量 1,358 周期。
 - **无撕裂**：writer 仅在每帧最后一个可见像素之后的 `field_active` 下降沿启动；`RENDER` 期间冻结对象、禁止 `game_step`，`done` 后先 APPLY 碰撞，再 STEP 消费 60 Hz tick。VGA 72.1876 Hz 与游戏 60 Hz 解耦，单缓冲已足够，不需要双份显存。
 - **像素级碰撞**：敌人 pass 将 `{valid, enemy_id}` 写入覆盖掩码；玩家/玩家子弹 pass 对同一像素读 enemy mask，只有精灵 `alpha=1` 且 mask 有效才命中；玩家 pass 还写入玩家 mask，敌机子弹 pass 读取它，敌机子弹与玩家同样按不透明像素判定。不是包围盒近似；透明边缘不会误判。
@@ -232,31 +243,33 @@ COE 像素字为 **RGBA4440**：`alpha[15], R[14:11], G[10:7], B[6:3], 低位[2:
 | [`rtl/game_top.v`](rtl/game_top.v) | 顶层：复位/时钟使能、60 Hz tick、帧调度器、暂停控制、键盘/按键合并、画布/掩码 BRAM、VGA/writer/FSM/ROM 实例化、HUD 与 LED |
 | [`rtl/vga_driver.v`](rtl/vga_driver.v) | 1040×666 时序、正极性同步、2 倍坐标映射、RGB 对齐、场消隐标记 |
 | [`rtl/canvas_writer.v`](rtl/canvas_writer.v) | 九 pass 合成 FSM（背景/敌人/Boss/道具/玩家/帮手/飞镖/玩家子弹/敌机子弹）、同步流水线、敌人 owner mask 与玩家 mask、逐像素碰撞、命中锁存；支持最多 2 个 32×32 帮手，Boss pass 在游戏顶层闲置 |
-| [`rtl/space_shooter_fsm.v`](rtl/space_shooter_fsm.v) | 对象寄存器与游戏 FSM、LFSR、生成/冷却/计分/结束/重开；困难模式（8 HP、敌机开火、越线扣血）、永久叠加增益道具、护盾/激光/飞镖、Boss 血条与攻击、模式锁存 |
+| [`rtl/space_shooter_fsm.v`](rtl/space_shooter_fsm.v) | 对象寄存器与游戏 FSM、LFSR、生成/冷却/计分/结束/重开；困难模式（8 HP、敌机开火、越线扣血）、永久叠加增益道具（新增 type 7 无敌护盾，5 s/300 tick）、普通护盾/激光/飞镖、Boss 血条与攻击、Boss 击败回满 HP、500 分 VICTORY 等待 Enter、模式锁存 |
 | [`rtl/key_debounce.v`](rtl/key_debounce.v) | 两级同步 + 计数消抖 + level/press/release_pulse |
 | [`rtl/ps2_keyboard.v`](rtl/ps2_keyboard.v) | PS/2 同步采样 + 约 320 ns 去抖滤波、11-bit 帧接收（与 Digilent 参考一致不因奇偶/停止位拒收整帧）、Set-2 make/break 与 E0 扩展码解码；输出方向电平、动作单拍与 LED 活动指示 |
-| [`rtl/hud_overlay.v`](rtl/hud_overlay.v) | 纯组合屏幕空间 HUD：顶部 `SCORE nnn`、`HP n`、`SH n` 与 `MODE EASY/HARD`，4 倍放大 Boss 精灵、Boss 血条、Boss 激光前摇/光束、玩家 1–7 条与子弹同宽的永久细激光，START/GAME_OVER/PAUSED 居中提示；不修改画布 |
+| [`rtl/hud_overlay.v`](rtl/hud_overlay.v) | 纯组合屏幕空间 HUD：顶部 `SCORE nnn`、`HP n`、`SH n`、`INV n` 与 `MODE EASY/HARD`，4 倍放大 Boss 精灵、Boss 血条、Boss 激光前摇/光束、玩家 1–7 条 5-px 青色虚线激光（在 Boss 攻击之下），START/GAME_OVER/PAUSED/VICTORY 居中提示；不修改画布 |
+| [`rtl/bgm_audio.v`](rtl/bgm_audio.v) | 背景音乐：SPI 模式 SD 卡初始化/CMD17 扇区读取、双缓冲 PCM BRAM、22.05 kHz sigma-delta；7,752 个扇区循环 90 s，独立于游戏状态持续播放 |
 | [`rtl/obj_rom_player.v`](rtl/obj_rom_player.v) | 玩家 ROM，2048×16，1 拍同步读，由 COE 生成 |
 | [`rtl/obj_rom_enemy.v`](rtl/obj_rom_enemy.v) | 敌人 ROM，2048×16 |
 | [`rtl/obj_rom_bullet.v`](rtl/obj_rom_bullet.v) | 子弹 ROM，512×16 |
 | [`rtl/obj_rom_ebullet.v`](rtl/obj_rom_ebullet.v) | 敌机子弹 ROM，512×16（由 `assets/coe/ebullet.coe` 生成） |
-| [`rtl/obj_rom_powerup.v`](rtl/obj_rom_powerup.v) | 增益道具 ROM，4096×16（8 槽位 × 2 帧动画，使用 7 种类型，由 `assets/coe/powerup.coe` 生成） |
+| [`rtl/obj_rom_powerup.v`](rtl/obj_rom_powerup.v) | 增益道具 ROM，4096×16（8 槽位 × 2 帧动画，8 种类型全部启用，第 8 种为金色无敌护盾；由 `assets/coe/powerup.coe` 生成） |
 | [`rtl/obj_rom_boss.v`](rtl/obj_rom_boss.v) | Boss ROM，2048×16（32×32 × 2 帧，由 `assets/coe/boss.coe` 生成） |
 | [`rtl/boss_hud_rom.v`](rtl/boss_hud_rom.v) | 由同一 `boss.coe` 生成的**组合读** HUD 版 Boss ROM（2048×16），让 4 倍放大 Boss 在当前屏幕像素周期直接叠加；由 `tools/coe_to_verilog.py --comb` 生成 |
 | [`rtl/obj_rom_dart.v`](rtl/obj_rom_dart.v) | 飞镖 ROM，512×16（16×16 × 2 帧，由 `assets/coe/dart.coe` 生成） |
 | [`rtl/obj_rom_background.v`](rtl/obj_rom_background.v) | 背景图块 ROM，8192×16 |
-| [`constraints/nexys_a7.xdc`](constraints/nexys_a7.xdc) | Nexys A7-100T 时钟、复位、4 键、VGA、16 LED 约束，CFGBVS/CONFIG_VOLTAGE，异步输入 false path |
+| [`constraints/nexys_a7.xdc`](constraints/nexys_a7.xdc) | Nexys A7-100T 时钟、复位、4 键、VGA、16 LED、板载 PWM 音频（A11/D12）与 microSD SPI（B1/C1/C2/E1/F1/D2/E2）约束，CFGBVS/CONFIG_VOLTAGE，异步输入 false path |
 | [`assets/png/`](assets/png/) | 8 张原始 RGBA PNG sheet（玩家/敌人/玩家子弹/敌机子弹/增益道具/Boss/飞镖/背景） |
 | [`assets/coe/`](assets/coe/) | 8 份 16 位十六进制 COE |
+| [`assets/audio/`](assets/audio/README.md) | 下载的《boss》音频：90 s MP3 试听版、22.05 kHz 单声道 s16le 原始 microSD 镜像 `boss_bgm_90s.img`（7,752×512 B）与素材说明 |
 | [`tools/png_to_coe.py`](tools/png_to_coe.py) | PNG→RGBA4440 COE，支持 alpha、纵向/横向 sheet、多文件 |
 | [`tools/coe_to_verilog.py`](tools/coe_to_verilog.py) | COE→可综合 ROM `.v` |
 | [`tools/gen_art.py`](tools/gen_art.py) / [`tools/build_assets.py`](tools/build_assets.py) | 生成原创像素素材 / 一键重建素材链和预览图 |
 | [`tools/run_sim.py`](tools/run_sim.py) | 编译并运行全部 Icarus 测试，写日志与摘要 |
-| [`sim/`](sim/) | 6 个自检测试平台 + 可选截图平台 `tb_capture_scene.v` |
+| [`sim/`](sim/) | 7 个自检测试平台 + 可选截图平台 `tb_capture_scene.v`；新增 `tb_bgm_audio.v` 用 SPI SD 卡行为模型检查初始化、CMD17、双缓冲和循环回绕 |
 | [`vivado/build.tcl`](vivado/build.tcl) | Vivado 批处理工程/综合/实现/比特流脚本 |
 | [`artifacts/vga_game.bit`](artifacts/vga_game.bit) | 本机 Vivado 2019.1 生成的最终比特流（校验值见 `artifacts/SHA256SUMS.txt`） |
 | [`reports/`](reports/) | 最终 Vivado 报告摘录与仿真回归日志 |
-| [`docs/`](docs/) | 架构、Vivado/IP/上板指南、验证记录、图片 |
+| [`docs/`](docs/) | 架构、Vivado/IP/上板指南、验证记录、音频接口说明 `audio.md`、图片 |
 | [`docs/verilog_code_explained.md`](docs/verilog_code_explained.md) | **Verilog 代码详解（Markdown，约 100 KB / 2,000+ 行）**：13 章逐模块、逐段讲解手写 RTL，含帧调度、像素碰撞、PS/2 键盘、HUD、调试与修改指南 |
 | [`docs/VGA_GAME_Verilog代码详解.docx`](docs/VGA_GAME_Verilog代码详解.docx) | 上述代码详解的 Word 排版版：封面、目录、章节分页、代码灰底、表格、页眉页脚 |
 | [`docs/VGA_GAME_答辩汇报_USTC版.pptx`](docs/VGA_GAME_答辩汇报_USTC版.pptx) | **16:9 · 14 页答辩版（可编辑）**：使用学校 `USTC_PPT模板005`；覆盖游戏效果、关键实现、踩坑复盘、验证结果；每页含讲者备注，适配 4–6 分钟答辩 |
@@ -297,9 +310,9 @@ XC7A100T 有 135 个 36 Kb Block RAM Tile，本设计占 **78 个（57.78%）**�
 ## 验证、时序与可重复性
 
 - 所有 RTL 测试为自检式，不是只看波形：VGA 的 692,640 个像素时隙逐拍对比；writer 用独立黄金模型检查全部 120,000 个像素和 mask；FSM 检查首生/次生 tick、冷却边界、弹池满、重复 owner 计分、GAME_OVER/重开。
-- 顶层集成测试只加速 tick/消抖参数，保留真实 VGA 时序、真实 400×300 画布和真实 ROM；覆盖从按键→bullet→真实像素碰撞→分数→真实玩家碰撞→GAME_OVER→重开，以及 BTNC 暂停/键盘 P 恢复、Enter 重开、A/右方向键/Space 键盘控制、HUD 叠加，以及键盘 M 选择困难模式、敌机真实开火、敌机子弹真实像素命中扣 1 HP 和 HP 归零才结束。详见 [验证记录](docs/verification.md)。
-- 最终 Vivado 默认参数为准确 part `xc7a100tcsg324-1`：100 MHz 建立 WNS **+0.010 ns**、保持 WHS **+0.040 ns**，TNS/THS 均 0，DRC 0 违规。完整报告在 [`reports/`](reports/)。当前比特流已包含困难模式（键盘 M 选择、8 HP、敌机子弹、越线扣血、攻击频率减半）、永久叠加增益道具（多弹道/高攻速/回血/最多 2 个可见且不再重复掉落的帮手/护盾/多束半子弹宽细激光/飞镖）、每 50 分 200 HP 可左右移动 Boss（4 倍模型、3 条随机激光路径、血条、前摇、三连子弹、敌机刷新减半、死亡掉落）、512 分上限与通关回主菜单、主菜单中文标题、暂停退出、HUD 模式/HP/护盾/Boss 本体与血条/激光显示、玩家覆盖掩码、PS/2 输入滤波/LED 诊断及 BTN* 按键极性修正。
-- **未做实体上板测试**：本机没有操作真实 Nexys A7 的显示器/按键；比特流由 Vivado 实际写出，可直接烧录验证。若上板遇到现象，请把 LED/屏幕具体表现告诉我。
+- 顶层集成测试只加速 tick/消抖参数，保留真实 VGA 时序、真实 400×300 画布和真实 ROM，并实例化音频模块（无卡时后台重试）；覆盖从按键→bullet→真实像素碰撞→分数→真实玩家碰撞→GAME_OVER→重开，以及 BTNC 暂停/键盘 P 恢复、Enter 重开、A/右方向键/Space 键盘控制、HUD 叠加，以及键盘 M 选择困难模式、敌机真实开火、敌机子弹真实像素命中扣 1 HP 和 HP 归零才结束。详见 [验证记录](docs/verification.md)。
+- 最终 Vivado 默认参数为准确 part `xc7a100tcsg324-1`：初次布线后 WNS −0.109 ns（TNS −0.193 ns），脚本自动执行布线后 `phys_opt_design -directive AggressiveExplore`，最终 **100 MHz WNS +0.019 ns / WHS +0.041 ns，TNS/THS=0**；DRC **0 Error / 2 Warning**（IOSR-1、PLBUFGOPT-1，均为非功能性提示），没有 DRC Error。完整报告在 [`reports/`](reports/)。当前比特流已包含：困难模式 8 HP、敌机开火、越线扣血；8 种永久增益（新增金色无敌护盾 5 s/300 tick）；200 HP 可左右移动 Boss、3 条随机激光路径、三连子弹、击败回满 HP 并掉落道具；500 分 VICTORY! 常驻等待 Enter 回 START；完整 ENTER 暂停提示；5-px 青色虚线玩家激光（在 Boss 攻击之下）；PS/2 输入滤波/LED 诊断及 BTN* 按键极性修正；以及 `bgm_audio` microSD 90 秒循环背景音乐和板载 PWM 音频输出。
+- **未做实体上板测试**：本机没有连接真实 Nexys A7 的显示器/按键/音箱，也没有实体 microSD 卡；音频的 SD 协议、PCM 缓冲和循环由行为级 SD 模型仿真验证，板载输出/板级时序仍需上板确认。比特流由 Vivado 实际写出，可直接烧录验证。若上板遇到现象，请把 LED/屏幕/音频具体表现告诉我。
 
 ## 常见问题
 
@@ -309,8 +322,8 @@ XC7A100T 有 135 个 36 Kb Block RAM Tile，本设计占 **78 个（57.78%）**�
 4. **COE 里 alpha 和低位怎么放？** bit15=alpha，bit14:11=R，bit10:7=G，bit6:3=B，bit2:0=0。`png_to_coe.py` 会处理 8→4 bit（取高半字节）及 alpha 阈值；透明像素直接为 0。
 5. **找不到 KEY0/KEY1/KEY2？** 板上没有这个丝印；KEY0=BTNL，KEY1=BTNR，KEY2=BTND，开始/重开=BTNU，暂停=BTNC，复位=CPU_RESETN。见上文引脚表。**外接键盘没反应？** 确认键盘插在 `USB HOST`（J5）而不是 PROG/UART 口；键盘模块使用 F4/B2 引脚，插上后不需要额外驱动。
 6. **LED12 亮了？** 表示自定义修改后 `render_overrun=1`（画布未在消隐期完成）。原版在回归和实现中不会亮；若改过参数，先重跑 `tb_canvas_writer` 与 `tb_game_top`，保证最坏渲染 <137,760 周期，再按 CPU_RESETN 清故障位。
-7. **能改难度/速度/槽位数吗？** 移动/子弹/敌人速度、初位、冷却和生成间隔集中在 `space_shooter_fsm.v` 的 `localparam` 与逻辑中；`N_ENEMIES<=8`、`N_BULLETS<=4` 受固定 owner 位宽约束。改槽位数还要同步检查顶层/writer 的参数和时序预算。
+7. **能改难度/速度/槽位数吗？** 移动/子弹/敌人速度、初位、冷却和生成间隔集中在 `space_shooter_fsm.v` 的 `localparam` 与逻辑中；`N_ENEMIES<=8`、`N_BULLETS<=8` 受固定 owner 位宽/writer 参数约束。改槽位数还要同步检查顶层/writer 的参数和时序预算。
 
 ## 素材与许可
 
-所有像素图由本仓库 `tools/gen_art.py` 程序化原创绘制，没有使用第三方受限素材；`assets/coe/*.coe` 与 `rtl/obj_rom_*.v` 为对应生成结果。工程供数字电路实验学习使用；未附许可证，若需对外分发请自行添加合适许可证。
+所有像素图由本仓库 `tools/gen_art.py` 程序化原创绘制；`assets/coe/*.coe` 与 `rtl/obj_rom_*.v` 为对应生成结果。背景音乐为按用户指定的第三方曲目 **《boss》— Jamesketed（专辑《雷霆战机》，网易云音乐 id 498731779）**，版权属于原作者/权利人，仅作为本项目学习用的用户指定背景音，不应再分发或商用；详见 [`assets/audio/README.md`](assets/audio/README.md)。工程供数字电路实验学习使用；未附许可证，若需对外分发请自行添加合适许可证。

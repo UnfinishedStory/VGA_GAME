@@ -59,6 +59,7 @@ set rtl_files [list \
     [file join $root_dir rtl vga_driver.v] \
     [file join $root_dir rtl space_shooter_fsm.v] \
     [file join $root_dir rtl canvas_writer.v] \
+    [file join $root_dir rtl bgm_audio.v] \
     [file join $root_dir rtl game_top.v] \
 ]
 
@@ -102,6 +103,15 @@ set wns_ns [get_property SLACK [get_timing_paths -delay_type max -max_paths 1]]
 set whs_ns [get_property SLACK [get_timing_paths -delay_type min -max_paths 1]]
 puts "==> Timing signoff: WNS=$wns_ns ns, WHS=$whs_ns ns"
 if {$wns_ns < 0.0 || $whs_ns < 0.0} {
+    # The routed design may miss setup by a few hundredths of a ns after
+    # placement changes.  Run a post-route physical optimization and re-check.
+    puts "==> Post-route phys_opt_design -directive AggressiveExplore"
+    phys_opt_design -directive AggressiveExplore
+    set wns_ns [get_property SLACK [get_timing_paths -delay_type max -max_paths 1]]
+    set whs_ns [get_property SLACK [get_timing_paths -delay_type min -max_paths 1]]
+    puts "==> Timing after post-route phys_opt: WNS=$wns_ns ns, WHS=$whs_ns ns"
+}
+if {$wns_ns < 0.0 || $whs_ns < 0.0} {
     error "Timing violation: WNS=$wns_ns ns or WHS=$whs_ns ns is negative"
 }
 report_utilization -file [file join $report_dir post_impl_utilization.rpt]
@@ -112,13 +122,10 @@ report_clock_utilization -file [file join $report_dir post_impl_clock_utilizatio
 report_power -file [file join $report_dir post_impl_power.rpt]
 report_drc -file [file join $report_dir post_impl_drc.rpt]
 report_methodology -file [file join $report_dir post_impl_methodology.rpt]
+# Write from the in-memory implemented design so any post-route physical
+# optimization above is included in the delivered bitstream.
+write_bitstream -force [file join $artifact_dir vga_game.bit]
 close_design
-
-set bit_src [file join $proj_dir vga_game.runs impl_1 game_top.bit]
-if {![file exists $bit_src]} {
-    error "Expected bitstream not found: $bit_src"
-}
-file copy -force $bit_src [file join $artifact_dir vga_game.bit]
 
 # Capture the key numbers in a small text summary for CI/log review.
 set fh [open [file join $report_dir build_summary.txt] w]

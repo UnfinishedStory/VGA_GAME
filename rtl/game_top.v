@@ -76,6 +76,17 @@ module game_top #(
     output wire [3:0]  vga_b,        // RGB444 blue
     output wire        vga_hs,       // positive HSYNC
     output wire        vga_vs,       // positive VSYNC
+    // Onboard PWM audio amplifier (Nexys A7 3.5 mm mono audio jack).
+    output wire        aud_pwm,
+    output wire        aud_sd,
+    // microSD card in SPI mode: raw 90-second BGM image.
+    output wire        sd_sck,
+    output wire        sd_cmd,
+    input  wire        sd_dat0,
+    output wire        sd_dat1,
+    output wire        sd_dat2,
+    output wire        sd_dat3,
+    output wire        sd_reset,
     output wire [15:0] led
 );
 
@@ -135,6 +146,26 @@ module game_top #(
             frame_tick   <= 1'b0;
         end
     end
+
+    // -------------------------------------------------------------------------
+    // Background music: independent of game state, so it starts with the first
+    // clock after reset and keeps looping on PAUSED / GAME_OVER / VICTORY.
+    // The microSD image is 22050 Hz mono s16le PCM. The onboard 3.5 mm jack
+    // gets a first-order sigma-delta stream from aud_pwm; aud_sd enables it.
+    // -------------------------------------------------------------------------
+    assign sd_reset = 1'b0; // required by Nexys A7: 0 powers the microSD slot
+    assign sd_dat1  = 1'b1;
+    assign sd_dat2  = 1'b1;
+    bgm_audio u_bgm (
+        .clk(clk),
+        .rst(rst),
+        .sd_miso(sd_dat0),
+        .sd_sck(sd_sck),
+        .sd_mosi(sd_cmd),
+        .sd_cs_n(sd_dat3),
+        .aud_pwm(aud_pwm),
+        .aud_sd(aud_sd)
+    );
 
     // -------------------------------------------------------------------------
     // Debounced keys
@@ -296,6 +327,7 @@ module game_top #(
     wire [9:0]  score;
     wire [3:0]  health;
     wire [3:0]  shield_count;
+    wire [8:0]  invincible_timer;
     wire        laser_active;
     wire [8:0]  laser_center;
     wire [2:0]  laser_level;
@@ -369,6 +401,7 @@ module game_top #(
         .score(score),
         .health(health),
         .shield_count(shield_count),
+        .invincible_timer(invincible_timer),
         .hard_mode(hard_mode),
         .laser_active(laser_active),
         .laser_center(laser_center),
@@ -649,6 +682,7 @@ module game_top #(
         .score(score),
         .health(health),
         .shield_count(shield_count),
+        .invincible_timer(invincible_timer),
         .laser_active(laser_active),
         .laser_center(laser_center),
         .laser_level(laser_level),

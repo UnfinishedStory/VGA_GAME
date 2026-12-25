@@ -11,9 +11,11 @@
 //                  8 HP, and each enemy/enemy-bolt hit or escaped enemy costs
 //                  one HP. The game ends when HP reaches zero. Power-up drops
 //                  appear once at game start and again every 10 points; buffs
-//                  persist for the whole game and stack. A 50-HP boss spawns
-//                  every 50 points, fires a telegraphed laser and triple bolts.
+//                  persist for the whole game and stack. Type 7 is the
+//                  invincible shield: 5 s (300 ticks) with no damage. A 200-HP
+//                  boss spawns every 50 points; killing it restores HP to 8.
 //   ST_GAME_OVER : frozen scene after an enemy pixel overlaps the player.
+//   ST_VICTORY   : 500 points. Hold VICTORY! until Enter returns to ST_START.
 //
 // The module owns ALL mutable object state.  Its three input events are pulsed
 // by game_top's frame scheduler:
@@ -58,9 +60,10 @@ module space_shooter_fsm #(
     input  wire                         exit_to_menu,   // pause-menu EXIT pulse
 
     output reg  [1:0]                   state,
-    output reg  [9:0]                   score,         // binary score, saturates at 512
+    output reg  [9:0]                   score,         // binary score, saturates at 500
     output reg  [3:0]                   health,        // 8 HP in HARD mode
     output reg  [3:0]                   shield_count,
+    output wire [8:0]                   invincible_timer,
     output reg                          hard_mode,     // latched mode for the current game
     output wire                         laser_active,
     output wire [8:0]                   laser_center,
@@ -88,7 +91,7 @@ module space_shooter_fsm #(
     localparam [1:0] ST_START     = 2'd0;
     localparam [1:0] ST_PLAYING   = 2'd1;
     localparam [1:0] ST_GAME_OVER = 2'd2;
-    localparam [1:0] ST_CLEAR     = 2'd3;
+    localparam [1:0] ST_VICTORY   = 2'd3;
 
     localparam [1:0] PRIO_BACKGROUND = 2'd0;
     localparam [1:0] PRIO_ENEMY      = 2'd1;
@@ -114,8 +117,8 @@ module space_shooter_fsm #(
     localparam [8:0] BOSS_MAX_LEFT  = 9'd272;
     localparam [8:0] BOSS_WIDTH_M1  = 9'd127;
     localparam [7:0] BOSS_MAX_HP    = 8'd200;
-    localparam [7:0] CLEAR_TICKS    = 8'd120;
-    localparam [9:0] MAX_SCORE      = 10'd512;
+    localparam [9:0] MAX_SCORE      = 10'd500;
+    localparam [8:0] INVINCIBLE_TICKS = 9'd300; // 5 s at the 60 Hz logic tick
     localparam [8:0] BOSS_SPEED     = 9'd2;
     localparam [7:0] BOSS_LASER_CHARGE = 8'd60;
     localparam [7:0] BOSS_LASER_FIRE   = 8'd30;
@@ -173,7 +176,7 @@ module space_shooter_fsm #(
     reg [3:0]  helper_cooldown;
     reg [9:0]  next_drop_score; // next score milestone that drops a power-up
     reg [9:0]  next_boss_score; // next score milestone that spawns a boss
-    reg [7:0]  clear_timer;
+    reg [8:0]  invincible_timer_r; // 0 = vulnerable, 300..1 = invincible
     reg        boss_drop_pending;
     reg [8:0]  boss_left_r;
     reg        boss_dir_r;
@@ -232,6 +235,8 @@ module space_shooter_fsm #(
     assign laser_active     = (laser_level_r != 3'd0);
     assign laser_center     = p_left + 9'd16;
     assign laser_level      = laser_level_r;
+    assign invincible_timer = invincible_timer_r;
+    wire   invincible_active = (invincible_timer_r != 9'd0);
 
     wire [8:0] boss_right_now = boss_left_r + BOSS_WIDTH_M1;
     assign boss_desc = {
@@ -384,6 +389,7 @@ module space_shooter_fsm #(
     reg [1:0] multi_pickup_count;
     reg [1:0] rapid_pickup_count;
     reg [1:0] helper_pickup_count;
+    reg [1:0] invincible_pickup_count;
     always @(*) begin
         pu_overlap = {N_POWERUPS{1'b0}};
         heal_pickup_count = 2'd0;
@@ -393,6 +399,7 @@ module space_shooter_fsm #(
         multi_pickup_count = 2'd0;
         rapid_pickup_count = 2'd0;
         helper_pickup_count = 2'd0;
+        invincible_pickup_count = 2'd0;
         for (pk = 0; pk < N_POWERUPS; pk = pk + 1) begin
             if (pu_valid[pk] && p_valid &&
                 (p_left <= pu_right[pk]) && (p_right >= pu_left[pk]) &&
@@ -406,6 +413,7 @@ module space_shooter_fsm #(
                     3'd4: shield_pickup_count = shield_pickup_count + 2'd1;
                     3'd5: laser_pickup_count  = laser_pickup_count + 2'd1;
                     3'd6: dart_pickup_count   = dart_pickup_count + 2'd1;
+                    3'd7: invincible_pickup_count = invincible_pickup_count + 2'd1;
                     default: ;
                 endcase
             end
@@ -426,6 +434,10 @@ module space_shooter_fsm #(
             if (hit_ebullets[dm] && eb_valid[dm])
                 player_damage = player_damage + 4'd1;
         end
+        // If invincible, touching enemies/bolts are still removed by the
+        // collision commit, but they never consume a shield or HP.
+        if (invincible_active)
+            player_damage = 4'd0;
     end
 
     // Combined shield/HP update for apply_hit: pickups, healing and damage can
@@ -543,13 +555,14 @@ module space_shooter_fsm #(
         end
     endfunction
 
-    // Pick a 0..6 drop type; once both wingmen exist, helper drops are removed.
+    // Pick a 0..7 drop type. 7 is the 5 s invincible shield. Once both wingmen
+    // exist, helper drops are removed.
     function [2:0] drop_type_fn;
         input [2:0] r;
         input       helper_full;
         reg [2:0] t;
         begin
-            t = (r == 3'd7) ? 3'd0 : r;
+            t = r;
             if (helper_full && (t == 3'd3))
                 t = 3'd0;
             drop_type_fn = t;
@@ -661,6 +674,8 @@ module space_shooter_fsm #(
             boss_hit_mask_pend <= boss_bullet_hit_mask;
         end
     end
+    wire boss_kill_now = boss_active_r && (boss_hit_pend != 4'd0) &&
+                         ({4'd0, boss_hit_pend} >= boss_hp_r);
 
     // Darts are pipelined for timing:
     //   A: pick the k-th live enemy and register its centre (dart_tgt_*);
@@ -758,11 +773,16 @@ module space_shooter_fsm #(
                 field_kill_count = field_kill_count + 4'd1;
     end
     wire [10:0] field_score_sum = {1'b0, score} + {7'd0, field_kill_count};
+    wire field_victory_now = (field_kill_count != 4'd0) &&
+                             (field_score_sum >= {1'b0, MAX_SCORE});
 
     // Combined damage in a 60 Hz step (escaped enemies + boss laser/body).
-    wire [4:0] step_damage = {1'b0, enemy_exit_count} +
-                             (boss_laser_dmg_now ? 5'd3 : 5'd0) +
-                             (boss_body_touch ? 5'd3 : 5'd0);
+    // Invincibility blocks every HARD-mode damage source: escaped enemies,
+    // boss laser and boss body contact.
+    wire [4:0] step_damage_raw = {1'b0, enemy_exit_count} +
+                                 (boss_laser_dmg_now ? 5'd3 : 5'd0) +
+                                 (boss_body_touch ? 5'd3 : 5'd0);
+    wire [4:0] step_damage = invincible_active ? 5'd0 : step_damage_raw;
     wire step_shield_blocks = (step_damage != 5'd0) && (shield_count != 4'd0);
     wire [4:0] step_dmg_to_hp = step_shield_blocks ? 5'd0 : step_damage;
     wire [3:0] step_shield_after = shield_count - (step_shield_blocks ? 4'd1 : 4'd0);
@@ -786,6 +806,7 @@ module space_shooter_fsm #(
             score          <= 10'd0;
             health         <= 4'd8;
             shield_count   <= 4'd0;
+            invincible_timer_r <= 9'd0;
             anim_tick      <= 5'd0;
             spawn_timer    <= 8'd0;
             fire_cooldown  <= 3'd0;
@@ -795,7 +816,6 @@ module space_shooter_fsm #(
             helper_cooldown<= 4'd0;
             next_drop_score<= 10'd10;
             next_boss_score<= 10'd50;
-            clear_timer     <= 8'd0;
             boss_drop_pending <= 1'b0;
             field_kill_pend <= {N_ENEMIES{1'b0}};
             multi_level    <= 3'd0;
@@ -874,6 +894,7 @@ module space_shooter_fsm #(
             score          <= 10'd0;
             health         <= 4'd8;
             shield_count   <= 4'd0;
+            invincible_timer_r <= 9'd0;
             anim_tick      <= 5'd0;
             spawn_timer    <= 8'd0;
             fire_cooldown  <= 3'd0;
@@ -882,7 +903,6 @@ module space_shooter_fsm #(
             helper_cooldown<= 4'd0;
             next_drop_score<= 10'd10;
             next_boss_score<= 10'd50;
-            clear_timer    <= 8'd0;
             boss_drop_pending <= 1'b0;
             field_kill_pend<= {N_ENEMIES{1'b0}};
             multi_level    <= 3'd0;
@@ -937,8 +957,7 @@ module space_shooter_fsm #(
                     if (kill_count != 4'd0) begin
                         if (score_sum >= {1'b0, MAX_SCORE}) begin
                             score <= MAX_SCORE;
-                            state <= ST_CLEAR;
-                            clear_timer <= CLEAR_TICKS;
+                            state <= ST_VICTORY;
                         end else
                             score <= score_sum[9:0];
                     end
@@ -986,6 +1005,10 @@ module space_shooter_fsm #(
                             else
                                 dart_count <= dart_count + dart_pickup_count;
                         end
+                        // Type 7: invincible shield. Re-picking refreshes the
+                        // five-second window; it does not consume any buffs.
+                        if (invincible_pickup_count != 2'd0)
+                            invincible_timer_r <= INVINCIBLE_TICKS;
                         for (k = 0; k < N_POWERUPS; k = k + 1) begin
                             if (pu_overlap[k])
                                 pu_valid[k] <= 1'b0;
@@ -1021,6 +1044,9 @@ module space_shooter_fsm #(
                     // Advance shared pseudo-random generator every tick.
                     lfsr <= {lfsr[14:0], lfsr[15] ^ lfsr[13] ^ lfsr[12] ^ lfsr[10]};
                     field_kill_pend <= field_kill_now_mask;
+
+                    if (invincible_timer_r != 9'd0)
+                        invincible_timer_r <= invincible_timer_r - 9'd1;
 
                     if (helper_cooldown != 4'd0)
                         helper_cooldown <= helper_cooldown - 4'd1;
@@ -1207,6 +1233,8 @@ module space_shooter_fsm #(
                                 boss_laser_state_r <= 2'd0;
                                 boss_burst_left    <= 3'd0;
                                 boss_drop_pending  <= 1'b1;
+                                // Defeating the boss restores full HARD HP.
+                                health             <= 4'd8;
                             end else begin
                                 boss_hp_r <= boss_hp_r - boss_hit_pend;
                             end
@@ -1299,8 +1327,7 @@ module space_shooter_fsm #(
                         end
                         if (field_score_sum >= {1'b0, MAX_SCORE}) begin
                             score <= MAX_SCORE;
-                            state <= ST_CLEAR;
-                            clear_timer <= CLEAR_TICKS;
+                            state <= ST_VICTORY;
                         end else
                             score <= field_score_sum[9:0];
                     end
@@ -1327,7 +1354,8 @@ module space_shooter_fsm #(
                     end
 
                     // Damage in this tick: escaped enemies, boss laser, boss body.
-                    if (hard_mode && (step_damage != 5'd0)) begin
+                    if (hard_mode && (step_damage != 5'd0) &&
+                        !boss_kill_now && !field_victory_now) begin
                         shield_count <= step_shield_after;
                         if (step_dmg_to_hp >= {1'b0, health}) begin
                             health  <= 4'd0;
@@ -1353,15 +1381,15 @@ module space_shooter_fsm #(
                     end else begin
                         spawn_timer <= spawn_timer - 8'd1;
                     end
-                end else if (state == ST_CLEAR) begin
-                    // Victory screen: hold for ~2 s, then return to the menu.
-                    if (clear_timer != 8'd0) begin
-                        clear_timer <= clear_timer - 8'd1;
-                    end else begin
+                end else if (state == ST_VICTORY) begin
+                    // Hold VICTORY! until Enter (or BTNU) clicks once. The
+                    // next game then starts from a clean START screen.
+                    if (start_button) begin
                         state          <= ST_START;
                         score          <= 10'd0;
                         health         <= 4'd8;
                         shield_count   <= 4'd0;
+                        invincible_timer_r <= 9'd0;
                         p_valid        <= 1'b1;
                         p_left         <= PLAYER_START_X;
                         p_right        <= PLAYER_START_X + 9'd31;
@@ -1399,6 +1427,7 @@ module space_shooter_fsm #(
                         score         <= 10'd0;
                         health        <= 4'd8;
                         shield_count  <= 4'd0;
+                        invincible_timer_r <= 9'd0;
                         anim_tick     <= 5'd0;
                         lfsr          <= 16'hACE1;
                         spawn_timer   <= 8'd20;
@@ -1407,7 +1436,6 @@ module space_shooter_fsm #(
                         helper_cooldown <= 4'd0;
                         next_drop_score <= 10'd10;
                         next_boss_score <= 10'd50;
-                        clear_timer     <= 8'd0;
                         boss_drop_pending <= 1'b0;
                         field_kill_pend <= {N_ENEMIES{1'b0}};
                         multi_level   <= 3'd0;

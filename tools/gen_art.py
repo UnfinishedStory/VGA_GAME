@@ -372,8 +372,9 @@ def draw_enemy_bullet(frame: int) -> Image.Image:
 
 
 # ---------------------------------------------------------------------------
-# Power-up pickups: 7 badge types x 2 pulse frames.
-#   0 multi-shot, 1 rapid fire, 2 heal, 3 helper, 4 shield, 5 laser, 6 dart.
+# Power-up pickups: 8 badge types x 2 pulse frames.
+#   0 multi-shot, 1 rapid fire, 2 heal, 3 helper, 4 shield, 5 laser, 6 dart,
+#   7 invincible shield (gold shield, 5 s invulnerability).
 # ---------------------------------------------------------------------------
 def draw_powerup(frame: int) -> Image.Image:
     image = Image.new("RGBA", (16, 16), CLEAR)
@@ -391,7 +392,7 @@ def draw_powerup(frame: int) -> Image.Image:
         (rgba(2, 7, 15), rgba(4, 11, 15)),     # shield: deep blue
         (rgba(15, 4, 4), rgba(15, 8, 6)),      # laser: hot red
         (rgba(15, 9, 2), rgba(15, 12, 5)),     # dart: gold
-        (rgba(6, 6, 10), rgba(10, 10, 15)),    # slot 7: spare/unused
+        (rgba(15, 12, 4), rgba(15, 15, 10)),   # slot 7: invincible shield (gold)
     )
     border = border_colors[ptype][phase]
     d.rounded_rectangle([0, 0, 15, 15], radius=3, fill=dark, outline=border, width=1)
@@ -439,12 +440,21 @@ def draw_powerup(frame: int) -> Image.Image:
         d.line([(8, 2), (8, 13)], fill=col, width=2)
         d.line([(7, 3), (7, 9)], fill=white)
         d.point((7, 12), fill=white)
-    else:
+    elif ptype == 6:
         # Dart shard.
         col = rgba(15, 9, 2) if phase == 0 else rgba(15, 13, 6)
         d.polygon([(7, 1), (11, 8), (8, 14), (5, 9), (3, 6)], fill=col)
         d.line([(7, 3), (8, 11)], fill=white)
         d.point((6, 8), fill=white)
+    else:
+        # Invincible shield: gold shield with a bright four-point star.
+        col = rgba(15, 13, 4) if phase == 0 else rgba(15, 15, 9)
+        d.polygon([(4, 2), (11, 2), (13, 4), (12, 10), (7, 14), (3, 10), (2, 4)], fill=col)
+        d.line([(5, 4), (10, 4)], fill=white)
+        d.line([(7, 6), (7, 11)], fill=white)
+        d.line([(5, 8), (9, 8)], fill=white)
+        d.point((6, 7), fill=white)
+        d.point((8, 9), fill=white)
     return image
 
 
