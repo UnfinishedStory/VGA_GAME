@@ -29,6 +29,10 @@ SHIPPED = (
     ("player", 32, 32, 2, "obj_rom_player", 2048),
     ("enemy", 32, 32, 2, "obj_rom_enemy", 2048),
     ("bullet", 16, 16, 2, "obj_rom_bullet", 512),
+    ("ebullet", 16, 16, 2, "obj_rom_ebullet", 512),
+    ("powerup", 16, 16, 16, "obj_rom_powerup", 4096),
+    ("boss", 32, 32, 2, "obj_rom_boss", 2048),
+    ("dart", 16, 16, 2, "obj_rom_dart", 512),
     ("background", 64, 64, 2, "obj_rom_background", 8192),
 )
 

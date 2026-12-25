@@ -35,6 +35,10 @@ ROM_COMMON = [
     "rtl/obj_rom_enemy.v",
     "rtl/obj_rom_player.v",
     "rtl/obj_rom_bullet.v",
+    "rtl/obj_rom_ebullet.v",
+    "rtl/obj_rom_powerup.v",
+    "rtl/obj_rom_boss.v",
+    "rtl/obj_rom_dart.v",
 ]
 
 TESTS = [
@@ -55,6 +59,12 @@ TESTS = [
         "top": "tb_canvas_writer",
         "files": ROM_COMMON + ["rtl/canvas_writer.v", "sim/tb_canvas_writer.v"],
         "description": "golden 120k-pixel composite, alpha, priority, pixel-exact collisions, worst-case timing",
+    },
+    {
+        "name": "hud_overlay",
+        "top": "tb_hud_overlay",
+        "files": ["rtl/hud_overlay.v", "sim/tb_hud_overlay.v"],
+        "description": "HUD overlay: 8 HP, shield counter, boss bar/laser telegraph, player laser",
     },
     {
         "name": "space_shooter_fsm",

@@ -1,0 +1,6 @@
+$ iverilog ...
+
+$ vvp ...
+tb_hud_overlay: start
+PASS: tb_hud_overlay (8 HP, shield counter, boss bar, boss laser telegraph, player laser)
+<repo>\sim\tb_hud_overlay.v:128: $finish called at 10000 (1ps)

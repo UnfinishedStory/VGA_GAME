@@ -6,7 +6,9 @@
 // canvas, so the 130,248-cycle blanking write budget is unchanged.
 //
 // Visual layout (800x600 RGB444 output, 2x-scaled 5x7 font):
-//   * top status bar:  SCORE nnn
+//   * top status bar:  SCORE nnn, HP n, SH n, MODE EASY / MODE HARD
+//   * boss health bar under the status bar, boss laser telegraph/beam and
+//     the player's permanent laser beam
 //   * centered prompt banner:
 //       START      : STELLAR PATROL / PRESS BTNU OR ENTER
 //       GAME_OVER  : GAME OVER      / PRESS BTNU OR ENTER
@@ -22,6 +24,17 @@ module hud_overlay (
     input  wire [1:0]  game_state,   // 0 START, 1 PLAYING, 2 GAME_OVER
     input  wire        paused,       // 1 only while PLAYING
     input  wire [7:0]  score,        // 0..255, shown as zero-padded decimal
+    input  wire [3:0]  health,       // 0..8 HP, shown in HARD mode
+    input  wire [3:0]  shield_count, // stacked shields
+    input  wire        laser_active,
+    input  wire [8:0]  laser_center, // player laser center, canvas pixels
+    input  wire [5:0]  laser_halfw,  // player laser half width, canvas pixels
+    input  wire        boss_active,
+    input  wire [5:0]  boss_hp,
+    input  wire [1:0]  boss_laser_state,
+    input  wire [8:0]  boss_laser_left,
+    input  wire [8:0]  boss_laser_right,
+    input  wire        hard_mode,    // 0 = EASY, 1 = HARD
     output reg         hud_active,   // 1 => use hud_rgb instead of canvas RGB
     output reg  [11:0] hud_rgb       // RGB444 overlay colour
 );
@@ -48,6 +61,18 @@ module hud_overlay (
     wire [1:0] banner_mode = paused ? 2'd3 :
                              (game_state == ST_START)     ? 2'd1 :
                              (game_state == ST_GAME_OVER) ? 2'd2 : 2'd0;
+
+    // Boss health bar geometry: 300 px fill area, HP 0..50 -> 0..300 px.
+    wire [10:0] boss_bar_fill = 11'd250 + {5'd0, boss_hp} * 11'd6;
+    wire [10:0] player_laser_cx_s = {2'b0, laser_center} * 2;
+    wire [10:0] player_laser_hw_s = {5'b0, laser_halfw} * 2;
+    wire [10:0] player_laser_lo = (player_laser_cx_s > player_laser_hw_s) ?
+                                  (player_laser_cx_s - player_laser_hw_s) : 11'd0;
+    wire [10:0] player_laser_hi = ((player_laser_cx_s + player_laser_hw_s) > 11'd799) ?
+                                  11'd799 : (player_laser_cx_s + player_laser_hw_s);
+    wire [10:0] boss_laser_lo_s = {2'b0, boss_laser_left} * 2;
+    wire [10:0] boss_laser_hi_s = {2'b0, boss_laser_right} * 2;
+    wire [10:0] boss_laser_mid_s = (boss_laser_lo_s + boss_laser_hi_s) >> 1;
 
     // ---------------------------------------------------------------------
     // 5x7 font (bit 4 is the left-most column) and text ROM.
@@ -217,6 +242,16 @@ module hud_overlay (
                     3'd6: glyph_row = 5'b01111;
                     default: glyph_row = 5'b00000;
                 endcase
+                8'h48: case (row)
+                    3'd0: glyph_row = 5'b10001;
+                    3'd1: glyph_row = 5'b10001;
+                    3'd2: glyph_row = 5'b10001;
+                    3'd3: glyph_row = 5'b11111;
+                    3'd4: glyph_row = 5'b10001;
+                    3'd5: glyph_row = 5'b10001;
+                    3'd6: glyph_row = 5'b10001;
+                    default: glyph_row = 5'b00000;
+                endcase
                 8'h4C: case (row)
                     3'd0: glyph_row = 5'b10000;
                     3'd1: glyph_row = 5'b10000;
@@ -317,6 +352,16 @@ module hud_overlay (
                     3'd6: glyph_row = 5'b00100;
                     default: glyph_row = 5'b00000;
                 endcase
+                8'h59: case (row)
+                    3'd0: glyph_row = 5'b10001;
+                    3'd1: glyph_row = 5'b10001;
+                    3'd2: glyph_row = 5'b01010;
+                    3'd3: glyph_row = 5'b00100;
+                    3'd4: glyph_row = 5'b00100;
+                    3'd5: glyph_row = 5'b00100;
+                    3'd6: glyph_row = 5'b00100;
+                    default: glyph_row = 5'b00000;
+                endcase
                 default: glyph_row = 5'b00000;
             endcase
         end
@@ -409,6 +454,47 @@ module hud_overlay (
             endcase
         end
     endfunction
+    function [7:0] hp_char;
+        input [4:0] index;
+        begin
+            case (index)
+                5'd0: hp_char = 8'h48;  // H
+                5'd1: hp_char = 8'h50;  // P
+                5'd2: hp_char = 8'h20;  // space
+                5'd3: hp_char = 8'h30 + {4'd0, health};
+                default: hp_char = 8'h20;
+            endcase
+        end
+    endfunction
+    function [7:0] shield_char;
+        input [4:0] index;
+        begin
+            case (index)
+                5'd0: shield_char = 8'h53;  // S
+                5'd1: shield_char = 8'h48;  // H
+                5'd2: shield_char = 8'h20;  // space
+                5'd3: shield_char = 8'h30 + ((shield_count > 4'd9) ? 4'd9 : shield_count);
+                default: shield_char = 8'h20;
+            endcase
+        end
+    endfunction
+    function [7:0] mode_char;
+        input [4:0] index;
+        begin
+            case (index)
+                5'd0: mode_char = 8'h4D;  // M
+                5'd1: mode_char = 8'h4F;  // O
+                5'd2: mode_char = 8'h44;  // D
+                5'd3: mode_char = 8'h45;  // E
+                5'd4: mode_char = 8'h20;  // space
+                5'd5: mode_char = hard_mode ? 8'h48 : 8'h45;  // H / E
+                5'd6: mode_char = hard_mode ? 8'h41 : 8'h41;  // A / A
+                5'd7: mode_char = hard_mode ? 8'h52 : 8'h53;  // R / S
+                5'd8: mode_char = hard_mode ? 8'h44 : 8'h59;  // D / Y
+                default: mode_char = 8'h20;
+            endcase
+        end
+    endfunction
     function [7:0] score_char;
         input [4:0] index;
         begin
@@ -471,6 +557,91 @@ module hud_overlay (
                     hud_rgb = (idx < 5'd5) ? HUD_ACCENT : HUD_TEXT;
                 end
             end
+            // MODE HARD / MODE EASY at x=624..767, y=9..22.
+            if (screen_y >= 10'd9 && screen_y < 10'd23 &&
+                screen_x >= 10'd624 && screen_x < 10'd768) begin
+                xoff = screen_x - 10'd624;
+                idx  = {1'b0, xoff[8:4]};
+                col  = xoff[3:1];
+                row  = (screen_y - 10'd9) >> 1;
+                ch   = mode_char(idx);
+                g    = glyph_row(ch, row);
+                if (col < 3'd5 && row < 3'd7 && g[4-col]) begin
+                    hud_rgb = (idx < 5'd4) ? HUD_ACCENT : HUD_TEXT;
+                end
+            end
+            // HP n at x=224..287, y=9..22 (HARD mode only).
+            if (hard_mode && screen_y >= 10'd9 && screen_y < 10'd23 &&
+                screen_x >= 10'd224 && screen_x < 10'd288) begin
+                xoff = screen_x - 10'd224;
+                idx  = {1'b0, xoff[8:4]};
+                col  = xoff[3:1];
+                row  = (screen_y - 10'd9) >> 1;
+                ch   = hp_char(idx);
+                g    = glyph_row(ch, row);
+                if (col < 3'd5 && row < 3'd7 && g[4-col]) begin
+                    hud_rgb = (idx < 5'd2) ? HUD_ACCENT : HUD_TEXT;
+                end
+            end
+            // SH n at x=320..383, y=9..22 (HARD mode, only when shielded).
+            if (hard_mode && (shield_count != 4'd0) &&
+                screen_y >= 10'd9 && screen_y < 10'd23 &&
+                screen_x >= 10'd320 && screen_x < 10'd384) begin
+                xoff = screen_x - 10'd320;
+                idx  = {1'b0, xoff[8:4]};
+                col  = xoff[3:1];
+                row  = (screen_y - 10'd9) >> 1;
+                ch   = shield_char(idx);
+                g    = glyph_row(ch, row);
+                if (col < 3'd5 && row < 3'd7 && g[4-col]) begin
+                    hud_rgb = (idx < 5'd2) ? HUD_ACCENT : HUD_TEXT;
+                end
+            end
+        end
+
+        // ---- boss health bar: x=240..559, y=36..45 ----------------------
+        if (boss_active && screen_y >= 10'd36 && screen_y < 10'd46 &&
+            screen_x >= 10'd240 && screen_x < 10'd560) begin
+            hud_active = 1'b1;
+            hud_rgb    = 12'h311;
+            if (screen_x < 10'd242 || screen_x >= 10'd558 ||
+                screen_y < 10'd38 || screen_y >= 10'd44)
+                hud_rgb = 12'hFCC;
+            else if ({1'b0, screen_x} < boss_bar_fill)
+                hud_rgb = 12'hF44;
+        end
+
+        // ---- boss laser telegraph / firing beam -------------------------
+        if (boss_active && (boss_laser_state != 2'd0) &&
+            screen_y >= 10'd176 && screen_y < 10'd600) begin
+            if (boss_laser_state == 2'd2) begin
+                if (({1'b0, screen_x} >= boss_laser_lo_s) &&
+                    ({1'b0, screen_x} <= boss_laser_hi_s)) begin
+                    hud_active = 1'b1;
+                    hud_rgb    = 12'hF22;
+                    if (({1'b0, screen_x} >= boss_laser_mid_s - 11'd3) &&
+                        ({1'b0, screen_x} <= boss_laser_mid_s + 11'd3))
+                        hud_rgb = 12'hFFF;
+                end
+            end else begin
+                // Charging telegraph: thin amber centre line.
+                if (({1'b0, screen_x} >= boss_laser_mid_s - 11'd3) &&
+                    ({1'b0, screen_x} <= boss_laser_mid_s + 11'd3)) begin
+                    hud_active = 1'b1;
+                    hud_rgb    = 12'hF80;
+                end
+            end
+        end
+
+        // ---- permanent player laser beam --------------------------------
+        if (laser_active && screen_y >= 10'd64 && screen_y < 10'd536 &&
+            ({1'b0, screen_x} >= player_laser_lo) &&
+            ({1'b0, screen_x} <= player_laser_hi)) begin
+            hud_active = 1'b1;
+            hud_rgb    = 12'h3FF;
+            if (({1'b0, screen_x} >= player_laser_cx_s - 11'd3) &&
+                ({1'b0, screen_x} <= player_laser_cx_s + 11'd3))
+                hud_rgb = 12'hFFF;
         end
 
         // ---- centered prompt banner --------------------------------------

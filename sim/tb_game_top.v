@@ -125,7 +125,7 @@ module tb_game_top;
     // Watchdog: an uninterrupted top-level simulation should finish well inside
     // this window; a failure of the scheduler would otherwise hang forever.
     initial begin
-        #200_000_000;
+        #500_000_000;
         $display("FAIL: tb_game_top watchdog timeout (state=%0d sched=%0d score=%0d)",
                  dut.game_state, dut.sched_state, dut.score);
         $finish;
@@ -267,7 +267,7 @@ module tb_game_top;
               dut.u_fsm.p_top == 9'd268, "restart re-centers player");
         for (i = 0; i < 8; i = i + 1)
             check(dut.u_fsm.e_valid[i] === 1'b0, "restart clears enemies");
-        for (i = 0; i < 4; i = i + 1)
+        for (i = 0; i < 8; i = i + 1)
             check(dut.u_fsm.b_valid[i] === 1'b0, "restart clears bullets");
 
         // -----------------------------------------------------------------
@@ -308,11 +308,79 @@ module tb_game_top;
         check(dut.u_fsm.b_valid[0] === 1'b1,
               "keyboard Space fires a bullet");
 
+        // -----------------------------------------------------------------
+        // HARD mode end-to-end: keyboard M selects HARD on START, the enemy
+        // fires a real bullet, a real enemy-bullet pixel hit costs 1 HP, and
+        // the player only dies when HP reaches zero.
+        // -----------------------------------------------------------------
+        @(negedge clk);
+        rst_n   = 1'b0;
+        wait_clocks(20);
+        rst_n = 1'b1;
+        wait_clocks(20);
+        // M make/break on the USB keyboard toggles the mode on START.
+        ps2_byte(8'h3A);
+        ps2_byte(8'hF0);
+        ps2_byte(8'h3A);
+        wait (dut.hard_mode === 1'b1);
+        press_start;
+        wait (dut.game_state == ST_PLAYING);
+        @(negedge clk); #1;
+        check(dut.hard_mode === 1'b1, "keyboard M selects HARD mode before start");
+        check(dut.u_hud.mode_char(5'd5) == 8'h48 &&
+              dut.u_hud.mode_char(5'd8) == 8'h44,
+              "HUD reports MODE HARD");
+        check(dut.health === 4'd8, "hard mode starts with 8 HP");
+        check(dut.u_fsm.pu_valid[0] === 1'b1,
+              "hard game starts with one power-up drop");
+        wait (dut.display_ready === 1'b1 &&
+              dut.sched_state == 2'd0 && dut.writer_busy === 1'b0);
+        @(negedge clk);
+        dut.u_fsm.e_valid[0] = 1'b1;
+        dut.u_fsm.e_left[0]  = 9'd184;
+        dut.u_fsm.e_right[0] = 9'd215;
+        dut.u_fsm.e_top[0]   = 9'd20;
+        dut.u_fsm.e_bottom[0]= 9'd51;
+        wait (dut.u_fsm.eb_valid[0] === 1'b1);
+        @(negedge clk); #1;
+        check(dut.u_fsm.eb_left[0] == 9'd192 && dut.u_fsm.eb_right[0] == 9'd207,
+              "hard-mode enemy spawns a centered enemy bullet");
+        wait (dut.sched_state == 2'd0 && dut.writer_busy === 1'b0);
+        @(negedge clk);
+        dut.u_fsm.e_valid[0] = 1'b0;
+        dut.u_fsm.eb_valid[0] = 1'b1;
+        dut.u_fsm.eb_left[0]  = 9'd196;
+        dut.u_fsm.eb_right[0] = 9'd211;
+        dut.u_fsm.eb_top[0]   = 9'd284;
+        dut.u_fsm.eb_bottom[0]= 9'd299;
+        wait (dut.health === 4'd7);
+        @(negedge clk); #1;
+        check(dut.game_state == ST_PLAYING && dut.u_fsm.p_valid === 1'b1,
+              "one enemy-bullet hit does not end the game in hard mode");
+        check(dut.u_fsm.eb_valid[0] === 1'b0,
+              "enemy bullet is removed after costing 1 HP");
+
+        // Drain the remaining HP with one more real enemy-bullet hit: the
+        // game must enter GAME_OVER exactly when HP reaches zero.
+        wait (dut.sched_state == 2'd0 && dut.writer_busy === 1'b0);
+        @(negedge clk);
+        dut.u_fsm.health      = 4'd1;
+        dut.u_fsm.eb_valid[0] = 1'b1;
+        dut.u_fsm.eb_left[0]  = 9'd196;
+        dut.u_fsm.eb_right[0] = 9'd211;
+        dut.u_fsm.eb_top[0]   = 9'd284;
+        dut.u_fsm.eb_bottom[0]= 9'd299;
+        wait (dut.game_state == ST_GAME_OVER);
+        @(negedge clk); #1;
+        check(dut.health === 4'd0, "HP reaches zero when the last hit lands");
+        check(dut.u_fsm.p_valid === 1'b0, "player is removed at zero HP");
+        check(led[15] === 1'b1, "LED15 shows GAME_OVER at zero HP");
+
         check(dut.render_overrun === 1'b0 && led[12] === 1'b0,
               "no render overrun occurred during the whole test");
 
         if (errors == 0)
-            $display("PASS: tb_game_top (BTNU start, BTND fire, real hit/score, BTNC pause + keyboard P resume, Enter restart, HUD, A/Right-arrow/Space keyboard controls)");
+            $display("PASS: tb_game_top (BTNU start, BTND fire, real hit/score, BTNC pause + keyboard P resume, Enter restart, HUD, A/Right-arrow/Space keyboard controls, keyboard-M hard mode 8HP)");
         else
             $display("FAIL: tb_game_top errors=%0d", errors);
         $finish;

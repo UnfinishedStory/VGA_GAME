@@ -1,16 +1,16 @@
 Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
--------------------------------------------------------------------------------------------------------------------------------------------------------------------
-| Tool Version     : Vivado v.2019.1 (win64) Build 2552052 Fri May 24 14:49:42 MDT 2019
-| Date             : Tue Dec 22 16:13:21 2026
-| Host             : LAPTOP-0IJAV485 running 64-bit major release  (build 9200)
-| Command          : report_power -file C:/Users/WZ/AppData/Roaming/tokenworks-desktop-harness/wechat/workspace/VGA_GAME/build/reports/post_impl_power.rpt
+--------------------------------------------------------------------------------------------------------------
+| Tool Version     : Vivado v.2019.1 (lin64) Build 2552052 Fri May 24 14:47:09 MDT 2019
+| Date             : Thu Dec 24 22:16:44 2026
+| Host             : VM14883-kwx running 64-bit Ubuntu 24.04.4 LTS
+| Command          : report_power -file /home/ubuntu/vga_game_boss8/build/reports/post_impl_power.rpt
 | Design           : game_top
 | Device           : xc7a100tcsg324-1
 | Design State     : routed
 | Grade            : commercial
 | Process          : typical
 | Characterization : Production
--------------------------------------------------------------------------------------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------------------------------
 
 Power Report
 
@@ -30,14 +30,14 @@ Table of Contents
 ----------
 
 +--------------------------+--------------+
-| Total On-Chip Power (W)  | 0.181        |
+| Total On-Chip Power (W)  | 0.223        |
 | Design Power Budget (W)  | Unspecified* |
 | Power Budget Margin (W)  | NA           |
-| Dynamic (W)              | 0.080        |
+| Dynamic (W)              | 0.122        |
 | Device Static (W)        | 0.101        |
 | Effective TJA (C/W)      | 4.6          |
-| Max Ambient (C)          | 84.2         |
-| Junction Temperature (C) | 25.8         |
+| Max Ambient (C)          | 84.0         |
+| Junction Temperature (C) | 26.0         |
 | Confidence Level         | Low          |
 | Setting File             | ---          |
 | Simulation Activity File | ---          |
@@ -52,18 +52,18 @@ Table of Contents
 +----------------+-----------+----------+-----------+-----------------+
 | On-Chip        | Power (W) | Used     | Available | Utilization (%) |
 +----------------+-----------+----------+-----------+-----------------+
-| Clocks         |     0.006 |        3 |       --- |             --- |
-| Slice Logic    |     0.002 |     2391 |       --- |             --- |
-|   LUT as Logic |     0.002 |     1269 |     63400 |            2.00 |
-|   CARRY4       |    <0.001 |       94 |     15850 |            0.59 |
-|   Register     |    <0.001 |      705 |    126800 |            0.56 |
-|   F7/F8 Muxes  |    <0.001 |        3 |     63400 |           <0.01 |
-|   Others       |     0.000 |       31 |       --- |             --- |
-| Signals        |     0.003 |     2055 |       --- |             --- |
-| Block RAM      |     0.064 |       70 |       135 |           51.85 |
+| Clocks         |     0.014 |        3 |       --- |             --- |
+| Slice Logic    |     0.006 |     7762 |       --- |             --- |
+|   LUT as Logic |     0.005 |     4477 |     63400 |            7.06 |
+|   CARRY4       |    <0.001 |      340 |     15850 |            2.15 |
+|   Register     |    <0.001 |     1679 |    126800 |            1.32 |
+|   F7/F8 Muxes  |    <0.001 |      102 |     63400 |            0.16 |
+|   Others       |     0.000 |       39 |       --- |             --- |
+| Signals        |     0.007 |     5677 |       --- |             --- |
+| Block RAM      |     0.090 |       78 |       135 |           57.78 |
 | I/O            |     0.005 |       39 |       210 |           18.57 |
 | Static Power   |     0.101 |          |           |                 |
-| Total          |     0.181 |          |           |                 |
+| Total          |     0.223 |          |           |                 |
 +----------------+-----------+----------+-----------+-----------------+
 
 
@@ -73,16 +73,16 @@ Table of Contents
 +-----------+-------------+-----------+-------------+------------+
 | Source    | Voltage (V) | Total (A) | Dynamic (A) | Static (A) |
 +-----------+-------------+-----------+-------------+------------+
-| Vccint    |       1.000 |     0.086 |       0.070 |      0.017 |
+| Vccint    |       1.000 |     0.126 |       0.109 |      0.017 |
 | Vccaux    |       1.800 |     0.018 |       0.000 |      0.018 |
-| Vcco33    |       3.300 |     0.006 |       0.002 |      0.004 |
+| Vcco33    |       3.300 |     0.005 |       0.001 |      0.004 |
 | Vcco25    |       2.500 |     0.000 |       0.000 |      0.000 |
 | Vcco18    |       1.800 |     0.000 |       0.000 |      0.000 |
 | Vcco15    |       1.500 |     0.000 |       0.000 |      0.000 |
 | Vcco135   |       1.350 |     0.000 |       0.000 |      0.000 |
 | Vcco12    |       1.200 |     0.000 |       0.000 |      0.000 |
 | Vccaux_io |       1.800 |     0.000 |       0.000 |      0.000 |
-| Vccbram   |       1.000 |     0.007 |       0.006 |      0.002 |
+| Vccbram   |       1.000 |     0.010 |       0.008 |      0.002 |
 | MGTAVcc   |       1.000 |     0.000 |       0.000 |      0.000 |
 | MGTAVtt   |       1.200 |     0.000 |       0.000 |      0.000 |
 | Vccadc    |       1.800 |     0.020 |       0.000 |      0.020 |
@@ -139,16 +139,20 @@ Table of Contents
 3.1 By Hierarchy
 ----------------
 
-+----------------+-----------+
-| Name           | Power (W) |
-+----------------+-----------+
-| game_top       |     0.080 |
-|   u_fsm        |     0.003 |
-|   u_rom_bg     |     0.006 |
-|   u_rom_enemy  |     0.002 |
-|   u_rom_player |     0.002 |
-|   u_vga        |     0.002 |
-|   u_writer     |     0.002 |
-+----------------+-----------+
++-----------------+-----------+
+| Name            | Power (W) |
++-----------------+-----------+
+| game_top        |     0.122 |
+|   u_fsm         |     0.015 |
+|   u_hud         |     0.001 |
+|   u_rom_bg      |     0.006 |
+|   u_rom_boss    |     0.002 |
+|   u_rom_ebullet |     0.001 |
+|   u_rom_enemy   |     0.002 |
+|   u_rom_player  |     0.002 |
+|   u_rom_powerup |     0.004 |
+|   u_vga         |     0.002 |
+|   u_writer      |     0.004 |
++-----------------+-----------+
 
 

@@ -7,6 +7,12 @@
 //   ST_START     : attract screen. Player ship visible; press START to play.
 //   ST_PLAYING   : 60 Hz game logic: move player, fire bullets, descend enemies,
 //                  spawn enemies; the renderer reports pixel-exact collisions.
+//                  In HARD mode enemies also fire plasma bolts; the player has
+//                  8 HP, and each enemy/enemy-bolt hit or escaped enemy costs
+//                  one HP. The game ends when HP reaches zero. Power-up drops
+//                  appear once at game start and again every 10 points; buffs
+//                  persist for the whole game and stack. A 50-HP boss spawns
+//                  every 50 points, fires a telegraphed laser and triple bolts.
 //   ST_GAME_OVER : frozen scene after an enemy pixel overlaps the player.
 //
 // The module owns ALL mutable object state.  Its three input events are pulsed
@@ -24,11 +30,15 @@
 //   [17:9]  top Y
 //   [8:0]   left X
 //
-// Limits tied to the fixed port widths: N_ENEMIES = 1..8, N_BULLETS = 1..4.
+// Limits: N_ENEMIES = 1..8, N_BULLETS = 1..8, N_EBULLETS = 1..8,
+//         N_POWERUPS = 1..4, N_DARTS = 1..4.
 // =============================================================================
 module space_shooter_fsm #(
     parameter integer N_ENEMIES = 8,
-    parameter integer N_BULLETS = 4
+    parameter integer N_BULLETS = 4,
+    parameter integer N_EBULLETS = 4,
+    parameter integer N_POWERUPS = 2,
+    parameter integer N_DARTS = 4
 ) (
     input  wire                         clk,
     input  wire                         rst,
@@ -36,18 +46,38 @@ module space_shooter_fsm #(
     input  wire                         apply_hit,     // one-clock collision commit strobe
     input  wire                         start_button,  // event latched by top, valid at game_step
     input  wire                         fire_button,   // event latched by top, valid at game_step
+    input  wire                         mode_toggle,   // M key pulse: toggle EASY/HARD on START/GAME_OVER
     input  wire                         key_left,      // debounced held level
     input  wire                         key_right,     // debounced held level
     input  wire                         hit_player,    // from canvas_writer
     input  wire [N_BULLETS-1:0]         hit_bullets,   // per-bullet collision flags
     input  wire [N_BULLETS*3-1:0]       hit_owners,    // owner enemy index for each bullet
+    input  wire [N_ENEMIES-1:0]         hit_enemies,   // enemies whose opaque pixels hit the player
+    input  wire [N_EBULLETS-1:0]        hit_ebullets,  // enemy bolts that hit the player
 
     output reg  [1:0]                   state,
     output reg  [7:0]                   score,         // binary score, saturates at 255
+    output reg  [3:0]                   health,        // 8 HP in HARD mode
+    output reg  [3:0]                   shield_count,
+    output reg                          hard_mode,     // latched mode for the current game
+    output wire                         laser_active,
+    output wire [8:0]                   laser_center,
+    output wire [5:0]                   laser_halfw,
+    output wire                         boss_active,
+    output wire [5:0]                   boss_hp,
+    output wire [1:0]                   boss_laser_state,
+    output wire [8:0]                   boss_laser_left,
+    output wire [8:0]                   boss_laser_right,
     output wire [39:0]                  bg_desc,
     output wire [39:0]                  player_desc,
+    output wire [39:0]                  boss_desc,
     output wire [N_ENEMIES*40-1:0]      enemies_desc,
-    output wire [N_BULLETS*40-1:0]      bullets_desc
+    output wire [N_BULLETS*40-1:0]      bullets_desc,
+    output wire [N_EBULLETS*40-1:0]     ebullets_desc,
+    output wire [N_DARTS*40-1:0]        darts_desc,
+    output wire [N_POWERUPS*40-1:0]     powerups_desc,
+    output wire [N_POWERUPS*3-1:0]      powerup_types,
+    output wire [39:0]                  helper_desc
 );
 
     // -------------------------------------------------------------------------
@@ -71,6 +101,18 @@ module space_shooter_fsm #(
     localparam [8:0] BULLET_STEP    = 9'd6;
     localparam [8:0] BULLET_START_Y = 9'd252;  // PLAYER_TOP - 16
     localparam [8:0] ENEMY_MAX_TOP  = 9'd268;  // last fully visible row before exit
+    localparam [8:0] EBULLET_STEP   = 9'd3;    // enemy bullets descend slower than player fire
+    localparam [8:0] EBULLET_TOP_PAD = 9'd16;  // room needed below an enemy to spawn a bolt
+    localparam [8:0] POWERUP_MAX_TOP = 9'd284; // last fully visible top row for a 16-px pickup
+    localparam [8:0] BOSS_LEFT      = 9'd184;
+    localparam [8:0] BOSS_TOP       = 9'd56;
+    localparam [8:0] BOSS_RIGHT     = 9'd215;
+    localparam [8:0] BOSS_BOTTOM    = 9'd87;
+    localparam [7:0] BOSS_LASER_CHARGE = 8'd60;
+    localparam [7:0] BOSS_LASER_FIRE   = 8'd30;
+    localparam [7:0] BOSS_LASER_COOL   = 8'd120;
+    localparam [7:0] BOSS_BURST_COOL   = 8'd180;
+    localparam [9:0] DART_STEP      = 10'd4;
 
     // -------------------------------------------------------------------------
     // Mutable object registers
@@ -90,11 +132,54 @@ module space_shooter_fsm #(
     reg [8:0]  b_bottom [0:N_BULLETS-1];
     reg        b_valid  [0:N_BULLETS-1];
 
+    reg [8:0]  eb_left   [0:N_EBULLETS-1];
+    reg [8:0]  eb_right  [0:N_EBULLETS-1];
+    reg [8:0]  eb_top    [0:N_EBULLETS-1];
+    reg [8:0]  eb_bottom [0:N_EBULLETS-1];
+    reg        eb_valid  [0:N_EBULLETS-1];
+
+    reg [8:0]  pu_left   [0:N_POWERUPS-1];
+    reg [8:0]  pu_right  [0:N_POWERUPS-1];
+    reg [8:0]  pu_top    [0:N_POWERUPS-1];
+    reg [8:0]  pu_bottom [0:N_POWERUPS-1];
+    reg        pu_valid  [0:N_POWERUPS-1];
+    reg [2:0]  pu_type   [0:N_POWERUPS-1];
+
+    reg [8:0]  dart_x    [0:N_DARTS-1];
+    reg [8:0]  dart_y    [0:N_DARTS-1];
+    reg        dart_dir  [0:N_DARTS-1];
+    reg [8:0]  dart_tgt_x [0:N_DARTS-1];
+    reg [8:0]  dart_tgt_y [0:N_DARTS-1];
+    reg [2:0]  dart_tgt_slot [0:N_DARTS-1];
+    reg        dart_tgt_valid [0:N_DARTS-1];
+    reg [N_DARTS-1:0] dart_hit_pend;
+    reg [2:0]  dart_hit_slot [0:N_DARTS-1];
+
     // Animation counter: individual bits drive the "sign" bit of each object.
     //   bit 1 -> bullets, bit 2 -> player, bit 3 -> enemies, bit 4 -> background
     reg [4:0]  anim_tick;
     reg [7:0]  spawn_timer;
     reg [2:0]  fire_cooldown;
+    reg [7:0]  efire_timer;    // hard-mode enemy fire pacing
+    reg [3:0]  helper_cooldown;
+    reg [8:0]  next_drop_score; // next score milestone that drops a power-up
+    reg [8:0]  next_boss_score; // next score milestone that spawns a boss
+    reg [2:0]  multi_level;    // permanent multi-shot stacks (lanes = 1+2*min(L,3))
+    reg [2:0]  rapid_level;    // permanent rapid-fire stacks
+    reg [2:0]  helper_level;   // permanent wingman stacks
+    reg [2:0]  laser_level;    // permanent laser stacks
+    reg [2:0]  dart_count;     // 0..N_DARTS active darts
+    reg        boss_active_r;
+    reg [5:0]  boss_hp_r;
+    reg [1:0]  boss_laser_state_r;
+    reg [7:0]  boss_laser_timer;
+    reg [8:0]  boss_laser_left_r;
+    reg [8:0]  boss_laser_right_r;
+    reg        boss_laser_hit;
+    reg [7:0]  boss_burst_cool;
+    reg [2:0]  boss_burst_left;
+    reg [3:0]  boss_burst_timer;
+    reg [8:0]  boss_burst_x;
     reg [15:0] lfsr;           // 16-bit maximal LFSR, x^16+x^14+x^13+x^11+1
 
     // -------------------------------------------------------------------------
@@ -108,6 +193,29 @@ module space_shooter_fsm #(
     assign player_desc = {
         PRIO_PLAYER, anim_tick[2], p_valid,
         p_right, p_bottom, p_top, p_left
+    };
+
+    // Wingman helper stays 40 px beside the player, 16 px above it.
+    wire [8:0] helper_left = (p_left > 9'd328) ? (p_left - 9'd40) : (p_left + 9'd40);
+    wire [8:0] helper_top  = PLAYER_TOP - 9'd16;
+    wire       helper_live = (helper_level != 3'd0);
+    assign helper_desc = {
+        PRIO_PLAYER, anim_tick[2], helper_live,
+        helper_left + 9'd31, helper_top + 9'd31, helper_top, helper_left
+    };
+
+    assign boss_active      = boss_active_r;
+    assign boss_hp          = boss_hp_r;
+    assign boss_laser_state = boss_laser_state_r;
+    assign boss_laser_left  = boss_laser_left_r;
+    assign boss_laser_right = boss_laser_right_r;
+    assign laser_active     = (laser_level != 3'd0);
+    assign laser_center     = p_left + 9'd16;
+    assign laser_halfw      = 6'd8 + {1'b0, laser_level, 2'b00};
+
+    assign boss_desc = {
+        PRIO_ENEMY, anim_tick[3], boss_active_r,
+        BOSS_RIGHT, BOSS_BOTTOM, BOSS_TOP, BOSS_LEFT
     };
 
     wire [N_ENEMIES-1:0] enemy_valid_vec;
@@ -124,6 +232,25 @@ module space_shooter_fsm #(
             assign bullets_desc[g*40 +: 40] = {
                 PRIO_BULLET, anim_tick[1], b_valid[g],
                 b_right[g], b_bottom[g], b_top[g], b_left[g]
+            };
+        end
+        for (g = 0; g < N_EBULLETS; g = g + 1) begin : GEN_EBULLET_DESC
+            assign ebullets_desc[g*40 +: 40] = {
+                PRIO_BULLET, anim_tick[1], eb_valid[g],
+                eb_right[g], eb_bottom[g], eb_top[g], eb_left[g]
+            };
+        end
+        for (g = 0; g < N_POWERUPS; g = g + 1) begin : GEN_POWERUP_DESC
+            assign powerups_desc[g*40 +: 40] = {
+                PRIO_PLAYER, anim_tick[0], pu_valid[g],
+                pu_right[g], pu_bottom[g], pu_top[g], pu_left[g]
+            };
+            assign powerup_types[g*3 +: 3] = pu_type[g];
+        end
+        for (g = 0; g < N_DARTS; g = g + 1) begin : GEN_DART_DESC
+            assign darts_desc[g*40 +: 40] = {
+                PRIO_BULLET, anim_tick[0], (g < dart_count),
+                dart_x[g] + 9'd15, dart_y[g] + 9'd15, dart_y[g], dart_x[g]
             };
         end
     endgenerate
@@ -147,33 +274,49 @@ module space_shooter_fsm #(
     end
 
     reg [N_ENEMIES-1:0] enemy_kill_mask;
-    reg [2:0]           kill_count;
+    reg [3:0]           kill_count;
     integer hk;
     always @(*) begin
         enemy_kill_mask = enemy_hit_by_bullet & enemy_valid_vec;
-        kill_count = 3'd0;
+        kill_count = 4'd0;
         for (hk = 0; hk < N_ENEMIES; hk = hk + 1) begin
             if (enemy_kill_mask[hk])
-                kill_count = kill_count + 3'd1;
+                kill_count = kill_count + 4'd1;
         end
     end
 
-    wire [8:0] score_sum = {1'b0, score} + {6'd0, kill_count};
+    wire [8:0] score_sum = {1'b0, score} + {5'd0, kill_count};
 
-    // Lowest-index free bullet slot (descending loop -> last write is lowest index).
+    // List of free bullet slots in ascending order (up to N_BULLETS). Multi-shot
+    // and the wingman helper draw from this list without colliding on a slot.
     integer fb;
-    reg       bullet_slot_found;
-    reg [1:0] bullet_free_slot;
+    reg [2:0] free_slots [0:N_BULLETS-1];
+    reg [3:0] free_count;
     always @(*) begin
-        bullet_slot_found = 1'b0;
-        bullet_free_slot  = 2'd0;
-        for (fb = N_BULLETS - 1; fb >= 0; fb = fb - 1) begin
+        // Default every entry so Vivado infers no latches (and therefore no
+        // gated-clock cells) for this combinational slot list.
+        for (fb = 0; fb < N_BULLETS; fb = fb + 1)
+            free_slots[fb] = fb[2:0];
+        free_count = 4'd0;
+        for (fb = 0; fb < N_BULLETS; fb = fb + 1) begin
             if (!b_valid[fb]) begin
-                bullet_slot_found = 1'b1;
-                bullet_free_slot  = fb[1:0];
+                if (free_count < N_BULLETS) begin
+                    free_slots[free_count] = fb[2:0];
+                    free_count = free_count + 4'd1;
+                end
             end
         end
     end
+
+    wire player_fire_req = fire_button && (fire_cooldown == 3'd0) && (free_count != 4'd0);
+    // Permanent multi-shot stacks: 1, 3, 5, or 7 parallel lanes.
+    wire [2:0] multi_lanes = (multi_level == 3'd0) ? 3'd1 :
+                             (multi_level == 3'd1) ? 3'd3 :
+                             (multi_level == 3'd2) ? 3'd5 : 3'd7;
+    wire [3:0] player_shot_count = !player_fire_req ? 4'd0 :
+        ((free_count < {1'b0, multi_lanes}) ? free_count : {1'b0, multi_lanes});
+    wire helper_fire_req = (helper_level != 3'd0) && (helper_cooldown == 4'd0) &&
+                           (free_count > player_shot_count);
 
     // Lowest-index free enemy slot.
     integer fe;
@@ -190,12 +333,144 @@ module space_shooter_fsm #(
         end
     end
 
+    // Lowest-index free power-up slot.
+    integer fp;
+    reg       pu_slot_found;
+    reg [2:0] pu_free_slot;
+    always @(*) begin
+        pu_slot_found = 1'b0;
+        pu_free_slot  = 3'd0;
+        for (fp = N_POWERUPS - 1; fp >= 0; fp = fp - 1) begin
+            if (!pu_valid[fp]) begin
+                pu_slot_found = 1'b1;
+                pu_free_slot  = fp[2:0];
+            end
+        end
+    end
+
+    // Power-up pickup detection (AABB, generous for a fast-moving ship).
+    integer pk;
+    reg [N_POWERUPS-1:0] pu_overlap;
+    reg [1:0] heal_pickup_count;
+    reg [1:0] shield_pickup_count;
+    reg [1:0] laser_pickup_count;
+    reg [1:0] dart_pickup_count;
+    reg [1:0] multi_pickup_count;
+    reg [1:0] rapid_pickup_count;
+    reg [1:0] helper_pickup_count;
+    always @(*) begin
+        pu_overlap = {N_POWERUPS{1'b0}};
+        heal_pickup_count = 2'd0;
+        shield_pickup_count = 2'd0;
+        laser_pickup_count = 2'd0;
+        dart_pickup_count = 2'd0;
+        multi_pickup_count = 2'd0;
+        rapid_pickup_count = 2'd0;
+        helper_pickup_count = 2'd0;
+        for (pk = 0; pk < N_POWERUPS; pk = pk + 1) begin
+            if (pu_valid[pk] && p_valid &&
+                (p_left <= pu_right[pk]) && (p_right >= pu_left[pk]) &&
+                (p_top <= pu_bottom[pk]) && (p_bottom >= pu_top[pk])) begin
+                pu_overlap[pk] = 1'b1;
+                case (pu_type[pk])
+                    3'd0: multi_pickup_count = multi_pickup_count + 2'd1;
+                    3'd1: rapid_pickup_count = rapid_pickup_count + 2'd1;
+                    3'd2: heal_pickup_count  = heal_pickup_count + 2'd1;
+                    3'd3: helper_pickup_count = helper_pickup_count + 2'd1;
+                    3'd4: shield_pickup_count = shield_pickup_count + 2'd1;
+                    3'd5: laser_pickup_count  = laser_pickup_count + 2'd1;
+                    3'd6: dart_pickup_count   = dart_pickup_count + 2'd1;
+                    default: ;
+                endcase
+            end
+        end
+    end
+
+    // Damage from the renderer's collision snapshot: each enemy and each enemy
+    // bolt whose opaque pixels overlap the player costs exactly one HP.
+    integer dm;
+    reg [3:0] player_damage;
+    always @(*) begin
+        player_damage = 4'd0;
+        for (dm = 0; dm < N_ENEMIES; dm = dm + 1) begin
+            if (hit_enemies[dm] && e_valid[dm])
+                player_damage = player_damage + 4'd1;
+        end
+        for (dm = 0; dm < N_EBULLETS; dm = dm + 1) begin
+            if (hit_ebullets[dm] && eb_valid[dm])
+                player_damage = player_damage + 4'd1;
+        end
+    end
+
+    // Combined shield/HP update for apply_hit: pickups, healing and damage can
+    // arrive in the same commit. Shields absorb damage before HP.
+    // One shield layer blocks one entire damage event (not just one point);
+    // this matters for the boss laser's 3-HP hit.
+    wire shield_blocks = (player_damage != 4'd0) && (shield_count != 4'd0);
+    wire [3:0] dmg_to_hp = shield_blocks ? 4'd0 : player_damage;
+    wire [4:0] health_plus_heal = {1'b0, health} + {3'b0, heal_pickup_count};
+    wire [3:0] health_healed = (health_plus_heal > 5'd8) ? 4'd8 : health_plus_heal[3:0];
+    wire [4:0] shield_net = {1'b0, shield_count} - (shield_blocks ? 5'd1 : 5'd0) +
+                            {3'b0, shield_pickup_count};
+    wire [3:0] shield_after = (shield_net > 5'd9) ? 4'd9 : shield_net[3:0];
+
     // Map an 8-bit LFSR value x to 0..368 without a multiplier:
     //   floor(x * 370 / 256) = x + floor(x * 114 / 256), 114 = 64+32+16+2.
     wire [15:0] lfsr_byte = {8'd0, lfsr[7:0]};
     wire [15:0] lfsr_x114 = (lfsr_byte << 6) + (lfsr_byte << 5) +
                             (lfsr_byte << 4) + (lfsr_byte << 1);
     wire [8:0]  enemy_rand_left = {1'b0, lfsr[7:0]} + {1'b0, lfsr_x114[15:8]};
+
+    // Enemies that have reached their last visible row will leave on this tick.
+    integer xe;
+    reg [3:0] enemy_exit_count;
+    always @(*) begin
+        enemy_exit_count = 4'd0;
+        for (xe = 0; xe < N_ENEMIES; xe = xe + 1) begin
+            if (e_valid[xe] && (e_top[xe] >= ENEMY_MAX_TOP))
+                enemy_exit_count = enemy_exit_count + 4'd1;
+        end
+    end
+
+    // First two free enemy-bullet slots (enemy fire and boss bursts can occur
+    // in the same tick without overwriting one another).
+    integer feb;
+    reg [2:0] eb_free_slots [0:1];
+    reg [1:0] eb_free_count;
+    always @(*) begin
+        eb_free_slots[0] = 3'd0;
+        eb_free_slots[1] = 3'd0;
+        eb_free_count = 2'd0;
+        for (feb = 0; feb < N_EBULLETS; feb = feb + 1) begin
+            if (!eb_valid[feb] && (eb_free_count < 2)) begin
+                eb_free_slots[eb_free_count] = feb[2:0];
+                eb_free_count = eb_free_count + 2'd1;
+            end
+        end
+    end
+
+    // Pick the lowest-index enemy that is still high enough to fire safely.
+    // Computing the bottom check in parallel with the valid bits keeps the
+    // e_valid -> fire -> enemy-bullet register path short.
+    integer pe;
+    reg [N_ENEMIES-1:0] enemy_can_fire;
+    reg       eb_enemy_found;
+    reg [2:0] eb_enemy_pick;
+    always @(*) begin
+        enemy_can_fire = {N_ENEMIES{1'b0}};
+        for (pe = 0; pe < N_ENEMIES; pe = pe + 1) begin
+            enemy_can_fire[pe] = e_valid[pe] &&
+                                 (e_bottom[pe] <= (CANVAS_BOTTOM - EBULLET_TOP_PAD));
+        end
+        eb_enemy_found = 1'b0;
+        eb_enemy_pick  = 3'd0;
+        for (pe = 0; pe < N_ENEMIES; pe = pe + 1) begin
+            if (!eb_enemy_found && enemy_can_fire[pe]) begin
+                eb_enemy_found = 1'b1;
+                eb_enemy_pick  = pe[2:0];
+            end
+        end
+    end
 
     // Spawn faster as score grows: 54 ticks at 0, 24 ticks from 15 kills onward.
     function [7:0] spawn_interval;
@@ -208,6 +483,223 @@ module space_shooter_fsm #(
         end
     endfunction
 
+    // Hard-mode enemy fire interval: 88 ticks at 0, 40 ticks from 12 kills on
+    // (attack frequency halved from the earlier 44 -> 20 tick schedule).
+    function [7:0] enemy_fire_interval;
+        input [7:0] sc;
+        begin
+            if (sc >= 8'd12)
+                enemy_fire_interval = 8'd40;
+            else
+                enemy_fire_interval = 8'd88 - {sc[6:0], 1'b0};
+        end
+    endfunction
+
+    // Wingman auto-fire interval shrinks as helper stacks are collected.
+    function [3:0] helper_interval;
+        input [2:0] lvl;
+        begin
+            case (lvl)
+                3'd1: helper_interval = 4'd12;
+                3'd2: helper_interval = 4'd8;
+                3'd3: helper_interval = 4'd6;
+                default: helper_interval = 4'd4;
+            endcase
+        end
+    endfunction
+
+    // Clamp a multi-shot lane's left X into the canvas.
+    function [8:0] lane_left_fn;
+        input [8:0] pleft;
+        input [2:0] lanes;
+        input [3:0] idx;
+        integer tmp;
+        begin
+            tmp = pleft + 8 - ((lanes - 1) / 2) * 8 + idx * 8;
+            if (tmp < 0)
+                lane_left_fn = 9'd0;
+            else if (tmp > 384)
+                lane_left_fn = 9'd384;
+            else
+                lane_left_fn = tmp[8:0];
+        end
+    endfunction
+
+    wire [2:0] rapid_reload = (rapid_level == 3'd0) ? 3'd7 :
+                              (rapid_level == 3'd1) ? 3'd2 : 3'd1;
+
+    // Number of live normal enemies (used to halve the spawn population
+    // during a boss fight).
+    integer ec;
+    reg [3:0] enemy_active_count;
+    always @(*) begin
+        enemy_active_count = 4'd0;
+        for (ec = 0; ec < N_ENEMIES; ec = ec + 1)
+            if (e_valid[ec])
+                enemy_active_count = enemy_active_count + 4'd1;
+    end
+
+    // Player laser column (permanent, widens with every stack).
+    wire [9:0] laser_left_wide  = {1'b0, laser_center} - {4'b0, laser_halfw};
+    wire [9:0] laser_right_wide = {1'b0, laser_center} + {4'b0, laser_halfw};
+    wire [8:0] laser_left_c = laser_left_wide[9] ? 9'd0 : laser_left_wide[8:0];
+    wire [8:0] laser_right_c = (laser_right_wide > 10'd399) ? 9'd399 : laser_right_wide[8:0];
+    integer lk;
+    reg [N_ENEMIES-1:0] laser_kill_mask;
+    always @(*) begin
+        laser_kill_mask = {N_ENEMIES{1'b0}};
+        if (laser_active) begin
+            for (lk = 0; lk < N_ENEMIES; lk = lk + 1) begin
+                if (e_valid[lk] && (e_left[lk] <= laser_right_c) &&
+                    (e_right[lk] >= laser_left_c))
+                    laser_kill_mask[lk] = 1'b1;
+            end
+        end
+    end
+
+    // Boss: fixed position, bullet damage and telegraphed laser.
+    wire boss_laser_charging = boss_active_r && (boss_laser_state_r == 2'd1);
+    wire boss_laser_firing   = boss_active_r && (boss_laser_state_r == 2'd2);
+    wire player_hits_boss_laser = boss_laser_firing &&
+                                  (p_right >= boss_laser_left_r) &&
+                                  (p_left <= boss_laser_right_r);
+    wire boss_laser_dmg_now = player_hits_boss_laser && !boss_laser_hit && p_valid;
+    wire boss_body_touch = boss_active_r &&
+                           (p_left <= BOSS_RIGHT) && (p_right >= BOSS_LEFT) &&
+                           (p_top <= BOSS_BOTTOM) && (p_bottom >= BOSS_TOP);
+
+    integer bb;
+    reg [3:0] boss_bullet_hits;
+    reg [N_BULLETS-1:0] boss_bullet_hit_mask;
+    always @(*) begin
+        boss_bullet_hits = 4'd0;
+        boss_bullet_hit_mask = {N_BULLETS{1'b0}};
+        if (boss_active_r) begin
+            for (bb = 0; bb < N_BULLETS; bb = bb + 1) begin
+                if (b_valid[bb] &&
+                    (b_left[bb] <= BOSS_RIGHT) && (b_right[bb] >= BOSS_LEFT) &&
+                    (b_top[bb] <= BOSS_BOTTOM) && (b_bottom[bb] >= BOSS_TOP)) begin
+                    boss_bullet_hits = boss_bullet_hits + 4'd1;
+                    boss_bullet_hit_mask[bb] = 1'b1;
+                end
+            end
+        end
+    end
+
+    // Darts are pipelined for timing:
+    //   A: pick the k-th live enemy and register its centre (dart_tgt_*);
+    //   B: move 4 px toward the registered centre and register contact;
+    //   C: apply pending contacts to e_valid/score on the following tick.
+    integer dk, ek, dcnt;
+    reg [2:0] dart_target_idx [0:N_DARTS-1];
+    reg       dart_target_found [0:N_DARTS-1];
+    always @(*) begin
+        for (dk = 0; dk < N_DARTS; dk = dk + 1) begin
+            dart_target_found[dk] = 1'b0;
+            dart_target_idx[dk] = 3'd0;
+            dcnt = 0;
+            for (ek = 0; ek < N_ENEMIES; ek = ek + 1) begin
+                if (e_valid[ek]) begin
+                    if (!dart_target_found[dk] && (dcnt == dk)) begin
+                        dart_target_found[dk] = 1'b1;
+                        dart_target_idx[dk] = ek[2:0];
+                    end
+                    dcnt = dcnt + 1;
+                end
+            end
+        end
+    end
+
+    reg [8:0] dart_nx [0:N_DARTS-1];
+    reg [8:0] dart_ny [0:N_DARTS-1];
+    reg       dart_ndir [0:N_DARTS-1];
+    reg [N_DARTS-1:0] dart_hit_now;
+    always @(*) begin
+        dart_hit_now = {N_DARTS{1'b0}};
+        for (dk = 0; dk < N_DARTS; dk = dk + 1) begin
+            dart_nx[dk] = dart_x[dk];
+            dart_ny[dk] = dart_y[dk];
+            dart_ndir[dk] = dart_dir[dk];
+            if (dk < dart_count) begin
+                if (dart_tgt_valid[dk]) begin
+                    if (dart_x[dk] < dart_tgt_x[dk])
+                        dart_nx[dk] = dart_x[dk] + DART_STEP[8:0];
+                    else if (dart_x[dk] > dart_tgt_x[dk])
+                        dart_nx[dk] = dart_x[dk] - DART_STEP[8:0];
+                    if (dart_y[dk] < dart_tgt_y[dk])
+                        dart_ny[dk] = dart_y[dk] + DART_STEP[8:0];
+                    else if (dart_y[dk] > dart_tgt_y[dk])
+                        dart_ny[dk] = dart_y[dk] - DART_STEP[8:0];
+                    if (dart_nx[dk] > 9'd384)
+                        dart_nx[dk] = 9'd384;
+                    if (dart_ny[dk] > 9'd284)
+                        dart_ny[dk] = 9'd284;
+                    if ((dart_nx[dk] <= (dart_tgt_x[dk] + 9'd15)) &&
+                        ((dart_nx[dk] + 9'd15) >= (dart_tgt_x[dk] - 9'd16)) &&
+                        (dart_ny[dk] <= (dart_tgt_y[dk] + 9'd15)) &&
+                        ((dart_ny[dk] + 9'd15) >= (dart_tgt_y[dk] - 9'd16)))
+                        dart_hit_now[dk] = 1'b1;
+                end else if (dart_dir[dk]) begin
+                    if (dart_x[dk] >= 9'd380) begin
+                        dart_nx[dk] = 9'd380;
+                        dart_ndir[dk] = 1'b0;
+                    end else begin
+                        dart_nx[dk] = dart_x[dk] + DART_STEP[8:0];
+                    end
+                end else begin
+                    if (dart_x[dk] <= 9'd4) begin
+                        dart_nx[dk] = 9'd4;
+                        dart_ndir[dk] = 1'b1;
+                    end else begin
+                        dart_nx[dk] = dart_x[dk] - DART_STEP[8:0];
+                    end
+                end
+            end
+        end
+    end
+
+    reg [N_ENEMIES-1:0] dart_kill_mask;
+    always @(*) begin
+        dart_kill_mask = {N_ENEMIES{1'b0}};
+        for (dk = 0; dk < N_DARTS; dk = dk + 1) begin
+            if (dart_hit_pend[dk] && (dart_hit_slot[dk] < N_ENEMIES) &&
+                e_valid[dart_hit_slot[dk]])
+                dart_kill_mask[dart_hit_slot[dk]] = 1'b1;
+        end
+    end
+
+    // Register the beam/dart kill mask before the score add; this breaks the
+    // long laser_level -> laser column compare -> popcount -> score path.
+    wire [N_ENEMIES-1:0] field_kill_now_mask = laser_kill_mask | dart_kill_mask;
+    reg  [N_ENEMIES-1:0] field_kill_pend;
+    wire [N_ENEMIES-1:0] field_kill_mask = field_kill_pend & enemy_valid_vec;
+    reg [3:0] field_kill_count;
+    integer fk;
+    always @(*) begin
+        field_kill_count = 4'd0;
+        for (fk = 0; fk < N_ENEMIES; fk = fk + 1)
+            if (field_kill_mask[fk])
+                field_kill_count = field_kill_count + 4'd1;
+    end
+    wire [8:0] field_score_sum = {1'b0, score} + {5'd0, field_kill_count};
+
+    // Combined damage in a 60 Hz step (escaped enemies + boss laser/body).
+    wire [4:0] step_damage = {1'b0, enemy_exit_count} +
+                             (boss_laser_dmg_now ? 5'd3 : 5'd0) +
+                             (boss_body_touch ? 5'd3 : 5'd0);
+    wire step_shield_blocks = (step_damage != 5'd0) && (shield_count != 4'd0);
+    wire [4:0] step_dmg_to_hp = step_shield_blocks ? 5'd0 : step_damage;
+    wire [3:0] step_shield_after = shield_count - (step_shield_blocks ? 4'd1 : 4'd0);
+
+    // Boss burst has priority over normal enemy fire on a shared ebullet slot.
+    // This removes the e_valid -> enemy fire -> boss burst dependency chain.
+    wire boss_burst_fire_now = hard_mode && boss_active_r &&
+                               (boss_burst_left != 3'd0) && (boss_burst_timer == 4'd0) &&
+                               (eb_free_count != 2'd0);
+    wire eb_enemy_fire_now = hard_mode && (efire_timer == 8'd0) &&
+                             eb_enemy_found && (eb_free_count != 2'd0) &&
+                             !boss_burst_fire_now;
+
     // -------------------------------------------------------------------------
     // Sequential logic: state, objects, timers.
     // -------------------------------------------------------------------------
@@ -216,10 +708,34 @@ module space_shooter_fsm #(
         if (rst) begin
             state          <= ST_START;
             score          <= 8'd0;
+            health         <= 4'd8;
+            shield_count   <= 4'd0;
             anim_tick      <= 5'd0;
             spawn_timer    <= 8'd0;
             fire_cooldown  <= 3'd0;
             lfsr           <= 16'hACE1;
+            hard_mode      <= 1'b0;
+            efire_timer    <= 8'd0;
+            helper_cooldown<= 4'd0;
+            next_drop_score<= 9'd10;
+            next_boss_score<= 9'd50;
+            field_kill_pend <= {N_ENEMIES{1'b0}};
+            multi_level    <= 3'd0;
+            rapid_level    <= 3'd0;
+            helper_level   <= 3'd0;
+            laser_level    <= 3'd0;
+            dart_count     <= 3'd0;
+            boss_active_r  <= 1'b0;
+            boss_hp_r      <= 6'd0;
+            boss_laser_state_r <= 2'd0;
+            boss_laser_timer   <= 8'd0;
+            boss_laser_left_r  <= 9'd0;
+            boss_laser_right_r <= 9'd23;
+            boss_laser_hit     <= 1'b0;
+            boss_burst_cool    <= 8'd0;
+            boss_burst_left    <= 3'd0;
+            boss_burst_timer   <= 4'd0;
+            boss_burst_x       <= 9'd0;
 
             p_valid        <= 1'b1;       // show the ship on the attract screen
             p_left         <= PLAYER_START_X;
@@ -241,6 +757,32 @@ module space_shooter_fsm #(
                 b_bottom[k] <= 9'd0;
                 b_valid[k]  <= 1'b0;
             end
+            for (k = 0; k < N_EBULLETS; k = k + 1) begin
+                eb_left[k]   <= 9'd0;
+                eb_right[k]  <= 9'd0;
+                eb_top[k]    <= 9'd0;
+                eb_bottom[k] <= 9'd0;
+                eb_valid[k]  <= 1'b0;
+            end
+            for (k = 0; k < N_POWERUPS; k = k + 1) begin
+                pu_left[k]   <= 9'd0;
+                pu_right[k]  <= 9'd0;
+                pu_top[k]    <= 9'd0;
+                pu_bottom[k] <= 9'd0;
+                pu_valid[k]  <= 1'b0;
+                pu_type[k]   <= 3'd0;
+            end
+            for (k = 0; k < N_DARTS; k = k + 1) begin
+                dart_x[k]   <= 9'd60 + k * 9'd80;
+                dart_y[k]   <= 9'd80 + k * 9'd40;
+                dart_dir[k] <= 1'b1;
+                dart_tgt_x[k]     <= 9'd0;
+                dart_tgt_y[k]     <= 9'd0;
+                dart_tgt_slot[k]  <= 3'd0;
+                dart_tgt_valid[k] <= 1'b0;
+                dart_hit_pend[k]  <= 1'b0;
+                dart_hit_slot[k]  <= 3'd0;
+            end
         end else begin
             // -----------------------------------------------------------------
             // 时序逻辑：渲染器回报的碰撞结果提交（优先于下一拍移动）。
@@ -255,13 +797,74 @@ module space_shooter_fsm #(
                         if (hit_bullets[k] && b_valid[k])
                             b_valid[k] <= 1'b0;
                     end
-                    if (kill_count != 3'd0) begin
+                    if (kill_count != 4'd0) begin
                         if (score_sum[8])
                             score <= 8'hFF;
                         else
                             score <= score_sum[7:0];
                     end
-                    if (hit_player && p_valid) begin
+                    if (hard_mode) begin
+                        // Remove enemies / enemy bolts that just hit the player
+                        // and deduct one HP for each one.
+                        for (k = 0; k < N_ENEMIES; k = k + 1) begin
+                            if (hit_enemies[k] && e_valid[k])
+                                e_valid[k] <= 1'b0;
+                        end
+                        for (k = 0; k < N_EBULLETS; k = k + 1) begin
+                            if (hit_ebullets[k] && eb_valid[k])
+                                eb_valid[k] <= 1'b0;
+                        end
+                        // Pick up power-ups: buffs are permanent for this game
+                        // and every extra copy stacks.
+                        if (multi_pickup_count != 2'd0) begin
+                            if ({1'b0, multi_level} + {2'b0, multi_pickup_count} >= 4'd3)
+                                multi_level <= 3'd3;
+                            else
+                                multi_level <= multi_level + multi_pickup_count;
+                        end
+                        if (rapid_pickup_count != 2'd0) begin
+                            if ({1'b0, rapid_level} + {2'b0, rapid_pickup_count} >= 4'd2)
+                                rapid_level <= 3'd2;
+                            else
+                                rapid_level <= rapid_level + rapid_pickup_count;
+                        end
+                        if (helper_pickup_count != 2'd0) begin
+                            if ({1'b0, helper_level} + {2'b0, helper_pickup_count} >= 4'd7)
+                                helper_level <= 3'd7;
+                            else
+                                helper_level <= helper_level + helper_pickup_count;
+                            helper_cooldown <= 4'd0;
+                        end
+                        if (laser_pickup_count != 2'd0) begin
+                            if (laser_level >= 3'd6)
+                                laser_level <= 3'd7;
+                            else
+                                laser_level <= laser_level + laser_pickup_count;
+                        end
+                        if (dart_pickup_count != 2'd0) begin
+                            if (dart_count >= 3'd3)
+                                dart_count <= 3'd4;
+                            else
+                                dart_count <= dart_count + dart_pickup_count;
+                        end
+                        for (k = 0; k < N_POWERUPS; k = k + 1) begin
+                            if (pu_overlap[k])
+                                pu_valid[k] <= 1'b0;
+                        end
+                        // Shields absorb damage before HP; healing is applied
+                        // first and capped at 8.
+                        if ((player_damage != 4'd0) || (heal_pickup_count != 2'd0) ||
+                            (shield_pickup_count != 2'd0)) begin
+                            shield_count <= shield_after;
+                            if ((player_damage != 4'd0) && (dmg_to_hp >= health_healed)) begin
+                                health  <= 4'd0;
+                                state   <= ST_GAME_OVER;
+                                p_valid <= 1'b0;
+                            end else begin
+                                health <= health_healed - dmg_to_hp;
+                            end
+                        end
+                    end else if (hit_player && p_valid) begin
                         state   <= ST_GAME_OVER;
                         p_valid <= 1'b0;
                     end
@@ -278,6 +881,34 @@ module space_shooter_fsm #(
                 if (state == ST_PLAYING) begin
                     // Advance shared pseudo-random generator every tick.
                     lfsr <= {lfsr[14:0], lfsr[15] ^ lfsr[13] ^ lfsr[12] ^ lfsr[10]};
+                    field_kill_pend <= field_kill_now_mask;
+
+                    if (helper_cooldown != 4'd0)
+                        helper_cooldown <= helper_cooldown - 4'd1;
+
+                    // Power-ups fall straight down like enemies.
+                    for (k = 0; k < N_POWERUPS; k = k + 1) begin
+                        if (pu_valid[k]) begin
+                            if (pu_top[k] >= POWERUP_MAX_TOP) begin
+                                pu_valid[k] <= 1'b0;
+                            end else begin
+                                pu_top[k]    <= pu_top[k] + 9'd1;
+                                pu_bottom[k] <= pu_bottom[k] + 9'd1;
+                            end
+                        end
+                    end
+
+                    // HARD mode: one random drop at game start (spawned in the
+                    // start branch) and another for every 10 points scored.
+                    if (hard_mode && ({1'b0, score} >= next_drop_score) && pu_slot_found) begin
+                        pu_valid[pu_free_slot]  <= 1'b1;
+                        pu_left[pu_free_slot]   <= enemy_rand_left;
+                        pu_right[pu_free_slot]  <= enemy_rand_left + 9'd15;
+                        pu_top[pu_free_slot]    <= 9'd0;
+                        pu_bottom[pu_free_slot] <= 9'd15;
+                        pu_type[pu_free_slot]   <= (lfsr[2:0] == 3'd7) ? 3'd0 : lfsr[2:0];
+                        next_drop_score         <= next_drop_score + 9'd10;
+                    end
 
                     // Player horizontal movement, both keys cancels, clamped in canvas.
                     if (key_left && !key_right) begin
@@ -322,62 +953,308 @@ module space_shooter_fsm #(
                         end
                     end
 
+                    // Hard mode: enemy bolts descend until they leave the canvas.
+                    for (k = 0; k < N_EBULLETS; k = k + 1) begin
+                        if (eb_valid[k]) begin
+                            if (eb_bottom[k] > (CANVAS_BOTTOM - EBULLET_STEP))
+                                eb_valid[k] <= 1'b0;
+                            else begin
+                                eb_top[k]    <= eb_top[k] + EBULLET_STEP;
+                                eb_bottom[k] <= eb_bottom[k] + EBULLET_STEP;
+                            end
+                        end
+                    end
+
+                    // Hard mode: enemies periodically fire a bolt from their nose.
+                    if (hard_mode) begin
+                        if (efire_timer != 8'd0) begin
+                            efire_timer <= efire_timer - 8'd1;
+                        end else if (eb_enemy_fire_now) begin
+                            eb_valid[eb_free_slots[0]]  <= 1'b1;
+                            eb_left[eb_free_slots[0]]   <= e_left[eb_enemy_pick] + 9'd8;
+                            eb_right[eb_free_slots[0]]  <= e_left[eb_enemy_pick] + 9'd23;
+                            eb_top[eb_free_slots[0]]    <= e_bottom[eb_enemy_pick] + 9'd1;
+                            eb_bottom[eb_free_slots[0]] <= e_bottom[eb_enemy_pick] + 9'd16;
+                            efire_timer                 <= enemy_fire_interval(score);
+                        end
+                    end else begin
+                        efire_timer <= 8'd0;
+                    end
+
                     // Fire button is edge-latched in game_top. Cooldown limits rate.
                     if (fire_cooldown != 3'd0)
                         fire_cooldown <= fire_cooldown - 3'd1;
 
-                    if (fire_button && (fire_cooldown == 3'd0) && bullet_slot_found) begin
-                        b_valid[bullet_free_slot]  <= 1'b1;
-                        b_left[bullet_free_slot]   <= p_left + 9'd8;   // centered under ship
-                        b_right[bullet_free_slot]  <= p_left + 9'd23;  // left + 15
-                        b_top[bullet_free_slot]    <= BULLET_START_Y;
-                        b_bottom[bullet_free_slot] <= BULLET_START_Y + 9'd15;
-                        fire_cooldown              <= 3'd7;
+                    // Player fire: 1 center bullet normally, or 3 parallel lanes
+                    // per permanent multi-shot stack (1/3/5/7 lanes). Rapid-fire
+                    // stacks shorten the reload from 7 to 2 and then 1 tick.
+                    if (player_fire_req) begin
+                        for (k = 0; (k < N_BULLETS) && (k < 7); k = k + 1) begin
+                            if (k < player_shot_count) begin
+                                b_valid[free_slots[k]]  <= 1'b1;
+                                b_left[free_slots[k]]   <= lane_left_fn(p_left, multi_lanes, k[3:0]);
+                                b_right[free_slots[k]]  <= lane_left_fn(p_left, multi_lanes, k[3:0]) + 9'd15;
+                                b_top[free_slots[k]]    <= BULLET_START_Y;
+                                b_bottom[free_slots[k]] <= BULLET_START_Y + 9'd15;
+                            end
+                        end
+                        fire_cooldown <= rapid_reload;
                     end
 
-                    // Spawn timer. If every enemy slot is busy, keep timer at 0
-                    // and retry on the next tick.
+                    // Wingman auto-fire while the helper buff is active.
+                    if (helper_fire_req) begin
+                        b_valid[free_slots[player_shot_count]]  <= 1'b1;
+                        b_left[free_slots[player_shot_count]]   <= helper_left + 9'd8;
+                        b_right[free_slots[player_shot_count]]  <= helper_left + 9'd23;
+                        b_top[free_slots[player_shot_count]]    <= helper_top - 9'd16;
+                        b_bottom[free_slots[player_shot_count]] <= helper_top - 9'd1;
+                        helper_cooldown <= helper_interval(helper_level);
+                    end
+
+                    // HARD mode boss: spawns at each 50-point milestone, stays
+                    // fixed at the top center and has 50 HP.
+                    if (hard_mode) begin
+                        if (!boss_active_r && ({1'b0, score} >= next_boss_score)) begin
+                            boss_active_r      <= 1'b1;
+                            boss_hp_r          <= 6'd50;
+                            next_boss_score    <= next_boss_score + 9'd50;
+                            boss_laser_state_r <= 2'd0;
+                            boss_laser_timer   <= BOSS_LASER_CHARGE;
+                            boss_laser_left_r  <= 9'd0;
+                            boss_laser_right_r <= 9'd23;
+                            boss_laser_hit     <= 1'b0;
+                            boss_burst_cool    <= 8'd60;
+                            boss_burst_left    <= 3'd0;
+                            boss_burst_timer   <= 4'd0;
+                        end
+                        if (boss_active_r && (boss_bullet_hits != 4'd0)) begin
+                            for (k = 0; k < N_BULLETS; k = k + 1) begin
+                                if (boss_bullet_hit_mask[k])
+                                    b_valid[k] <= 1'b0;
+                            end
+                            if ({2'b0, boss_bullet_hits} >= boss_hp_r) begin
+                                boss_hp_r          <= 6'd0;
+                                boss_active_r      <= 1'b0;
+                                boss_laser_state_r <= 2'd0;
+                                boss_burst_left    <= 3'd0;
+                            end else begin
+                                boss_hp_r <= boss_hp_r - boss_bullet_hits;
+                            end
+                        end
+                        if (boss_active_r) begin
+                            // Laser cycle: idle -> charge (telegraph) -> fire -> cooldown.
+                            case (boss_laser_state_r)
+                                2'd0: begin
+                                    if (boss_laser_timer != 8'd0)
+                                        boss_laser_timer <= boss_laser_timer - 8'd1;
+                                    else begin
+                                        boss_laser_left_r  <= enemy_rand_left;
+                                        boss_laser_right_r <= enemy_rand_left + 9'd23;
+                                        boss_laser_state_r <= 2'd1;
+                                        boss_laser_timer   <= BOSS_LASER_CHARGE;
+                                        boss_laser_hit     <= 1'b0;
+                                    end
+                                end
+                                2'd1: begin
+                                    if (boss_laser_timer != 8'd0)
+                                        boss_laser_timer <= boss_laser_timer - 8'd1;
+                                    else begin
+                                        boss_laser_state_r <= 2'd2;
+                                        boss_laser_timer   <= BOSS_LASER_FIRE;
+                                    end
+                                end
+                                default: begin
+                                    if (boss_laser_timer != 8'd0)
+                                        boss_laser_timer <= boss_laser_timer - 8'd1;
+                                    else begin
+                                        boss_laser_state_r <= 2'd0;
+                                        boss_laser_timer   <= BOSS_LASER_COOL;
+                                    end
+                                end
+                            endcase
+                            if (boss_laser_dmg_now)
+                                boss_laser_hit <= 1'b1;
+                            // Random-lane triple-bolt burst.
+                            if (boss_burst_cool != 8'd0)
+                                boss_burst_cool <= boss_burst_cool - 8'd1;
+                            if (boss_burst_left == 3'd0) begin
+                                if (boss_burst_cool == 8'd0) begin
+                                    boss_burst_left  <= 3'd3;
+                                    boss_burst_x     <= enemy_rand_left;
+                                    boss_burst_timer <= 4'd0;
+                                    boss_burst_cool  <= BOSS_BURST_COOL;
+                                end
+                            end else if (boss_burst_timer != 4'd0) begin
+                                boss_burst_timer <= boss_burst_timer - 4'd1;
+                            end else if (boss_burst_fire_now) begin
+                                eb_valid[eb_free_slots[0]]  <= 1'b1;
+                                eb_left[eb_free_slots[0]]   <= boss_burst_x;
+                                eb_right[eb_free_slots[0]]  <= boss_burst_x + 9'd15;
+                                eb_top[eb_free_slots[0]]    <= BOSS_BOTTOM + 9'd1;
+                                eb_bottom[eb_free_slots[0]] <= BOSS_BOTTOM + 9'd16;
+                                boss_burst_left  <= boss_burst_left - 3'd1;
+                                boss_burst_timer <= 4'd10;
+                            end
+                        end
+                    end else begin
+                        boss_active_r      <= 1'b0;
+                        boss_laser_state_r <= 2'd0;
+                    end
+
+                    // Player laser and darts clear normal enemies along their paths.
+                    if (field_kill_count != 4'd0) begin
+                        for (k = 0; k < N_ENEMIES; k = k + 1) begin
+                            if (field_kill_mask[k])
+                                e_valid[k] <= 1'b0;
+                        end
+                        if (field_score_sum[8])
+                            score <= 8'hFF;
+                        else
+                            score <= field_score_sum[7:0];
+                    end
+                    // Darts: pipeline target selection (A), movement/contact (B)
+                    // and pending-hit application (C, combinationally above).
+                    for (k = 0; k < N_DARTS; k = k + 1) begin
+                        if (dart_target_found[k]) begin
+                            dart_tgt_valid[k] <= 1'b1;
+                            dart_tgt_slot[k]  <= dart_target_idx[k];
+                            dart_tgt_x[k]     <= e_left[dart_target_idx[k]] + 9'd16;
+                            dart_tgt_y[k]     <= e_top[dart_target_idx[k]] + 9'd16;
+                        end else begin
+                            dart_tgt_valid[k] <= 1'b0;
+                        end
+                        if (k < dart_count) begin
+                            dart_x[k]        <= dart_nx[k];
+                            dart_y[k]        <= dart_ny[k];
+                            dart_dir[k]      <= dart_ndir[k];
+                            dart_hit_pend[k] <= dart_hit_now[k];
+                            dart_hit_slot[k] <= dart_tgt_slot[k];
+                        end else begin
+                            dart_hit_pend[k] <= 1'b0;
+                        end
+                    end
+
+                    // Damage in this tick: escaped enemies, boss laser, boss body.
+                    if (hard_mode && (step_damage != 5'd0)) begin
+                        shield_count <= step_shield_after;
+                        if (step_dmg_to_hp >= {1'b0, health}) begin
+                            health  <= 4'd0;
+                            state   <= ST_GAME_OVER;
+                            p_valid <= 1'b0;
+                        end else begin
+                            health <= health - step_dmg_to_hp[3:0];
+                        end
+                    end
+
+                    // Spawn timer. If every enemy slot is busy (or 4 enemies are
+                    // alive during a boss fight), keep timer at 0 and retry.
                     if (spawn_timer == 8'd0) begin
-                        if (enemy_slot_found) begin
+                        if (enemy_slot_found && (!boss_active_r || (enemy_active_count < 4))) begin
                             e_valid[enemy_free_slot]  <= 1'b1;
                             e_left[enemy_free_slot]   <= enemy_rand_left;
                             e_right[enemy_free_slot]  <= enemy_rand_left + 9'd31;
                             e_top[enemy_free_slot]    <= 9'd0;
                             e_bottom[enemy_free_slot] <= 9'd31;
-                            spawn_timer               <= spawn_interval(score);
+                            spawn_timer <= boss_active_r ? (spawn_interval(score) << 1)
+                                                         : spawn_interval(score);
                         end
                     end else begin
                         spawn_timer <= spawn_timer - 8'd1;
                     end
-                end else if (start_button) begin
-                    // START or GAME_OVER -> new game. This is also the only place
-                    // (besides reset) where all mutable state is re-initialized.
-                    state         <= ST_PLAYING;
-                    score         <= 8'd0;
-                    anim_tick     <= 5'd0;
-                    lfsr          <= 16'hACE1;
-                    spawn_timer   <= 8'd20;
-                    fire_cooldown <= 3'd0;
+                end else begin
+                    // The M key toggles the mode on START / GAME_OVER so the HUD
+                    // reflects the mode that the next game will use.
+                    if (mode_toggle)
+                        hard_mode <= ~hard_mode;
+                    if (start_button) begin
+                        // START or GAME_OVER -> new game. This is also the only
+                        // place (besides reset) where all mutable state is
+                        // re-initialized. The mode is latched for this game.
+                        state         <= ST_PLAYING;
+                        score         <= 8'd0;
+                        health        <= 4'd8;
+                        shield_count  <= 4'd0;
+                        anim_tick     <= 5'd0;
+                        lfsr          <= 16'hACE1;
+                        spawn_timer   <= 8'd20;
+                        fire_cooldown <= 3'd0;
+                        efire_timer   <= 8'd0;
+                        helper_cooldown <= 4'd0;
+                        next_drop_score <= 9'd10;
+                        next_boss_score <= 9'd50;
+                        field_kill_pend <= {N_ENEMIES{1'b0}};
+                        multi_level   <= 3'd0;
+                        rapid_level   <= 3'd0;
+                        helper_level  <= 3'd0;
+                        laser_level   <= 3'd0;
+                        dart_count    <= 3'd0;
+                        boss_active_r <= 1'b0;
+                        boss_hp_r     <= 6'd0;
+                        boss_laser_state_r <= 2'd0;
+                        boss_laser_timer   <= 8'd0;
+                        boss_laser_left_r  <= 9'd0;
+                        boss_laser_right_r <= 9'd23;
+                        boss_laser_hit     <= 1'b0;
+                        boss_burst_cool    <= 8'd0;
+                        boss_burst_left    <= 3'd0;
+                        boss_burst_timer   <= 4'd0;
+                        boss_burst_x       <= 9'd0;
 
-                    p_valid       <= 1'b1;
-                    p_left        <= PLAYER_START_X;
-                    p_right       <= PLAYER_START_X + 9'd31;
-                    p_top         <= PLAYER_TOP;
-                    p_bottom      <= CANVAS_BOTTOM;
+                        p_valid       <= 1'b1;
+                        p_left        <= PLAYER_START_X;
+                        p_right       <= PLAYER_START_X + 9'd31;
+                        p_top         <= PLAYER_TOP;
+                        p_bottom      <= CANVAS_BOTTOM;
 
-                    for (k = 0; k < N_ENEMIES; k = k + 1) begin
-                        e_valid[k] <= 1'b0;
-                        e_left[k]   <= 9'd0;
-                        e_right[k]  <= 9'd0;
-                        e_top[k]    <= 9'd0;
-                        e_bottom[k] <= 9'd0;
-                    end
-                    for (k = 0; k < N_BULLETS; k = k + 1) begin
-                        b_valid[k]  <= 1'b0;
-                        b_left[k]   <= 9'd0;
-                        b_right[k]  <= 9'd0;
-                        b_top[k]    <= 9'd0;
-                        b_bottom[k] <= 9'd0;
+                        for (k = 0; k < N_ENEMIES; k = k + 1) begin
+                            e_valid[k] <= 1'b0;
+                            e_left[k]   <= 9'd0;
+                            e_right[k]  <= 9'd0;
+                            e_top[k]    <= 9'd0;
+                            e_bottom[k] <= 9'd0;
+                        end
+                        for (k = 0; k < N_BULLETS; k = k + 1) begin
+                            b_valid[k]  <= 1'b0;
+                            b_left[k]   <= 9'd0;
+                            b_right[k]  <= 9'd0;
+                            b_top[k]    <= 9'd0;
+                            b_bottom[k] <= 9'd0;
+                        end
+                        for (k = 0; k < N_EBULLETS; k = k + 1) begin
+                            eb_valid[k]  <= 1'b0;
+                            eb_left[k]   <= 9'd0;
+                            eb_right[k]  <= 9'd0;
+                            eb_top[k]    <= 9'd0;
+                            eb_bottom[k] <= 9'd0;
+                        end
+                        for (k = 0; k < N_POWERUPS; k = k + 1) begin
+                            pu_valid[k]  <= 1'b0;
+                            pu_left[k]   <= 9'd0;
+                            pu_right[k]  <= 9'd0;
+                            pu_top[k]    <= 9'd0;
+                            pu_bottom[k] <= 9'd0;
+                            pu_type[k]   <= 3'd0;
+                        end
+                        for (k = 0; k < N_DARTS; k = k + 1) begin
+                            dart_x[k]   <= 9'd60 + k * 9'd80;
+                            dart_y[k]   <= 9'd80 + k * 9'd40;
+                            dart_dir[k] <= 1'b1;
+                            dart_tgt_x[k]     <= 9'd0;
+                            dart_tgt_y[k]     <= 9'd0;
+                            dart_tgt_slot[k]  <= 3'd0;
+                            dart_tgt_valid[k] <= 1'b0;
+                            dart_hit_pend[k]  <= 1'b0;
+                            dart_hit_slot[k]  <= 3'd0;
+                        end
+                        // HARD mode starts with one random power-up drop.
+                        if (hard_mode) begin
+                            pu_valid[0]  <= 1'b1;
+                            pu_left[0]   <= enemy_rand_left;
+                            pu_right[0]  <= enemy_rand_left + 9'd15;
+                            pu_top[0]    <= 9'd0;
+                            pu_bottom[0] <= 9'd15;
+                            pu_type[0]   <= (lfsr[2:0] == 3'd7) ? 3'd0 : lfsr[2:0];
+                        end
                     end
                 end
             end

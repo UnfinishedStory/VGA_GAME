@@ -22,6 +22,7 @@
 //   Space or J                  : fire press
 //   Enter                       : start / restart press
 //   P or Esc                    : pause / resume press
+//   M                           : toggle EASY / HARD mode on START or GAME_OVER
 //
 // The keyboard is an optional enhancement: the on-board buttons still work,
 // and game_top ORs both sources together.
@@ -36,6 +37,7 @@ module ps2_keyboard (
     output reg  fire_press,   // 1-cycle pulse on Space or J make
     output reg  start_press,  // 1-cycle pulse on Enter make
     output reg  pause_press,  // 1-cycle pulse on P or Esc make
+    output reg  mode_press,   // 1-cycle pulse on M make (toggle difficulty)
     output reg  activity_led  // stretched ~150 ms activity indicator for LED10
 );
 
@@ -170,11 +172,13 @@ module ps2_keyboard (
             fire_press   <= 1'b0;
             start_press  <= 1'b0;
             pause_press  <= 1'b0;
+            mode_press   <= 1'b0;
         end else begin
             // Action pulses default low and last exactly one 100 MHz cycle.
             fire_press  <= 1'b0;
             start_press <= 1'b0;
             pause_press <= 1'b0;
+            mode_press  <= 1'b0;
 
             if (rx_valid) begin
                 if (rx_data == 8'hE0) begin
@@ -193,6 +197,7 @@ module ps2_keyboard (
                                 8'h5A: start_press <= 1'b1;  // Enter
                                 8'h4D: pause_press <= 1'b1;  // P
                                 8'h76: pause_press <= 1'b1;  // Esc
+                                8'h3A: mode_press  <= 1'b1;  // M
                                 default: ;
                             endcase
                         end else begin

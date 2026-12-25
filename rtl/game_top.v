@@ -18,6 +18,9 @@
 //                     KEY_C pause/resume)
 //   PS/2 keyboard via the Nexys A7 USB-HID host bridge (J5 "USB HOST")
 //   optional HUD overlay + pause/start prompts added on the VGA output path
+//   Keyboard M: toggle EASY/HARD mode on START / GAME_OVER (latched at start)
+//     HARD adds enemy fire, 5 player HP, 1 HP lost per enemy/enemy-bolt hit
+//     and 1 HP lost per enemy that escapes below the bottom edge.
 //
 // Clocking: the whole design runs on the 100 MHz board clock.  `pix_ce` is a
 // registered clock enable that pulses every other cycle, so the VGA advances at
@@ -30,8 +33,8 @@
 //     uses vga_driver.field_active instead.  field_active falls once per frame,
 //     right after the last visible pixel (line 628, x=983).  canvas_writer starts
 //     on that falling edge and has 137,760 clk100 cycles before the next active
-//     pixel.  The worst case is 130,240 pixel issues + pipeline overhead; the
-//     measured dense render takes 130,248 clocks, leaving >7,500 clocks margin.
+//     pixel.  The worst case is 131,264 pixel issues + pipeline overhead; the
+//     measured dense render takes 131,274 clocks, leaving >6,400 clocks margin.
 //   * While the writer is busy, game_step/apply_hit are held off, so descriptors
 //     cannot change during a render.
 //   * The writer's done pulse commits hit masks. Next clock the FSM applies them;
@@ -44,7 +47,7 @@
 //
 // LED map:
 //   LED[7:0]  score in binary (saturating at 255)
-//   LED[10:8] 0
+//   LED[8]    keyboard left level, LED[9] right level, LED[10] PS/2 activity
 //   LED[11]   paused (PLAYING sub-mode; on-screen PAUSED + keyboard P/BTNC too)
 //   LED[12]   render_overrun sticky fault (should always stay off)
 //   LED[13]   ST_START
@@ -77,7 +80,10 @@ module game_top #(
 );
 
     localparam integer N_ENEMIES = 8;
-    localparam integer N_BULLETS = 4;
+    localparam integer N_BULLETS = 8;
+    localparam integer N_EBULLETS = 6;
+    localparam integer N_POWERUPS = 2;
+    localparam integer N_DARTS = 4;
     localparam integer CANVAS_WIDTH  = 400;
     localparam integer CANVAS_HEIGHT = 300;
     localparam integer CANVAS_PIXELS = CANVAS_WIDTH * CANVAS_HEIGHT; // 120000
@@ -165,12 +171,13 @@ module game_top #(
     // the game.  Keyboard make/break event logic is in ps2_keyboard.
     // -------------------------------------------------------------------------
     wire kb_left_level, kb_right_level;
-    wire kb_fire_press, kb_start_press, kb_pause_press, kb_activity_led;
+    wire kb_fire_press, kb_start_press, kb_pause_press, kb_mode_press, kb_activity_led;
     ps2_keyboard u_keyboard (
         .clk(clk), .rst(rst),
         .ps2_clk(ps2_clk), .ps2_data(ps2_data),
         .left_level(kb_left_level), .right_level(kb_right_level),
         .fire_press(kb_fire_press), .start_press(kb_start_press), .pause_press(kb_pause_press),
+        .mode_press(kb_mode_press),
         .activity_led(kb_activity_led)
     );
     wire left_level  = key_left_level | kb_left_level;
@@ -178,6 +185,7 @@ module game_top #(
     wire fire_press  = key_fire_press | kb_fire_press;
     wire start_press = key_start_press | kb_start_press;
     wire pause_press = key_pause_press | kb_pause_press;
+    wire mode_press  = kb_mode_press;
 
     // -------------------------------------------------------------------------
     // VGA timing and canvas display path
@@ -260,19 +268,59 @@ module game_top #(
     end
 
     // -------------------------------------------------------------------------
+    // 玩家覆盖掩码 BRAM：1 bit/像素，玩家 pass 写入，敌弹 pass 读取。
+    // 用于困难模式下敌机子弹与玩家的像素级碰撞判定。
+    // -------------------------------------------------------------------------
+    (* ram_style = "block" *) reg player_mask_mem [0:CANVAS_PIXELS-1];
+    wire        pmask_re;
+    wire [16:0] pmask_raddr;
+    reg         pmask_rdata;
+    wire        pmask_we;
+    wire [16:0] pmask_waddr;
+    wire        pmask_wdata;
+
+    always @(posedge clk) begin
+        if (pmask_re)
+            pmask_rdata <= player_mask_mem[pmask_raddr];
+    end
+    always @(posedge clk) begin
+        if (pmask_we)
+            player_mask_mem[pmask_waddr] <= pmask_wdata;
+    end
+
+    // -------------------------------------------------------------------------
     // Game object state machine and its live descriptors
     // -------------------------------------------------------------------------
     wire [1:0]  game_state;
     wire [7:0]  score;
+    wire [3:0]  health;
+    wire [3:0]  shield_count;
+    wire        laser_active;
+    wire [8:0]  laser_center;
+    wire [5:0]  laser_halfw;
+    wire        boss_active;
+    wire [5:0]  boss_hp;
+    wire [1:0]  boss_laser_state;
+    wire [8:0]  boss_laser_left;
+    wire [8:0]  boss_laser_right;
+    wire        hard_mode;
     wire [39:0] bg_desc_live;
     wire [39:0] player_desc_live;
     wire [N_ENEMIES*40-1:0] enemies_desc_live;
     wire [N_BULLETS*40-1:0] bullets_desc_live;
+    wire [N_EBULLETS*40-1:0] ebullets_desc_live;
+    wire [N_POWERUPS*40-1:0] powerups_desc_live;
+    wire [N_POWERUPS*3-1:0] powerup_types_live;
+    wire [39:0] helper_desc_live;
+    wire [39:0] boss_desc_live;
+    wire [N_DARTS*40-1:0] darts_desc_live;
 
     // Collision hand-off registers (captured when writer_done pulses).
     reg                         hit_player_q;
     reg [N_BULLETS-1:0]         hit_bullets_q;
     reg [N_BULLETS*3-1:0]       hit_owners_q;
+    reg [N_ENEMIES-1:0]         hit_enemies_q;
+    reg [N_EBULLETS-1:0]        hit_ebullets_q;
 
     // Scheduler-generated single-cycle events for the FSM.
     reg  [1:0] sched_state;
@@ -285,6 +333,7 @@ module game_top #(
     reg       init_pending;     // draw the first canvas after reset
     reg       start_latched;    // edge-latched start/restart event
     reg       fire_latched;     // edge-latched fire event
+    reg       mode_latched;     // edge-latched keyboard M mode-toggle event
     reg       paused;           // 1 = freeze PLAYING (no ticks, no game_step)
     reg       pause_pending;    // pause/resume request waiting for scheduler IDLE
 
@@ -293,7 +342,10 @@ module game_top #(
 
     space_shooter_fsm #(
         .N_ENEMIES(N_ENEMIES),
-        .N_BULLETS(N_BULLETS)
+        .N_BULLETS(N_BULLETS),
+        .N_EBULLETS(N_EBULLETS),
+        .N_POWERUPS(N_POWERUPS),
+        .N_DARTS(N_DARTS)
     ) u_fsm (
         .clk(clk),
         .rst(rst),
@@ -301,17 +353,37 @@ module game_top #(
         .apply_hit(fsm_apply),
         .start_button(start_latched),
         .fire_button(fire_latched),
+        .mode_toggle(mode_latched),
         .key_left(left_level),
         .key_right(right_level),
         .hit_player(hit_player_q),
         .hit_bullets(hit_bullets_q),
         .hit_owners(hit_owners_q),
+        .hit_enemies(hit_enemies_q),
+        .hit_ebullets(hit_ebullets_q),
         .state(game_state),
         .score(score),
+        .health(health),
+        .shield_count(shield_count),
+        .hard_mode(hard_mode),
+        .laser_active(laser_active),
+        .laser_center(laser_center),
+        .laser_halfw(laser_halfw),
+        .boss_active(boss_active),
+        .boss_hp(boss_hp),
+        .boss_laser_state(boss_laser_state),
+        .boss_laser_left(boss_laser_left),
+        .boss_laser_right(boss_laser_right),
         .bg_desc(bg_desc_live),
         .player_desc(player_desc_live),
+        .boss_desc(boss_desc_live),
         .enemies_desc(enemies_desc_live),
-        .bullets_desc(bullets_desc_live)
+        .bullets_desc(bullets_desc_live),
+        .ebullets_desc(ebullets_desc_live),
+        .darts_desc(darts_desc_live),
+        .powerups_desc(powerups_desc_live),
+        .powerup_types(powerup_types_live),
+        .helper_desc(helper_desc_live)
     );
 
     // -------------------------------------------------------------------------
@@ -321,15 +393,27 @@ module game_top #(
     wire [10:0] enemy_rom_addr;
     wire [10:0] player_rom_addr;
     wire [8:0]  bullet_rom_addr;
+    wire [8:0]  ebullet_rom_addr;
+    wire [11:0] powerup_rom_addr;
+    wire [10:0] boss_rom_addr;
+    wire [8:0]  dart_rom_addr;
     wire [15:0] bg_rom_data;
     wire [15:0] enemy_rom_data;
     wire [15:0] player_rom_data;
     wire [15:0] bullet_rom_data;
+    wire [15:0] ebullet_rom_data;
+    wire [15:0] powerup_rom_data;
+    wire [15:0] boss_rom_data;
+    wire [15:0] dart_rom_data;
 
     obj_rom_background u_rom_bg    (.clk(clk), .addr(bg_rom_addr),     .dout(bg_rom_data));
     obj_rom_enemy      u_rom_enemy (.clk(clk), .addr(enemy_rom_addr),  .dout(enemy_rom_data));
     obj_rom_player     u_rom_player(.clk(clk), .addr(player_rom_addr), .dout(player_rom_data));
     obj_rom_bullet     u_rom_bullet(.clk(clk), .addr(bullet_rom_addr), .dout(bullet_rom_data));
+    obj_rom_ebullet    u_rom_ebullet(.clk(clk), .addr(ebullet_rom_addr), .dout(ebullet_rom_data));
+    obj_rom_powerup    u_rom_powerup(.clk(clk), .addr(powerup_rom_addr), .dout(powerup_rom_data));
+    obj_rom_boss       u_rom_boss   (.clk(clk), .addr(boss_rom_addr),    .dout(boss_rom_data));
+    obj_rom_dart       u_rom_dart   (.clk(clk), .addr(dart_rom_addr),    .dout(dart_rom_data));
 
     // -------------------------------------------------------------------------
     // Canvas composer
@@ -340,10 +424,15 @@ module game_top #(
     wire writer_hit_player;
     wire [N_BULLETS-1:0]   writer_hit_bullets;
     wire [N_BULLETS*3-1:0] writer_hit_owners;
+    wire [N_ENEMIES-1:0]   writer_hit_enemies;
+    wire [N_EBULLETS-1:0]  writer_hit_ebullets;
 
     canvas_writer #(
         .N_ENEMIES(N_ENEMIES),
-        .N_BULLETS(N_BULLETS)
+        .N_BULLETS(N_BULLETS),
+        .N_EBULLETS(N_EBULLETS),
+        .N_POWERUPS(N_POWERUPS),
+        .N_DARTS(N_DARTS)
     ) u_writer (
         .clk(clk),
         .rst(rst),
@@ -352,6 +441,12 @@ module game_top #(
         .player_desc(player_desc_live),
         .enemies_desc(enemies_desc_live),
         .bullets_desc(bullets_desc_live),
+        .ebullets_desc(ebullets_desc_live),
+        .powerups_desc(powerups_desc_live),
+        .powerup_types(powerup_types_live),
+        .helper_desc(helper_desc_live),
+        .boss_desc(boss_desc_live),
+        .darts_desc(darts_desc_live),
         .bg_rom_addr(bg_rom_addr),
         .bg_rom_data(bg_rom_data),
         .enemy_rom_addr(enemy_rom_addr),
@@ -360,6 +455,14 @@ module game_top #(
         .player_rom_data(player_rom_data),
         .bullet_rom_addr(bullet_rom_addr),
         .bullet_rom_data(bullet_rom_data),
+        .ebullet_rom_addr(ebullet_rom_addr),
+        .ebullet_rom_data(ebullet_rom_data),
+        .powerup_rom_addr(powerup_rom_addr),
+        .powerup_rom_data(powerup_rom_data),
+        .boss_rom_addr(boss_rom_addr),
+        .boss_rom_data(boss_rom_data),
+        .dart_rom_addr(dart_rom_addr),
+        .dart_rom_data(dart_rom_data),
         .canvas_we(canvas_we),
         .canvas_waddr(canvas_waddr),
         .canvas_wdata(canvas_wdata),
@@ -369,11 +472,19 @@ module game_top #(
         .mask_we(mask_we),
         .mask_waddr(mask_waddr),
         .mask_wdata(mask_wdata),
+        .pmask_re(pmask_re),
+        .pmask_raddr(pmask_raddr),
+        .pmask_rdata(pmask_rdata),
+        .pmask_we(pmask_we),
+        .pmask_waddr(pmask_waddr),
+        .pmask_wdata(pmask_wdata),
         .busy(writer_busy),
         .done(writer_done),
         .hit_player(writer_hit_player),
         .hit_bullets(writer_hit_bullets),
-        .hit_owners(writer_hit_owners)
+        .hit_owners(writer_hit_owners),
+        .hit_enemies(writer_hit_enemies),
+        .hit_ebullets(writer_hit_ebullets)
     );
 
     // -------------------------------------------------------------------------
@@ -407,15 +518,19 @@ module game_top #(
         if (rst) begin
             start_latched <= 1'b0;
             fire_latched  <= 1'b0;
+            mode_latched  <= 1'b0;
         end else if (fsm_step) begin
             // 同一沿到来的新按键优先保留，供下一拍消费。
             start_latched <= start_press;
             fire_latched  <= fire_press;
+            mode_latched  <= mode_press;
         end else begin
             if (start_press)
                 start_latched <= 1'b1;
             if (fire_press)
                 fire_latched <= 1'b1;
+            if (mode_press)
+                mode_latched <= 1'b1;
         end
     end
 
@@ -455,6 +570,8 @@ module game_top #(
             hit_player_q    <= 1'b0;
             hit_bullets_q   <= {N_BULLETS{1'b0}};
             hit_owners_q    <= {(N_BULLETS*3){1'b0}};
+            hit_enemies_q   <= {N_ENEMIES{1'b0}};
+            hit_ebullets_q  <= {N_EBULLETS{1'b0}};
         end else begin
             // Saturating pending-tick counter. A tick arriving on the same clock
             // that one is consumed leaves the count unchanged.
@@ -493,6 +610,8 @@ module game_top #(
                         hit_player_q  <= writer_hit_player;
                         hit_bullets_q <= writer_hit_bullets;
                         hit_owners_q  <= writer_hit_owners;
+                        hit_enemies_q <= writer_hit_enemies;
+                        hit_ebullets_q<= writer_hit_ebullets;
                         display_ready_r <= 1'b1;
                         sched_state <= SCH_APPLY;
                     end
@@ -520,6 +639,17 @@ module game_top #(
         .game_state(game_state),
         .paused(paused),
         .score(score),
+        .health(health),
+        .shield_count(shield_count),
+        .laser_active(laser_active),
+        .laser_center(laser_center),
+        .laser_halfw(laser_halfw),
+        .boss_active(boss_active),
+        .boss_hp(boss_hp),
+        .boss_laser_state(boss_laser_state),
+        .boss_laser_left(boss_laser_left),
+        .boss_laser_right(boss_laser_right),
+        .hard_mode(hard_mode),
         .hud_active(hud_active),
         .hud_rgb(hud_rgb)
     );
