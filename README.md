@@ -272,11 +272,11 @@ COE 像素字为 **RGBA4440**：`alpha[15], R[14:11], G[10:7], B[6:3], 低位[2:
 | [`docs/`](docs/) | 架构、Vivado/IP/上板指南、验证记录、音频接口说明 `audio.md`、图片 |
 | [`docs/verilog_code_explained.md`](docs/verilog_code_explained.md) | **Verilog 代码详解（Markdown，约 100 KB / 2,000+ 行）**：13 章逐模块、逐段讲解手写 RTL，含帧调度、像素碰撞、PS/2 键盘、HUD、调试与修改指南 |
 | [`docs/VGA_GAME_Verilog代码详解.docx`](docs/VGA_GAME_Verilog代码详解.docx) | 上述代码详解的 Word 排版版：封面、目录、章节分页、代码灰底、表格、页眉页脚 |
-| [`docs/VGA_GAME_答辩汇报_最终版.pptx`](docs/VGA_GAME_答辩汇报_最终版.pptx) | **16:9 · 16 页最终版答辩（可编辑）**：沿用学校 `USTC_PPT模板005`、减字风格；覆盖双模式、8 种道具、无敌护盾、Boss 回血、500 分 VICTORY、细虚线激光、90 秒循环音乐与音响接口、验证结果；16 页均含与最终讲稿一致的讲者备注 |
-| [`docs/VGA_GAME_答辩发言稿_最终版.docx`](docs/VGA_GAME_答辩发言稿_最终版.docx) | **约 5 分 50 秒的最终版逐页答辩稿**：时间分配、16 页口语化讲稿、现场控时提示、可能追问；Markdown 源文件为 [`docs/VGA_GAME_答辩发言稿_最终版.md`](docs/VGA_GAME_答辩发言稿_最终版.md) |
+| [`docs/VGA_GAME_答辩汇报_最终版_修订版.pptx`](docs/VGA_GAME_答辩汇报_最终版_修订版.pptx) | **16:9 · 16 页最终版答辩（修订稿，可编辑）**：沿用学校 `USTC_PPT模板005`、减字风格；以定性解释为主，不再堆性能指标数字；覆盖双模式、道具、无敌护盾、Boss 回血、胜利界面、细虚线激光、循环音乐与音响接口；讲者备注与修订版讲稿同步 |
+| [`docs/VGA_GAME_答辩发言稿_最终版_修订版.docx`](docs/VGA_GAME_答辩发言稿_最终版_修订版.docx) | **约 5 分 50 秒的最终版逐页答辩稿（修订稿）**：口径同步改成少数字、重解释；保留时间分配、逐页口语稿、现场控时提示、可能追问；Markdown 源文件为 [`docs/VGA_GAME_答辩发言稿_最终版_修订版.md`](docs/VGA_GAME_答辩发言稿_最终版_修订版.md) |
 | [`docs/VGA_GAME_原理与展示_详细版.pptx`](docs/VGA_GAME_原理与展示_详细版.pptx) | **合并前旧版 44 页详细讲解（16:9）**：保留作早期基线参考；四遍合成等内容已被当前分支的九遍合成/HARD 扩展更新 |
 | [`docs/VGA_GAME_原理与展示_详细版_预览.pdf`](docs/VGA_GAME_原理与展示_详细版_预览.pdf) | 旧版 44 页快速预览（非 PowerPoint 导出） |
-| [`docs/VGA_GAME_课程汇报_简洁版.pptx`](docs/VGA_GAME_课程汇报_简洁版.pptx) | **合并前旧版 15 页教师汇报（16:9）**：保留作历史参考，最新答辩请使用上面的 16 页最终版答辩汇报 |
+| [`docs/VGA_GAME_课程汇报_简洁版.pptx`](docs/VGA_GAME_课程汇报_简洁版.pptx) | **合并前旧版 15 页教师汇报（16:9）**：保留作历史参考，最新答辩请使用上面的 16 页最终版修订稿 |
 | [`docs/VGA_GAME_课程汇报_简洁版_预览.pdf`](docs/VGA_GAME_课程汇报_简洁版_预览.pdf) | 旧版 15 页快速预览（非 PowerPoint 导出） |
 
 ## Vivado IP 核要点
