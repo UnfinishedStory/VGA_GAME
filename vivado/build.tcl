@@ -59,7 +59,6 @@ set rtl_files [list \
     [file join $root_dir rtl vga_driver.v] \
     [file join $root_dir rtl space_shooter_fsm.v] \
     [file join $root_dir rtl canvas_writer.v] \
-    [file join $root_dir rtl bgm_audio.v] \
     [file join $root_dir rtl game_top.v] \
 ]
 

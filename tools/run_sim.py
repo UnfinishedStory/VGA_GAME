@@ -73,12 +73,6 @@ TESTS = [
         "description": "movement, 8 HP, stackable power-ups, 5 s invincible type 7, 200-HP boss + heal-to-8, 500-point VICTORY hold, pause exit",
     },
     {
-        "name": "bgm_audio",
-        "top": "tb_bgm_audio",
-        "files": ["rtl/bgm_audio.v", "sim/tb_bgm_audio.v"],
-        "description": "microSD SPI init, CMD17 reads, ping-pong PCM, sigma-delta PWM, 90 s sector wrap",
-    },
-    {
         "name": "game_top",
         "top": "tb_game_top",
         "files": ROM_COMMON
@@ -89,7 +83,6 @@ TESTS = [
             "rtl/canvas_writer.v",
             "rtl/ps2_keyboard.v",
             "rtl/boss_hud_rom.v",
-            "rtl/bgm_audio.v",
             "rtl/hud_overlay.v",
             "rtl/game_top.v",
             "sim/tb_game_top.v",

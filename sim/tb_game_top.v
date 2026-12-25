@@ -33,7 +33,6 @@ module tb_game_top;
         .key_left_n(key_left_n), .key_right_n(key_right_n),
         .key_fire_n(key_fire_n), .key_start_n(key_start_n),
         .key_pause_n(key_pause_n), .ps2_clk(ps2_clk), .ps2_data(ps2_data),
-        .sd_dat0(1'b1),
         .vga_r(vga_r), .vga_g(vga_g), .vga_b(vga_b),
         .vga_hs(vga_hs), .vga_vs(vga_vs), .led(led)
     );

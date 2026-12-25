@@ -1,7 +1,7 @@
 Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 -------------------------------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version     : Vivado v.2019.1 (win64) Build 2552052 Fri May 24 14:49:42 MDT 2019
-| Date             : Fri Dec 25 18:20:12 2026
+| Date             : Sat Dec 26 00:27:34 2026
 | Host             : LAPTOP-0IJAV485 running 64-bit major release  (build 9200)
 | Command          : report_power -file C:/Users/WZ/AppData/Roaming/tokenworks-desktop-harness/wechat/workspace/VGA_GAME/build/reports/post_impl_power.rpt
 | Design           : game_top
@@ -30,10 +30,10 @@ Table of Contents
 ----------
 
 +--------------------------+--------------+
-| Total On-Chip Power (W)  | 0.249        |
+| Total On-Chip Power (W)  | 0.243        |
 | Design Power Budget (W)  | Unspecified* |
 | Power Budget Margin (W)  | NA           |
-| Dynamic (W)              | 0.148        |
+| Dynamic (W)              | 0.142        |
 | Device Static (W)        | 0.101        |
 | Effective TJA (C/W)      | 4.6          |
 | Max Ambient (C)          | 83.9         |
@@ -52,18 +52,18 @@ Table of Contents
 +----------------+-----------+----------+-----------+-----------------+
 | On-Chip        | Power (W) | Used     | Available | Utilization (%) |
 +----------------+-----------+----------+-----------+-----------------+
-| Clocks         |     0.016 |        3 |       --- |             --- |
-| Slice Logic    |     0.014 |    10577 |       --- |             --- |
-|   LUT as Logic |     0.013 |     6163 |     63400 |            9.72 |
-|   CARRY4       |    <0.001 |      558 |     15850 |            3.52 |
-|   Register     |    <0.001 |     2073 |    126800 |            1.63 |
+| Clocks         |     0.014 |        3 |       --- |             --- |
+| Slice Logic    |     0.013 |     9729 |       --- |             --- |
+|   LUT as Logic |     0.012 |     5768 |     63400 |            9.10 |
+|   CARRY4       |    <0.001 |      513 |     15850 |            3.24 |
+|   Register     |    <0.001 |     1793 |    126800 |            1.41 |
 |   F7/F8 Muxes  |    <0.001 |      144 |     63400 |            0.23 |
-|   Others       |     0.000 |       42 |       --- |             --- |
-| Signals        |     0.015 |     7635 |       --- |             --- |
-| Block RAM      |     0.092 |     78.5 |       135 |           58.15 |
-| I/O            |     0.011 |       48 |       210 |           22.86 |
+|   Others       |     0.000 |       38 |       --- |             --- |
+| Signals        |     0.014 |     6969 |       --- |             --- |
+| Block RAM      |     0.091 |       78 |       135 |           57.78 |
+| I/O            |     0.009 |       39 |       210 |           18.57 |
 | Static Power   |     0.101 |          |           |                 |
-| Total          |     0.249 |          |           |                 |
+| Total          |     0.243 |          |           |                 |
 +----------------+-----------+----------+-----------+-----------------+
 
 
@@ -73,7 +73,7 @@ Table of Contents
 +-----------+-------------+-----------+-------------+------------+
 | Source    | Voltage (V) | Total (A) | Dynamic (A) | Static (A) |
 +-----------+-------------+-----------+-------------+------------+
-| Vccint    |       1.000 |     0.146 |       0.129 |      0.017 |
+| Vccint    |       1.000 |     0.142 |       0.125 |      0.017 |
 | Vccaux    |       1.800 |     0.019 |       0.000 |      0.018 |
 | Vcco33    |       3.300 |     0.007 |       0.003 |      0.004 |
 | Vcco25    |       2.500 |     0.000 |       0.000 |      0.000 |
@@ -142,8 +142,7 @@ Table of Contents
 +--------------------+-----------+
 | Name               | Power (W) |
 +--------------------+-----------+
-| game_top           |     0.148 |
-|   u_bgm            |     0.005 |
+| game_top           |     0.142 |
 |   u_fsm            |     0.023 |
 |   u_hud            |     0.001 |
 |     u_boss_hud_rom |     0.001 |

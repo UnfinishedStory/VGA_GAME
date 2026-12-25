@@ -1,7 +1,7 @@
 Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 -------------------------------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2019.1 (win64) Build 2552052 Fri May 24 14:49:42 MDT 2019
-| Date         : Fri Dec 25 18:20:09 2026
+| Date         : Sat Dec 26 00:27:32 2026
 | Host         : LAPTOP-0IJAV485 running 64-bit major release  (build 9200)
 | Command      : report_utilization -file C:/Users/WZ/AppData/Roaming/tokenworks-desktop-harness/wechat/workspace/VGA_GAME/build/reports/post_impl_utilization.rpt
 | Design       : game_top
@@ -31,11 +31,11 @@ Table of Contents
 +-------------------------+------+-------+-----------+-------+
 |        Site Type        | Used | Fixed | Available | Util% |
 +-------------------------+------+-------+-----------+-------+
-| Slice LUTs              | 6163 |     0 |     63400 |  9.72 |
-|   LUT as Logic          | 6163 |     0 |     63400 |  9.72 |
+| Slice LUTs              | 5768 |     0 |     63400 |  9.10 |
+|   LUT as Logic          | 5768 |     0 |     63400 |  9.10 |
 |   LUT as Memory         |    0 |     0 |     19000 |  0.00 |
-| Slice Registers         | 2073 |     0 |    126800 |  1.63 |
-|   Register as Flip Flop | 2073 |     0 |    126800 |  1.63 |
+| Slice Registers         | 1793 |     0 |    126800 |  1.41 |
+|   Register as Flip Flop | 1793 |     0 |    126800 |  1.41 |
 |   Register as Latch     |    0 |     0 |    126800 |  0.00 |
 | F7 Muxes                |  141 |     0 |     31700 |  0.44 |
 | F8 Muxes                |    3 |     0 |     15850 |  0.02 |
@@ -56,8 +56,8 @@ Table of Contents
 | 0     |          Yes |           - |            - |
 | 0     |          Yes |           - |          Set |
 | 0     |          Yes |           - |        Reset |
-| 62    |          Yes |         Set |            - |
-| 2011  |          Yes |       Reset |            - |
+| 58    |          Yes |         Set |            - |
+| 1735  |          Yes |       Reset |            - |
 +-------+--------------+-------------+--------------+
 
 
@@ -67,22 +67,22 @@ Table of Contents
 +--------------------------------------------+------+-------+-----------+-------+
 |                  Site Type                 | Used | Fixed | Available | Util% |
 +--------------------------------------------+------+-------+-----------+-------+
-| Slice                                      | 2178 |     0 |     15850 | 13.74 |
-|   SLICEL                                   | 1574 |     0 |           |       |
-|   SLICEM                                   |  604 |     0 |           |       |
-| LUT as Logic                               | 6163 |     0 |     63400 |  9.72 |
-|   using O5 output only                     |   47 |       |           |       |
-|   using O6 output only                     | 4519 |       |           |       |
-|   using O5 and O6                          | 1597 |       |           |       |
+| Slice                                      | 1978 |     0 |     15850 | 12.48 |
+|   SLICEL                                   | 1444 |     0 |           |       |
+|   SLICEM                                   |  534 |     0 |           |       |
+| LUT as Logic                               | 5768 |     0 |     63400 |  9.10 |
+|   using O5 output only                     |   46 |       |           |       |
+|   using O6 output only                     | 4249 |       |           |       |
+|   using O5 and O6                          | 1473 |       |           |       |
 | LUT as Memory                              |    0 |     0 |     19000 |  0.00 |
 |   LUT as Distributed RAM                   |    0 |     0 |           |       |
 |   LUT as Shift Register                    |    0 |     0 |           |       |
-| Slice Registers                            | 2073 |     0 |    126800 |  1.63 |
-|   Register driven from within the Slice    | 1662 |       |           |       |
-|   Register driven from outside the Slice   |  411 |       |           |       |
-|     LUT in front of the register is unused |  143 |       |           |       |
-|     LUT in front of the register is used   |  268 |       |           |       |
-| Unique Control Sets                        |  183 |       |     15850 |  1.15 |
+| Slice Registers                            | 1793 |     0 |    126800 |  1.41 |
+|   Register driven from within the Slice    | 1440 |       |           |       |
+|   Register driven from outside the Slice   |  353 |       |           |       |
+|     LUT in front of the register is unused |  117 |       |           |       |
+|     LUT in front of the register is used   |  236 |       |           |       |
+| Unique Control Sets                        |  160 |       |     15850 |  1.01 |
 +--------------------------------------------+------+-------+-----------+-------+
 * Note: Available Control Sets calculated as Slice Registers / 8, Review the Control Sets Report for more information regarding control sets.
 
@@ -93,11 +93,11 @@ Table of Contents
 +-------------------+------+-------+-----------+-------+
 |     Site Type     | Used | Fixed | Available | Util% |
 +-------------------+------+-------+-----------+-------+
-| Block RAM Tile    | 78.5 |     0 |       135 | 58.15 |
+| Block RAM Tile    |   78 |     0 |       135 | 57.78 |
 |   RAMB36/FIFO*    |   76 |     0 |       135 | 56.30 |
 |     RAMB36E1 only |   76 |       |           |       |
-|   RAMB18          |    5 |     0 |       270 |  1.85 |
-|     RAMB18E1 only |    5 |       |           |       |
+|   RAMB18          |    4 |     0 |       270 |  1.48 |
+|     RAMB18E1 only |    4 |       |           |       |
 +-------------------+------+-------+-----------+-------+
 * Note: Each Block RAM Tile only has one FIFO logic available and therefore can accommodate only one FIFO36E1 or one FIFO18E1. However, if a FIFO18E1 occupies a Block RAM Tile, that tile can still accommodate a RAMB18E1
 
@@ -118,9 +118,9 @@ Table of Contents
 +-----------------------------+------+-------+-----------+-------+
 |          Site Type          | Used | Fixed | Available | Util% |
 +-----------------------------+------+-------+-----------+-------+
-| Bonded IOB                  |   48 |    48 |       210 | 22.86 |
-|   IOB Master Pads           |   24 |       |           |       |
-|   IOB Slave Pads            |   24 |       |           |       |
+| Bonded IOB                  |   39 |    39 |       210 | 18.57 |
+|   IOB Master Pads           |   19 |       |           |       |
+|   IOB Slave Pads            |   20 |       |           |       |
 | Bonded IPADs                |    0 |     0 |         2 |  0.00 |
 | PHY_CONTROL                 |    0 |     0 |         6 |  0.00 |
 | PHASER_REF                  |    0 |     0 |         6 |  0.00 |
@@ -142,7 +142,7 @@ Table of Contents
 +------------+------+-------+-----------+-------+
 |  Site Type | Used | Fixed | Available | Util% |
 +------------+------+-------+-----------+-------+
-| BUFGCTRL   |    2 |     0 |        32 |  6.25 |
+| BUFGCTRL   |    1 |     0 |        32 |  3.13 |
 | BUFIO      |    0 |     0 |        24 |  0.00 |
 | MMCME2_ADV |    0 |     0 |         6 |  0.00 |
 | PLLE2_ADV  |    0 |     0 |         6 |  0.00 |
@@ -176,22 +176,22 @@ Table of Contents
 +----------+------+---------------------+
 | Ref Name | Used | Functional Category |
 +----------+------+---------------------+
-| LUT6     | 3021 |                 LUT |
-| FDRE     | 2011 |        Flop & Latch |
-| LUT5     | 1350 |                 LUT |
-| LUT4     | 1258 |                 LUT |
-| LUT2     | 1202 |                 LUT |
-| LUT3     |  784 |                 LUT |
-| CARRY4   |  558 |          CarryLogic |
-| LUT1     |  145 |                 LUT |
+| LUT6     | 2879 |                 LUT |
+| FDRE     | 1735 |        Flop & Latch |
+| LUT5     | 1293 |                 LUT |
+| LUT4     | 1202 |                 LUT |
+| LUT2     | 1028 |                 LUT |
+| LUT3     |  719 |                 LUT |
+| CARRY4   |  513 |          CarryLogic |
 | MUXF7    |  141 |               MuxFx |
+| LUT1     |  120 |                 LUT |
 | RAMB36E1 |   76 |        Block Memory |
-| FDSE     |   62 |        Flop & Latch |
-| OBUF     |   38 |                  IO |
-| IBUF     |   10 |                  IO |
-| RAMB18E1 |    5 |        Block Memory |
+| FDSE     |   58 |        Flop & Latch |
+| OBUF     |   30 |                  IO |
+| IBUF     |    9 |                  IO |
+| RAMB18E1 |    4 |        Block Memory |
 | MUXF8    |    3 |               MuxFx |
-| BUFG     |    2 |               Clock |
+| BUFG     |    1 |               Clock |
 +----------+------+---------------------+
 
 

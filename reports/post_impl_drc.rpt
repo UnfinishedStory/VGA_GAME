@@ -1,7 +1,7 @@
 Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 ---------------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2019.1 (win64) Build 2552052 Fri May 24 14:49:42 MDT 2019
-| Date         : Fri Dec 25 18:20:13 2026
+| Date         : Sat Dec 26 00:27:35 2026
 | Host         : LAPTOP-0IJAV485 running 64-bit major release  (build 9200)
 | Command      : report_drc -file C:/Users/WZ/AppData/Roaming/tokenworks-desktop-harness/wechat/workspace/VGA_GAME/build/reports/post_impl_drc.rpt
 | Design       : game_top
@@ -20,28 +20,16 @@ Table of Contents
 1. REPORT SUMMARY
 -----------------
             Netlist: netlist
-          Floorplan: checkpoint_game_top_physopt
+          Floorplan: impl_1
       Design limits: <entire design considered>
            Ruledeck: default
              Max violations: <unlimited>
-             Violations found: 2
-+-------------+----------+---------------------------------+------------+
-| Rule        | Severity | Description                     | Violations |
-+-------------+----------+---------------------------------+------------+
-| IOSR-1      | Warning  | IOB set reset sharing           | 1          |
-| PLBUFGOPT-1 | Warning  | Non-Optimal connections to BUFG | 1          |
-+-------------+----------+---------------------------------+------------+
+             Violations found: 0
++------+----------+-------------+------------+
+| Rule | Severity | Description | Violations |
++------+----------+-------------+------------+
++------+----------+-------------+------------+
 
 2. REPORT DETAILS
 -----------------
-IOSR-1#1 Warning
-IOB set reset sharing  
-IO sd_dat0 connects to flops which have these u_bgm/u_phy/rx_shift[6]_i_1_n_0, u_bgm/u_phy/SR[0] set/reset signals.  For optimal IOB flop packing there should be only one set/reset signal coming into the IOB.
-Related violations: <none>
-
-PLBUFGOPT-1#1 Warning
-Non-Optimal connections to BUFG  
-A non-muxed BUFG clk_IBUF_BUFG_inst is driven by another global buffer clk_IBUF_BUFG_inst_replica. Remove non-muxed BUFG if it is not desired
-Related violations: <none>
-
 

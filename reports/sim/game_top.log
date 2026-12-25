@@ -74,11 +74,11 @@ $ iverilog ...
 <repo>\rtl\hud_overlay.v:945: warning: @* is sensitive to all 3 words in array 'boss_laser_mid_s'.
 <repo>\rtl\hud_overlay.v:950: warning: @* is sensitive to all 3 words in array 'boss_laser_mid_s'.
 <repo>\rtl\hud_overlay.v:951: warning: @* is sensitive to all 3 words in array 'boss_laser_mid_s'.
-<repo>\sim\tb_game_top.v:179: warning: @* is sensitive to all 8 words in array 'b_valid'.
-<repo>\sim\tb_game_top.v:307: warning: @* is sensitive to all 8 words in array 'b_valid'.
-<repo>\sim\tb_game_top.v:345: warning: @* is sensitive to all 6 words in array 'eb_valid'.
+<repo>\sim\tb_game_top.v:178: warning: @* is sensitive to all 8 words in array 'b_valid'.
+<repo>\sim\tb_game_top.v:306: warning: @* is sensitive to all 8 words in array 'b_valid'.
+<repo>\sim\tb_game_top.v:344: warning: @* is sensitive to all 6 words in array 'eb_valid'.
 
 $ vvp ...
 tb_game_top: start
 PASS: tb_game_top (BTNU start, BTND fire, real hit/score, BTNC pause + keyboard P resume, Enter restart, HUD, A/Right-arrow/Space keyboard controls, keyboard-M hard mode 8HP)
-<repo>\sim\tb_game_top.v:399: $finish called at 180960001000 (1ps)
+<repo>\sim\tb_game_top.v:398: $finish called at 180960001000 (1ps)
